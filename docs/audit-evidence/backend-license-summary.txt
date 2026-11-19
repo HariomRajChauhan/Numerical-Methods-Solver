@@ -1,0 +1,43 @@
+=== backend runtime license audit from backend/uv.lock (frozen lockfile venv) ===
+Regenerate: backend/scripts/export-notices.sh (see docs/audit-evidence/README.md)
+
+unique runtime packages: 33
+missing license data: []
+
+| Package | Version | License | URL |
+|---|---|---|---|
+| annotated-doc | 0.0.7 | MIT | https://github.com/fastapi/annotated-doc |
+| annotated-types | 0.8.0 | MIT | https://github.com/annotated-types/annotated-types |
+| anyio | 4.16.0 | MIT | https://anyio.readthedocs.io/en/stable/versionhistory.html |
+| charset-normalizer | 3.5.2 | MIT | https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md |
+| click | 8.5.1 | BSD-3-Clause | https://github.com/pallets/click/ |
+| Deprecated | 3.0.1 | MIT | https://github.com/laurent-laporte-pro/deprecated |
+| fastapi | 0.165.0 | MIT | https://github.com/fastapi/fastapi |
+| h11 | 0.16.0 | MIT License | https://github.com/python-hyper/h11 |
+| httptools | 0.9.0 | MIT | https://github.com/MagicStack/httptools |
+| idna | 3.20 | BSD-3-Clause | https://github.com/kjd/idna |
+| limits | 5.8.0 | MIT | https://limits.readthedocs.org |
+| mpmath | 1.3.0 | BSD License | http://mpmath.org/ |
+| numpy | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | https://numpy.org |
+| opentelemetry-api | 1.45.2 | Apache-2.0 | https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api |
+| packaging | 26.3 | Apache-2.0 OR BSD-2-Clause | https://github.com/pypa/packaging |
+| pillow | 13.0.0 | MIT-CMU | https://python-pillow.org |
+| pydantic | 2.14.3 | MIT | https://github.com/pydantic/pydantic |
+| pydantic_core | 2.50.4 | MIT | https://github.com/pydantic |
+| pydantic-settings | 2.16.3 | MIT | https://github.com/pydantic/pydantic-settings |
+| python-dotenv | 1.2.4 | BSD-3-Clause | https://github.com/theskumar/python-dotenv |
+| PyYAML | 6.0.3 | MIT License | https://pyyaml.org/ |
+| reportlab | 5.1.0 | BSD License | https://www.reportlab.com/ |
+| scipy | 1.18.1 | BSD License | https://scipy.org/ |
+| slowapi | 0.1.10 | MIT License | https://github.com/laurents/slowapi |
+| starlette | 1.10.0 | BSD-3-Clause | https://github.com/Kludex/starlette |
+| sympy | 1.14.0 | BSD License | https://sympy.org |
+| typing_extensions | 4.16.0 | PSF-2.0 | https://github.com/python/typing_extensions |
+| typing-inspection | 0.4.5 | MIT | https://github.com/pydantic/typing-inspection |
+| uvicorn | 0.54.0 | BSD-3-Clause | https://uvicorn.dev/ |
+| uvloop | 0.23.0 | Apache Software License; MIT License | UNKNOWN |
+| watchfiles | 1.3.0 | MIT License | https://github.com/samuelcolvin/watchfiles |
+| websockets | 17.4 | BSD-3-Clause | https://github.com/python-websockets/websockets |
+| wrapt | 2.5.2 | BSD-2-Clause | https://github.com/GrahamDumpleton/wrapt |
+
+COPYLEFT/COMMERCIAL HITS: []

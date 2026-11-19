@@ -1,0 +1,8 @@
+<circlecx="9" cy="18" r="1"/>
+
+=== LUCIDE ICONS WHOSE ENTIRE PATH SET APPEARS IN PROJECT FILE ===
+chevron-down: m6 9 6 6 6-6
+line-dot-bottom-vertical: M12 3v12
+line-dot-left-horizontal: M9 12h12
+minus: M5 12h14
+monitor-stop: M12 17v4 | M8 21h8

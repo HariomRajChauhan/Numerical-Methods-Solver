@@ -1,0 +1,1878 @@
+{
+    "@babel/runtime@7.29.10": {
+        "licenses": "MIT",
+        "repository": "https://github.com/babel/babel",
+        "publisher": "The Babel Team",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@babel/runtime",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@babel/runtime/LICENSE"
+    },
+    "@choojs/findup@0.2.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/choojs/findup",
+        "publisher": "Filirom1",
+        "email": "filirom1@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@choojs/findup",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@choojs/findup/README.md"
+    },
+    "@mapbox/jsonlint-lines-primitives@2.0.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mapbox/jsonlint",
+        "publisher": "Zach Carter",
+        "email": "zach@carter.name",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/jsonlint-lines-primitives",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/jsonlint-lines-primitives/LICENSE"
+    },
+    "@mapbox/point-geometry@1.1.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/mapbox/point-geometry",
+        "publisher": "Tom MacWright",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/point-geometry",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/point-geometry/LICENSE"
+    },
+    "@mapbox/tiny-sdf@2.3.0": {
+        "licenses": "BSD-2-Clause",
+        "repository": "https://github.com/mapbox/tiny-sdf",
+        "publisher": "Vladimir Agafonkin",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/tiny-sdf",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/tiny-sdf/LICENSE.txt"
+    },
+    "@mapbox/unitbezier@1.0.0": {
+        "licenses": "BSD-2-Clause",
+        "repository": "https://github.com/mapbox/unitbezier",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/unitbezier",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/unitbezier/LICENSE"
+    },
+    "@mapbox/vector-tile@3.0.0": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/mapbox/vector-tile-js",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/vector-tile",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@mapbox/vector-tile/LICENSE.txt"
+    },
+    "@maplibre/geojson-vt@6.3.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/maplibre/geojson-vt",
+        "publisher": "Vladimir Agafonkin",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@maplibre/geojson-vt",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@maplibre/geojson-vt/LICENSE"
+    },
+    "@maplibre/maplibre-gl-style-spec@26.4.4": {
+        "licenses": "ISC",
+        "repository": "https://github.com/maplibre/maplibre-style-spec",
+        "publisher": "MapLibre",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@maplibre/maplibre-gl-style-spec",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@maplibre/maplibre-gl-style-spec/LICENSE.txt"
+    },
+    "@maplibre/mlt@1.3.0": {
+        "licenses": "(MIT OR Apache-2.0)",
+        "repository": "https://github.com/maplibre/maplibre-tile-spec",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@maplibre/mlt",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@maplibre/mlt/LICENSE.txt"
+    },
+    "@maplibre/vt-pbf@4.3.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/maplibre/vt-pbf",
+        "publisher": "Anand Thakker",
+        "email": "vestibule@anandthakker.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@maplibre/vt-pbf",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@maplibre/vt-pbf/LICENSE"
+    },
+    "@plotly/d3-sankey-circular@0.33.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/d3-sankey-circular",
+        "publisher": "Tom Shanley",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/d3-sankey-circular",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/d3-sankey-circular/LICENSE"
+    },
+    "@plotly/d3-sankey@0.12.3": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/plotly/d3-sankey",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/d3-sankey",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/d3-sankey/LICENSE"
+    },
+    "@plotly/d3@3.8.2": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/plotly/d3",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/d3",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/d3/LICENSE"
+    },
+    "@plotly/point-cluster@3.1.9": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/point-cluster",
+        "publisher": "Dmitry Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/point-cluster",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/point-cluster/license.md"
+    },
+    "@plotly/regl@2.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/regl",
+        "publisher": "Mikola Lysenko",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/regl",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/regl/LICENSE"
+    },
+    "@turf/area@7.4.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Turfjs/turf",
+        "publisher": "Turf Authors",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@turf/area",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@turf/area/LICENSE"
+    },
+    "@turf/centroid@7.4.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Turfjs/turf",
+        "publisher": "Turf Authors",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@turf/centroid",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@turf/centroid/LICENSE"
+    },
+    "@turf/helpers@7.4.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Turfjs/turf",
+        "publisher": "Turf Authors",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@turf/helpers",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@turf/helpers/LICENSE"
+    },
+    "@turf/meta@7.4.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Turfjs/turf",
+        "publisher": "Turf Authors",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@turf/meta",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@turf/meta/LICENSE"
+    },
+    "@types/d3@3.5.53": {
+        "licenses": "MIT",
+        "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@types/d3",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@types/d3/LICENSE"
+    },
+    "@types/geojson@7946.0.16": {
+        "licenses": "MIT",
+        "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@types/geojson",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@types/geojson/LICENSE"
+    },
+    "@types/react@19.3.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@types/react",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@types/react/LICENSE"
+    },
+    "abs-svg-path@0.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jkroso/abs-svg-path",
+        "publisher": "Jake Rosoman",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/abs-svg-path",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/abs-svg-path/Readme.md"
+    },
+    "acorn@7.4.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/acornjs/acorn",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/acorn",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/acorn/LICENSE"
+    },
+    "array-bounds@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/array-bounds",
+        "publisher": "Dima Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/array-bounds",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/array-bounds/readme.md"
+    },
+    "array-find-index@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/sindresorhus/array-find-index",
+        "publisher": "Sindre Sorhus",
+        "email": "sindresorhus@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/array-find-index",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/array-find-index/license"
+    },
+    "array-normalize@1.1.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/array-normalize",
+        "publisher": "Dima Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/array-normalize",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/array-normalize/readme.md"
+    },
+    "array-range@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mattdesl/array-range",
+        "publisher": "Matt DesLauriers",
+        "email": "dave.des@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/array-range",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/array-range/LICENSE.md"
+    },
+    "base64-arraybuffer@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/niklasvh/base64-arraybuffer",
+        "publisher": "Niklas von Hertzen",
+        "email": "niklasvh@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/base64-arraybuffer",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/base64-arraybuffer/LICENSE"
+    },
+    "bidi-js@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/lojjic/bidi-js",
+        "publisher": "Jason Johnston",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/bidi-js",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/bidi-js/LICENSE.txt"
+    },
+    "binary-search-bounds@2.0.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mikolalysenko/binary-search-bounds",
+        "publisher": "Mikola Lysenko",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/binary-search-bounds",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/binary-search-bounds/LICENSE"
+    },
+    "bit-twiddle@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mikolalysenko/bit-twiddle",
+        "publisher": "Mikola Lysenko",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/bit-twiddle",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/bit-twiddle/LICENSE"
+    },
+    "bitmap-sdf@1.0.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/bitmap-sdf",
+        "publisher": "Dima Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/bitmap-sdf",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/bitmap-sdf/readme.md"
+    },
+    "bl@2.2.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/rvagg/bl",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/bl",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/bl/LICENSE.md"
+    },
+    "buffer-from@1.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/LinusU/buffer-from",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/buffer-from",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/buffer-from/LICENSE"
+    },
+    "clamp@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/hughsk/clamp",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/clamp",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/clamp/LICENSE.md"
+    },
+    "color-alpha@1.1.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/colorjs/color-alpha",
+        "publisher": "ΔY",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-alpha",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-alpha/readme.md"
+    },
+    "color-id@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/colorjs/color-id",
+        "publisher": "Dima Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-id",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-id/readme.md"
+    },
+    "color-name@1.1.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/colorjs/color-name",
+        "publisher": "DY",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-name",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-name/LICENSE"
+    },
+    "color-normalize@1.5.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/colorjs/color-normalize",
+        "publisher": "Dmitry Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-normalize",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-normalize/readme.md"
+    },
+    "color-parse@1.4.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/colorjs/color-parse",
+        "publisher": "Deema Ywanov",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-parse",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-parse/LICENSE"
+    },
+    "color-rgba@2.4.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/colorjs/color-rgba",
+        "publisher": "Dmitry Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-rgba",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-rgba/readme.md"
+    },
+    "color-space@2.3.2": {
+        "licenses": "Unlicense",
+        "repository": "https://github.com/colorjs/color-space",
+        "publisher": "Dmitry Ivanov",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-space",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/color-space/LICENSE"
+    },
+    "commander@15.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/tj/commander.js",
+        "publisher": "TJ Holowaychuk",
+        "email": "tj@vision-media.ca",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/commander",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/commander/LICENSE"
+    },
+    "commander@2.20.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/tj/commander.js",
+        "publisher": "TJ Holowaychuk",
+        "email": "tj@vision-media.ca",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@choojs/findup/node_modules/commander",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@choojs/findup/node_modules/commander/LICENSE"
+    },
+    "complex.js@2.4.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/rawify/Complex.js",
+        "publisher": "Robert Eisele",
+        "email": "robert@raw.org",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/complex.js",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/complex.js/LICENSE"
+    },
+    "concat-stream@1.6.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/maxogden/concat-stream",
+        "publisher": "Max Ogden",
+        "email": "max@maxogden.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/concat-stream",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/concat-stream/LICENSE"
+    },
+    "cookie@1.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jshttp/cookie",
+        "publisher": "Roman Shtylman",
+        "email": "shtylman@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/cookie",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/cookie/LICENSE"
+    },
+    "core-util-is@1.0.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/isaacs/core-util-is",
+        "publisher": "Isaac Z. Schlueter",
+        "email": "i@izs.me",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/core-util-is",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/core-util-is/LICENSE"
+    },
+    "country-iso-search@0.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/country-iso-search",
+        "publisher": "Plotly, Inc.",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/country-iso-search",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/country-iso-search/LICENSE",
+        "noticeFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/country-iso-search/NOTICE"
+    },
+    "css-font-size-keywords@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jedmao/css-font-size-keywords",
+        "publisher": "Jed Mao",
+        "email": "jedmao@outlook.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font-size-keywords",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font-size-keywords/LICENSE"
+    },
+    "css-font-stretch-keywords@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jedmao/css-font-stretch-keywords",
+        "publisher": "Jed Mao",
+        "email": "jedmao@outlook.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font-stretch-keywords",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font-stretch-keywords/LICENSE"
+    },
+    "css-font-style-keywords@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jedmao/css-font-style-keywords",
+        "publisher": "Jed Mao",
+        "email": "jedmao@outlook.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font-style-keywords",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font-style-keywords/LICENSE"
+    },
+    "css-font-weight-keywords@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jedmao/css-font-weight-keywords",
+        "publisher": "Jed Mao",
+        "email": "jedmao@outlook.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font-weight-keywords",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font-weight-keywords/LICENSE"
+    },
+    "css-font@1.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/css-font",
+        "publisher": "Dmitry Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-font/license.md"
+    },
+    "css-global-keywords@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jedmao/css-global-keywords",
+        "publisher": "Jed Mao",
+        "email": "jedmao@outlook.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-global-keywords",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-global-keywords/LICENSE"
+    },
+    "css-system-font-keywords@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jedmao/css-system-font-keywords",
+        "publisher": "Jed Mao",
+        "email": "jedmao@outlook.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-system-font-keywords",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/css-system-font-keywords/LICENSE"
+    },
+    "csstype@3.2.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/frenic/csstype",
+        "publisher": "Fredrik Nicol",
+        "email": "fredrik.nicol@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/csstype",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/csstype/LICENSE"
+    },
+    "culori@4.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Evercoder/culori",
+        "publisher": "Dan Burzo",
+        "email": "dan@danburzo.ro",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/culori",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/culori/LICENSE"
+    },
+    "d3-array@1.2.4": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-array",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/d3-sankey-circular/node_modules/d3-array",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/@plotly/d3-sankey-circular/node_modules/d3-array/LICENSE"
+    },
+    "d3-array@2.12.1": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-array",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-array",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-array/LICENSE"
+    },
+    "d3-collection@1.0.7": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-collection",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-collection",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-collection/LICENSE"
+    },
+    "d3-color@3.1.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/d3/d3-color",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-color",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-color/LICENSE"
+    },
+    "d3-dispatch@1.0.6": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-dispatch",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-dispatch",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-dispatch/LICENSE"
+    },
+    "d3-force@1.2.1": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-force",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-force",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-force/LICENSE"
+    },
+    "d3-format@1.4.5": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-format",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-format",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-format/LICENSE"
+    },
+    "d3-geo-projection@2.9.0": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-geo-projection",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-geo-projection",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-geo-projection/LICENSE"
+    },
+    "d3-geo@1.12.1": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-geo",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-geo",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-geo/LICENSE"
+    },
+    "d3-hierarchy@1.1.9": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-hierarchy",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-hierarchy",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-hierarchy/LICENSE"
+    },
+    "d3-interpolate@3.0.1": {
+        "licenses": "ISC",
+        "repository": "https://github.com/d3/d3-interpolate",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-interpolate",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-interpolate/LICENSE"
+    },
+    "d3-path@1.0.9": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-path",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-path",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-path/LICENSE"
+    },
+    "d3-quadtree@1.0.7": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-quadtree",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-quadtree",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-quadtree/LICENSE"
+    },
+    "d3-shape@1.3.7": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-shape",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-shape",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-shape/LICENSE"
+    },
+    "d3-time-format@2.3.0": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-time-format",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-time-format",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-time-format/LICENSE"
+    },
+    "d3-time@1.1.0": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-time",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-time",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-time/LICENSE"
+    },
+    "d3-timer@1.0.10": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/d3/d3-timer",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-timer",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d3-timer/LICENSE"
+    },
+    "d@1.0.2": {
+        "licenses": "ISC",
+        "repository": "https://github.com/medikoo/d",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/d/LICENSE"
+    },
+    "debug@2.6.9": {
+        "licenses": "MIT",
+        "repository": "https://github.com/visionmedia/debug",
+        "publisher": "TJ Holowaychuk",
+        "email": "tj@vision-media.ca",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stream-parser/node_modules/debug",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stream-parser/node_modules/debug/LICENSE"
+    },
+    "debug@3.2.7": {
+        "licenses": "MIT",
+        "repository": "https://github.com/visionmedia/debug",
+        "publisher": "TJ Holowaychuk",
+        "email": "tj@vision-media.ca",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/debug",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/debug/LICENSE"
+    },
+    "decimal.js@10.6.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/MikeMcl/decimal.js",
+        "publisher": "Michael Mclaughlin",
+        "email": "M8ch88l@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/decimal.js",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/decimal.js/LICENCE.md"
+    },
+    "defined@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/inspect-js/defined",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/defined",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/defined/LICENSE"
+    },
+    "detect-kerning@2.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/detect-kerning",
+        "publisher": "Dmitry Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/detect-kerning",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/detect-kerning/readme.md"
+    },
+    "dtype@2.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/shama/dtype",
+        "publisher": "Kyle Robinson Young",
+        "email": "kyle@dontkry.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/dtype",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/dtype/LICENSE-MIT"
+    },
+    "dup@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mikolalysenko/dup",
+        "publisher": "Mikola Lysenko",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/dup",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/dup/LICENSE"
+    },
+    "duplexify@3.7.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mafintosh/duplexify",
+        "publisher": "Mathias Buus",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/duplexify",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/duplexify/LICENSE"
+    },
+    "earcut@2.2.4": {
+        "licenses": "ISC",
+        "repository": "https://github.com/mapbox/earcut",
+        "publisher": "Vladimir Agafonkin",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-line2d/node_modules/earcut",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-line2d/node_modules/earcut/LICENSE"
+    },
+    "earcut@3.2.4": {
+        "licenses": "ISC",
+        "repository": "https://github.com/mapbox/earcut",
+        "publisher": "Volodymyr Agafonkin",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/earcut",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/earcut/LICENSE"
+    },
+    "elementary-circuits-directed-graph@1.3.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/antoinerg/elementary-circuits-directed-graph",
+        "publisher": "Antoine Roy-Gobeil",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/elementary-circuits-directed-graph",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/elementary-circuits-directed-graph/LICENSE"
+    },
+    "end-of-stream@1.4.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mafintosh/end-of-stream",
+        "publisher": "Mathias Buus",
+        "email": "mathiasbuus@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/end-of-stream",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/end-of-stream/LICENSE"
+    },
+    "es-errors@1.3.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/ljharb/es-errors",
+        "publisher": "Jordan Harband",
+        "email": "ljharb@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es-errors",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es-errors/LICENSE"
+    },
+    "es5-ext@0.10.64": {
+        "licenses": "ISC",
+        "repository": "https://github.com/medikoo/es5-ext",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es5-ext",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es5-ext/LICENSE"
+    },
+    "es6-iterator@2.0.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/medikoo/es6-iterator",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es6-iterator",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es6-iterator/LICENSE"
+    },
+    "es6-symbol@3.1.4": {
+        "licenses": "ISC",
+        "repository": "https://github.com/medikoo/es6-symbol",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es6-symbol",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es6-symbol/LICENSE"
+    },
+    "es6-weak-map@2.0.3": {
+        "licenses": "ISC",
+        "repository": "https://github.com/medikoo/es6-weak-map",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es6-weak-map",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/es6-weak-map/LICENSE"
+    },
+    "escape-latex@1.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dangmai/escape-latex",
+        "publisher": "Dang Mai",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/escape-latex",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/escape-latex/LICENSE.md"
+    },
+    "escodegen@2.1.0": {
+        "licenses": "BSD-2-Clause",
+        "repository": "https://github.com/estools/escodegen",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/escodegen",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/escodegen/LICENSE.BSD"
+    },
+    "esniff@2.0.1": {
+        "licenses": "ISC",
+        "repository": "https://github.com/medikoo/esniff",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/esniff",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/esniff/LICENSE"
+    },
+    "esprima@4.0.1": {
+        "licenses": "BSD-2-Clause",
+        "repository": "https://github.com/jquery/esprima",
+        "publisher": "Ariya Hidayat",
+        "email": "ariya.hidayat@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/esprima",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/esprima/LICENSE.BSD"
+    },
+    "estraverse@5.3.0": {
+        "licenses": "BSD-2-Clause",
+        "repository": "https://github.com/estools/estraverse",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/estraverse",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/estraverse/LICENSE.BSD"
+    },
+    "esutils@2.0.3": {
+        "licenses": "BSD-2-Clause",
+        "repository": "https://github.com/estools/esutils",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/esutils",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/esutils/LICENSE.BSD"
+    },
+    "event-emitter@0.3.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/medikoo/event-emitter",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/event-emitter",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/event-emitter/LICENSE"
+    },
+    "events@3.3.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Gozala/events",
+        "publisher": "Irakli Gozalishvili",
+        "email": "rfobic@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/events",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/events/LICENSE"
+    },
+    "ext@1.7.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/medikoo/es5-ext.git#ext",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/ext",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/ext/LICENSE"
+    },
+    "falafel@2.2.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/substack/node-falafel",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/falafel",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/falafel/LICENSE"
+    },
+    "fast-isnumeric@1.1.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/fast-isnumeric",
+        "publisher": "Alex Johnson",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/fast-isnumeric",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/fast-isnumeric/LICENSE"
+    },
+    "flatten-vertex-data@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/glo-js/flatten-vertex-data",
+        "publisher": "Matt DesLauriers",
+        "email": "dave.des@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/flatten-vertex-data",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/flatten-vertex-data/LICENSE.md"
+    },
+    "font-atlas@2.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/hughsk/font-atlas",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/font-atlas",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/font-atlas/LICENSE.md"
+    },
+    "font-measure@1.2.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/font-measure",
+        "publisher": "Dmitry Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/font-measure",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/font-measure/readme.md"
+    },
+    "fraction.js@5.3.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/rawify/Fraction.js",
+        "publisher": "Robert Eisele",
+        "email": "robert@raw.org",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/fraction.js",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/fraction.js/LICENSE"
+    },
+    "from2@2.3.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/hughsk/from2",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/from2",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/from2/LICENSE.md"
+    },
+    "function-bind@1.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Raynos/function-bind",
+        "publisher": "Raynos",
+        "email": "raynos2@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/function-bind",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/function-bind/LICENSE"
+    },
+    "get-canvas-context@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Jam3/get-canvas-context",
+        "publisher": "Matt DesLauriers",
+        "email": "dave.des@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/get-canvas-context",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/get-canvas-context/LICENSE.md"
+    },
+    "gl-mat4@1.2.0": {
+        "licenses": "Zlib",
+        "repository": "https://github.com/stackgl/gl-mat4",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/gl-mat4",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/gl-mat4/LICENSE.md"
+    },
+    "gl-matrix@3.4.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/toji/gl-matrix",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/gl-matrix",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/gl-matrix/LICENSE.md"
+    },
+    "gl-text@1.4.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/a-vis/gl-text",
+        "publisher": "Dmitry Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/gl-text",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/gl-text/license.md"
+    },
+    "gl-util@3.1.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/gl-util",
+        "publisher": "Dima Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/gl-util",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/gl-util/readme.md"
+    },
+    "glsl-inject-defines@1.0.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mattdesl/glsl-inject-defines",
+        "publisher": "Matt DesLauriers",
+        "email": "dave.des@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-inject-defines",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-inject-defines/LICENSE.md"
+    },
+    "glsl-resolve@0.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/hughsk/glsl-resolve",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-resolve",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-resolve/LICENSE.md"
+    },
+    "glsl-token-assignments@2.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glsl-token-assignments",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-assignments",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-assignments/LICENSE.md"
+    },
+    "glsl-token-defines@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glsl-token-defines",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-defines",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-defines/LICENSE.md"
+    },
+    "glsl-token-depth@1.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glsl-token-depth",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-depth",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-depth/LICENSE.md"
+    },
+    "glsl-token-descope@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glsl-token-descope",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-descope",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-descope/LICENSE.md"
+    },
+    "glsl-token-inject-block@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Jam3/glsl-token-inject-block",
+        "publisher": "Matt DesLauriers",
+        "email": "dave.des@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-inject-block",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-inject-block/LICENSE.md"
+    },
+    "glsl-token-properties@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glsl-token-properties",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-properties",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-properties/LICENSE.md"
+    },
+    "glsl-token-scope@1.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glsl-token-scope",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-scope",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-scope/LICENSE.md"
+    },
+    "glsl-token-string@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glsl-token-string",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-string",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-string/LICENSE.md"
+    },
+    "glsl-token-whitespace-trim@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/hughsk/glsl-token-whitespace-trim",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-whitespace-trim",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-token-whitespace-trim/LICENSE.md"
+    },
+    "glsl-tokenizer@2.1.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/gl-modules/glsl-tokenizer",
+        "publisher": "Chris Dickinson",
+        "email": "chris@neversaw.us",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/LICENSE.md"
+    },
+    "glslify-bundle@5.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glslify-bundle",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glslify-bundle",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glslify-bundle/LICENSE.md"
+    },
+    "glslify-deps@1.3.2": {
+        "licenses": "ISC",
+        "repository": "https://github.com/stackgl/glslify-deps",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glslify-deps",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glslify-deps/README.md"
+    },
+    "glslify@7.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/stackgl/glslify",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glslify",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glslify/LICENSE.md"
+    },
+    "graceful-fs@4.2.11": {
+        "licenses": "ISC",
+        "repository": "https://github.com/isaacs/node-graceful-fs",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/graceful-fs",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/graceful-fs/LICENSE"
+    },
+    "has-hover@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/has-hover",
+        "publisher": "Dima Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/has-hover",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/has-hover/readme.md"
+    },
+    "has-passive-events@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/has-passive-events",
+        "publisher": "Dmitry Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/has-passive-events",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/has-passive-events/license.md"
+    },
+    "hasown@2.0.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/inspect-js/hasOwn",
+        "publisher": "Jordan Harband",
+        "email": "ljharb@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/hasown",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/hasown/LICENSE"
+    },
+    "iconv-lite@0.4.24": {
+        "licenses": "MIT",
+        "repository": "https://github.com/ashtuchkin/iconv-lite",
+        "publisher": "Alexander Shtuchkin",
+        "email": "ashtuchkin@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/iconv-lite",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/iconv-lite/LICENSE"
+    },
+    "inherits@2.0.4": {
+        "licenses": "ISC",
+        "repository": "https://github.com/isaacs/inherits",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/inherits",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/inherits/LICENSE"
+    },
+    "internmap@1.0.1": {
+        "licenses": "ISC",
+        "repository": "https://github.com/mbostock/internmap",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/internmap",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/internmap/LICENSE"
+    },
+    "is-browser@2.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/ForbesLindesay/is-browser",
+        "publisher": "ForbesLindesay",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-browser",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-browser/LICENSE"
+    },
+    "is-core-module@2.17.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/inspect-js/is-core-module",
+        "publisher": "Jordan Harband",
+        "email": "ljharb@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-core-module",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-core-module/LICENSE"
+    },
+    "is-finite@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/sindresorhus/is-finite",
+        "publisher": "Sindre Sorhus",
+        "email": "sindresorhus@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-finite",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-finite/license"
+    },
+    "is-firefox@1.0.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/gillstrom/is-firefox",
+        "publisher": "Andreas Gillström",
+        "email": "andreasgillstrom@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-firefox",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-firefox/license"
+    },
+    "is-mobile@5.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/juliangruber/is-mobile",
+        "publisher": "Julian Gruber",
+        "email": "julian@juliangruber.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-mobile",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-mobile/README.md"
+    },
+    "is-obj@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/sindresorhus/is-obj",
+        "publisher": "Sindre Sorhus",
+        "email": "sindresorhus@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-obj",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-obj/license"
+    },
+    "is-plain-obj@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/sindresorhus/is-plain-obj",
+        "publisher": "Sindre Sorhus",
+        "email": "sindresorhus@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-plain-obj",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-plain-obj/license"
+    },
+    "is-string-blank@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/is-string-blank",
+        "publisher": "Alex Johnson",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-string-blank",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-string-blank/LICENSE"
+    },
+    "is-svg-path@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/is-svg-path",
+        "publisher": "Dima Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-svg-path",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/is-svg-path/readme.md"
+    },
+    "isarray@0.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/juliangruber/isarray",
+        "publisher": "Julian Gruber",
+        "email": "mail@juliangruber.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/node_modules/isarray",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/node_modules/isarray/README.md"
+    },
+    "isarray@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/juliangruber/isarray",
+        "publisher": "Julian Gruber",
+        "email": "mail@juliangruber.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/readable-stream/node_modules/isarray",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/readable-stream/node_modules/isarray/README.md"
+    },
+    "isarray@2.0.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/juliangruber/isarray",
+        "publisher": "Julian Gruber",
+        "email": "mail@juliangruber.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/isarray",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/isarray/LICENSE"
+    },
+    "javascript-natural-sort@0.7.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Bill4Time/javascript-natural-sort",
+        "publisher": "Jim Palmer",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/javascript-natural-sort",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/javascript-natural-sort/README.md"
+    },
+    "json-stringify-pretty-compact@4.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/lydell/json-stringify-pretty-compact",
+        "publisher": "Simon Lydell",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/json-stringify-pretty-compact",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/json-stringify-pretty-compact/LICENSE"
+    },
+    "katex@0.19.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/KaTeX/KaTeX",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/katex",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/katex/LICENSE"
+    },
+    "kdbush@4.1.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/mourner/kdbush",
+        "publisher": "Vladimir Agafonkin",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/kdbush",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/kdbush/LICENSE"
+    },
+    "lodash.merge@4.6.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/lodash/lodash",
+        "publisher": "John-David Dalton",
+        "email": "john.david.dalton@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/lodash.merge",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/lodash.merge/LICENSE"
+    },
+    "map-limit@0.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/hughsk/map-limit",
+        "publisher": "Hugh Kennedy",
+        "email": "hughskennedy@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/map-limit",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/map-limit/LICENSE.md"
+    },
+    "maplibre-gl@6.11.2": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/maplibre/maplibre-gl-js",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/maplibre-gl",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/maplibre-gl/LICENSE.txt"
+    },
+    "math-log2@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/sindresorhus/math-log2",
+        "publisher": "Sindre Sorhus",
+        "email": "sindresorhus@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/math-log2",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/math-log2/license"
+    },
+    "mathjs@15.2.0": {
+        "licenses": "Apache-2.0",
+        "repository": "https://github.com/josdejong/mathjs",
+        "publisher": "Jos de Jong",
+        "email": "wjosdejong@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/mathjs",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/mathjs/LICENSE",
+        "noticeFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/mathjs/NOTICE"
+    },
+    "minimist@1.2.8": {
+        "licenses": "MIT",
+        "repository": "https://github.com/minimistjs/minimist",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/minimist",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/minimist/LICENSE"
+    },
+    "mouse-event-offset@3.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mattdesl/mouse-event-offset",
+        "publisher": "Matt DesLauriers",
+        "email": "dave.des@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/mouse-event-offset",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/mouse-event-offset/LICENSE.md"
+    },
+    "ms@2.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/zeit/ms",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stream-parser/node_modules/ms",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stream-parser/node_modules/ms/license.md"
+    },
+    "ms@2.1.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/vercel/ms",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/ms",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/ms/license.md"
+    },
+    "murmurhash-js@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mikolalysenko/murmurhash-js",
+        "publisher": "Gary Court",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/murmurhash-js",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/murmurhash-js/README.md"
+    },
+    "native-promise-only@0.8.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/getify/native-promise-only",
+        "publisher": "Kyle Simpson",
+        "email": "getify@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/native-promise-only",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/native-promise-only/README.md"
+    },
+    "needle@2.9.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/tomas/needle",
+        "publisher": "Tomás Pollak",
+        "email": "tomas@forkhq.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/needle",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/needle/license.txt"
+    },
+    "next-tick@1.1.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/medikoo/next-tick",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/next-tick",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/next-tick/LICENSE"
+    },
+    "nms-frontend@0.1.0": {
+        "licenses": "UNLICENSED",
+        "private": true,
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend"
+    },
+    "normalize-svg-path@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jkroso/normalize-svg-path",
+        "publisher": "Jake Rosoman",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/normalize-svg-path",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/normalize-svg-path/license.md"
+    },
+    "number-is-integer@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/sindresorhus/number-is-integer",
+        "publisher": "Sindre Sorhus",
+        "email": "sindresorhus@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/number-is-integer",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/number-is-integer/license"
+    },
+    "object-assign@4.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/sindresorhus/object-assign",
+        "publisher": "Sindre Sorhus",
+        "email": "sindresorhus@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/object-assign",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/object-assign/license"
+    },
+    "once@1.3.3": {
+        "licenses": "ISC",
+        "repository": "https://github.com/isaacs/once",
+        "publisher": "Isaac Z. Schlueter",
+        "email": "i@izs.me",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/map-limit/node_modules/once",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/map-limit/node_modules/once/LICENSE"
+    },
+    "once@1.4.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/isaacs/once",
+        "publisher": "Isaac Z. Schlueter",
+        "email": "i@izs.me",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/once",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/once/LICENSE"
+    },
+    "parenthesis@3.1.8": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/parenthesis",
+        "publisher": "Dmitry Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/parenthesis",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/parenthesis/LICENSE"
+    },
+    "parse-rect@1.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/parse-rect",
+        "publisher": "Dmitry Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/parse-rect",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/parse-rect/license"
+    },
+    "parse-svg-path@0.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jkroso/parse-svg-path",
+        "publisher": "Jake Rosoman",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/svg-path-sdf/node_modules/parse-svg-path",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/svg-path-sdf/node_modules/parse-svg-path/License"
+    },
+    "parse-svg-path@0.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jkroso/parse-svg-path",
+        "publisher": "Jake Rosoman",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/parse-svg-path",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/parse-svg-path/LICENSE"
+    },
+    "parse-unit@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mattdesl/parse-unit",
+        "publisher": "Matt DesLauriers",
+        "email": "dave.des@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/parse-unit",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/parse-unit/LICENSE.md"
+    },
+    "path-parse@1.0.7": {
+        "licenses": "MIT",
+        "repository": "https://github.com/jbgutierrez/path-parse",
+        "publisher": "Javier Blanco",
+        "email": "http://jbgutierrez.info",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/path-parse",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/path-parse/LICENSE"
+    },
+    "pbf@5.1.2": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/mapbox/pbf",
+        "publisher": "Konstantin Kaefer",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/pbf",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/pbf/LICENSE"
+    },
+    "performance-now@2.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/braveg1rl/performance-now",
+        "publisher": "Braveg1rl",
+        "email": "braveg1rl@outlook.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/performance-now",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/performance-now/license.txt"
+    },
+    "pick-by-alias@1.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/pick-by-alias",
+        "publisher": "Dima Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/pick-by-alias",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/pick-by-alias/readme.md"
+    },
+    "plotly.js@4.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/plotly.js",
+        "publisher": "Plotly, Inc.",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/plotly.js",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/plotly.js/LICENSE"
+    },
+    "point-in-polygon@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/substack/point-in-polygon",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/point-in-polygon",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/point-in-polygon/LICENSE"
+    },
+    "polybooljs@1.2.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/velipso/polybooljs",
+        "publisher": "Sean",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/polybooljs",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/polybooljs/LICENSE"
+    },
+    "potpack@2.1.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/mapbox/potpack",
+        "publisher": "Vladimir Agafonkin",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/potpack",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/potpack/LICENSE"
+    },
+    "probe-image-size@7.4.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/nodeca/probe-image-size",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/probe-image-size",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/probe-image-size/LICENSE"
+    },
+    "process-nextick-args@2.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/calvinmetcalf/process-nextick-args",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/process-nextick-args",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/process-nextick-args/license.md"
+    },
+    "protocol-buffers-schema@3.6.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mafintosh/protocol-buffers-schema",
+        "publisher": "Mathias Buus",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/protocol-buffers-schema",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/protocol-buffers-schema/LICENSE"
+    },
+    "quickselect@3.0.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/mourner/quickselect",
+        "publisher": "Vladimir Agafonkin",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/quickselect",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/quickselect/LICENSE"
+    },
+    "raf@3.4.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/chrisdickinson/raf",
+        "publisher": "Chris Dickinson",
+        "email": "chris@neversaw.us",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/raf",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/raf/LICENSE"
+    },
+    "react-dom@19.3.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react/react",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react-dom",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react-dom/LICENSE"
+    },
+    "react-plotly.js@4.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/react-plotly.js",
+        "publisher": "Plotly, Inc.",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react-plotly.js",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react-plotly.js/LICENSE"
+    },
+    "react-router-dom@7.18.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/remix-run/react-router",
+        "publisher": "Remix Software",
+        "email": "hello@remix.run",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react-router-dom",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react-router-dom/LICENSE.md"
+    },
+    "react-router@7.18.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/remix-run/react-router",
+        "publisher": "Remix Software",
+        "email": "hello@remix.run",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react-router",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react-router/LICENSE.md"
+    },
+    "react@19.3.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react/react",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/react/LICENSE"
+    },
+    "readable-stream@1.0.34": {
+        "licenses": "MIT",
+        "repository": "https://github.com/isaacs/readable-stream",
+        "publisher": "Isaac Z. Schlueter",
+        "email": "i@izs.me",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/node_modules/readable-stream",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/node_modules/readable-stream/LICENSE"
+    },
+    "readable-stream@2.3.8": {
+        "licenses": "MIT",
+        "repository": "https://github.com/nodejs/readable-stream",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/readable-stream",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/readable-stream/LICENSE"
+    },
+    "regl-error2d@2.0.12": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/regl-error2d",
+        "publisher": "Dima Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-error2d",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-error2d/license"
+    },
+    "regl-line2d@3.1.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/regl-line2d",
+        "publisher": "Dima Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-line2d",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-line2d/license"
+    },
+    "regl-scatter2d@3.4.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/regl-scatter2d",
+        "publisher": "Dima Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-scatter2d",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-scatter2d/license"
+    },
+    "regl-splom@1.0.14": {
+        "licenses": "MIT",
+        "repository": "https://github.com/gl-vis/regl-splom",
+        "publisher": "Dmitry Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-splom",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl-splom/license.md"
+    },
+    "regl@2.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/regl-project/regl",
+        "publisher": "Mikola Lysenko",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/regl/LICENSE"
+    },
+    "require-from-string@2.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/floatdrop/require-from-string",
+        "publisher": "Vsevolod Strukchinsky",
+        "email": "floatdrop@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/require-from-string",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/require-from-string/license"
+    },
+    "resolve-protobuf-schema@2.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mafintosh/resolve-protobuf-schema",
+        "publisher": "Mathias Buus",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/resolve-protobuf-schema",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/resolve-protobuf-schema/LICENSE"
+    },
+    "resolve@0.6.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/substack/node-resolve",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-resolve/node_modules/resolve",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-resolve/node_modules/resolve/LICENSE"
+    },
+    "resolve@1.22.13": {
+        "licenses": "MIT",
+        "repository": "https://github.com/browserify/resolve",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/resolve",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/resolve/LICENSE"
+    },
+    "safe-buffer@5.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/feross/safe-buffer",
+        "publisher": "Feross Aboukhadijeh",
+        "email": "feross@feross.org",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/readable-stream/node_modules/safe-buffer",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/readable-stream/node_modules/safe-buffer/LICENSE"
+    },
+    "safe-buffer@5.2.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/feross/safe-buffer",
+        "publisher": "Feross Aboukhadijeh",
+        "email": "feross@feross.org",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/safe-buffer",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/safe-buffer/LICENSE"
+    },
+    "safer-buffer@2.1.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/ChALkeR/safer-buffer",
+        "publisher": "Nikita Skovoroda",
+        "email": "chalkerx@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/safer-buffer",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/safer-buffer/LICENSE"
+    },
+    "sax@1.6.1": {
+        "licenses": "BlueOak-1.0.0",
+        "repository": "https://github.com/isaacs/sax-js",
+        "publisher": "Isaac Z. Schlueter",
+        "email": "i@izs.me",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/sax",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/sax/LICENSE.md"
+    },
+    "scheduler@0.28.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/react/react",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/scheduler",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/scheduler/LICENSE"
+    },
+    "seedrandom@3.0.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/davidbau/seedrandom",
+        "publisher": "David Bau",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/seedrandom",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/seedrandom/README.md"
+    },
+    "set-cookie-parser@2.7.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/nfriedly/set-cookie-parser",
+        "publisher": "Nathan Friedly",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/set-cookie-parser",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/set-cookie-parser/LICENSE"
+    },
+    "shallow-copy@0.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/substack/shallow-copy",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/shallow-copy",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/shallow-copy/LICENSE"
+    },
+    "source-map@0.6.1": {
+        "licenses": "BSD-3-Clause",
+        "repository": "https://github.com/mozilla/source-map",
+        "publisher": "Nick Fitzgerald",
+        "email": "nfitzgerald@mozilla.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/source-map",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/source-map/LICENSE"
+    },
+    "stack-trace@0.0.9": {
+        "licenses": "MIT*",
+        "repository": "https://github.com/felixge/node-stack-trace",
+        "publisher": "Felix Geisendörfer",
+        "email": "felix@debuggable.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stack-trace",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stack-trace/License"
+    },
+    "static-eval@2.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/browserify/static-eval",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/static-eval",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/static-eval/LICENSE"
+    },
+    "stream-parser@0.3.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/TooTallNate/node-stream-parser",
+        "publisher": "Nathan Rajlich",
+        "email": "nathan@tootallnate.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stream-parser",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stream-parser/LICENSE"
+    },
+    "stream-shift@1.0.3": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mafintosh/stream-shift",
+        "publisher": "Mathias Buus",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stream-shift",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stream-shift/LICENSE"
+    },
+    "string-split-by@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/string-split-by",
+        "publisher": "Dmitry Yv",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/string-split-by",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/string-split-by/readme.md"
+    },
+    "string_decoder@0.10.31": {
+        "licenses": "MIT",
+        "repository": "https://github.com/rvagg/string_decoder",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/node_modules/string_decoder",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/node_modules/string_decoder/LICENSE"
+    },
+    "string_decoder@1.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/nodejs/string_decoder",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/string_decoder",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/string_decoder/LICENSE"
+    },
+    "strongly-connected-components@1.0.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mikolalysenko/strongly-connected-components",
+        "publisher": "Mikola Lysenko",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/strongly-connected-components",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/strongly-connected-components/LICENSE"
+    },
+    "supports-preserve-symlinks-flag@1.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/inspect-js/node-supports-preserve-symlinks-flag",
+        "publisher": "Jordan Harband",
+        "email": "ljharb@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/supports-preserve-symlinks-flag",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/supports-preserve-symlinks-flag/LICENSE"
+    },
+    "svg-arc-to-cubic-bezier@3.2.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/colinmeinke/svg-arc-to-cubic-bezier",
+        "publisher": "Colin Meinke",
+        "email": "hello@colinmeinke.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/svg-arc-to-cubic-bezier",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/svg-arc-to-cubic-bezier/LICENSE.md"
+    },
+    "svg-path-bounds@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/svg-path-bounds",
+        "publisher": "Dima Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/svg-path-bounds",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/svg-path-bounds/readme.md"
+    },
+    "svg-path-sdf@2.0.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/svg-path-sdf",
+        "publisher": "Dima Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/svg-path-sdf",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/svg-path-sdf/LICENSE"
+    },
+    "through2@0.6.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/rvagg/through2",
+        "publisher": "Rod Vagg",
+        "email": "r@va.gg",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/node_modules/through2",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-tokenizer/node_modules/through2/LICENSE"
+    },
+    "through2@2.0.5": {
+        "licenses": "MIT",
+        "repository": "https://github.com/rvagg/through2",
+        "publisher": "Rod Vagg",
+        "email": "r@va.gg",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/through2",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/through2/LICENSE.md"
+    },
+    "tiny-emitter@2.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/scottcorgan/tiny-emitter",
+        "publisher": "Scott Corgan",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/tiny-emitter",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/tiny-emitter/LICENSE"
+    },
+    "tinyqueue@3.0.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/mourner/tinyqueue",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/tinyqueue",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/tinyqueue/LICENSE"
+    },
+    "to-float32@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dy/to-float32",
+        "publisher": "Dmitry Yv.",
+        "email": "dfcreative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/to-float32",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/to-float32/license"
+    },
+    "to-px@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mikolalysenko/to-px",
+        "publisher": "Mikola Lysenko",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/to-px",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/to-px/LICENSE"
+    },
+    "topojson-client@3.1.0": {
+        "licenses": "ISC",
+        "repository": "https://github.com/topojson/topojson-client",
+        "publisher": "Mike Bostock",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/topojson-client",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/topojson-client/LICENSE"
+    },
+    "tslib@2.8.1": {
+        "licenses": "0BSD",
+        "repository": "https://github.com/Microsoft/tslib",
+        "publisher": "Microsoft Corp.",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/tslib",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/tslib/LICENSE.txt"
+    },
+    "type@2.7.3": {
+        "licenses": "ISC",
+        "repository": "https://github.com/medikoo/type",
+        "publisher": "Mariusz Nowak",
+        "email": "medyk@medikoo.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/type",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/type/LICENSE"
+    },
+    "typed-function@4.2.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/josdejong/typed-function",
+        "publisher": "Jos de Jong",
+        "email": "wjosdejong@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/typed-function",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/typed-function/LICENSE"
+    },
+    "typedarray-pool@1.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mikolalysenko/typedarray-pool",
+        "publisher": "Mikola Lysenko",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/typedarray-pool",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/typedarray-pool/LICENSE"
+    },
+    "typedarray@0.0.6": {
+        "licenses": "MIT",
+        "repository": "https://github.com/substack/typedarray",
+        "publisher": "James Halliday",
+        "email": "mail@substack.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/typedarray",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/typedarray/LICENSE"
+    },
+    "unquote@1.1.1": {
+        "licenses": "MIT",
+        "repository": "https://github.com/lakenen/node-unquote",
+        "publisher": "Cameron Lakenen",
+        "email": "cameron@lakenen.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/unquote",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/unquote/LICENSE"
+    },
+    "update-diff@1.1.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/dfcreative/update-diff",
+        "publisher": "Dima Yv",
+        "email": "df.creative@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/update-diff",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/update-diff/readme.md"
+    },
+    "util-deprecate@1.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/TooTallNate/util-deprecate",
+        "publisher": "Nathan Rajlich",
+        "email": "nathan@tootallnate.net",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/util-deprecate",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/util-deprecate/LICENSE"
+    },
+    "weak-map@1.0.8": {
+        "licenses": "Apache-2.0",
+        "repository": "https://github.com/drses/weak-map",
+        "publisher": "Mark Miller",
+        "email": "erights@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/weak-map",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/weak-map/README.md"
+    },
+    "webgl-context@2.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/mattdesl/webgl-context",
+        "publisher": "Matt DesLauriers",
+        "email": "dave.des@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/webgl-context",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/webgl-context/LICENSE.md"
+    },
+    "world-calendars@1.0.4": {
+        "licenses": "MIT",
+        "repository": "https://github.com/plotly/world-calendars",
+        "publisher": "Alex Johnson",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/world-calendars",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/world-calendars/LICENSE"
+    },
+    "wrappy@1.0.2": {
+        "licenses": "ISC",
+        "repository": "https://github.com/npm/wrappy",
+        "publisher": "Isaac Z. Schlueter",
+        "email": "i@izs.me",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/wrappy",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/wrappy/LICENSE"
+    },
+    "xtend@2.2.0": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Raynos/xtend",
+        "publisher": "Raynos",
+        "email": "raynos2@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-resolve/node_modules/xtend",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/glsl-resolve/node_modules/xtend/LICENCE"
+    },
+    "xtend@4.0.2": {
+        "licenses": "MIT",
+        "repository": "https://github.com/Raynos/xtend",
+        "publisher": "Raynos",
+        "email": "raynos2@gmail.com",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/xtend",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/xtend/LICENSE"
+    },
+    "zustand@5.0.15": {
+        "licenses": "MIT",
+        "repository": "https://github.com/pmndrs/zustand",
+        "publisher": "Paul Henschel",
+        "path": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/zustand",
+        "licenseFile": "/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/zustand/LICENSE"
+    }
+}
+

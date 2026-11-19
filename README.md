@@ -80,9 +80,25 @@ one test file — no router or UI changes.
 
 ```bash
 cd backend
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -e .                       # runtime deps
-pip install pytest pytest-cov httpx ruff mypy   # dev tools (pip >= 25.1: pip install -e . --group dev)
+python3.11 -m venv .venv && .venv/bin/pip install uv
+UV_PROJECT_ENVIRONMENT=.venv .venv/bin/uv sync --frozen   # exact versions from backend/uv.lock
+.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+`backend/uv.lock` is committed and contains SHA-256 hashes for every resolved
+artifact. `uv sync --frozen` installs exactly those versions (runtime **and**
+dev groups); `--no-dev` installs the runtime closure only. The lockfile is the
+single source for license audits: `bash backend/scripts/export-notices.sh`
+builds a throwaway frozen venv, exports hashed runtime requirements and
+regenerates `frontend/src/content/notices-backend.json`, including the lockfile
+SHA-256. It does not touch the running `.venv` or the frontend build.
+
+The older pip flow still works if you prefer it:
+
+```bash
+cd backend && source .venv/bin/activate
+pip install -e .
+pip install pytest pytest-cov httpx ruff mypy
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -92,7 +108,7 @@ Interactive API docs: <http://localhost:8000/docs> · health: <http://localhost:
 
 ```bash
 cd frontend
-npm install
+npm ci                 # exact versions from package-lock.json
 npm run dev            # http://localhost:5173
 ```
 
@@ -382,6 +398,21 @@ npm test
 npm run build
 ```
 
+## Documentation, notices and release gates
+
+- Audit evidence lives in `docs/ownership-audit.md` and `docs/audit-evidence/`;
+  upstream license texts live in `frontend/licenses/` and are copied verbatim
+  into the generated notices. Unknown owner facts are tracked in
+  `docs/owner-review.md` and are never presented as facts on public pages.
+- The frontend path `/docs` is **reserved** for the planned in-app documentation
+  hub. The FastAPI `/docs`, `/redoc` and `/openapi.json` pages must not be used
+  as the public documentation: Phase F will add an environment flag (default
+  off in production) that disables all three routes, so the backend does not
+  pull Swagger UI / ReDoc assets from `cdn.jsdelivr.net`.
+- `backend/uv.lock` and `frontend/package-lock.json` are committed. The frontend
+  container uses `npm ci`; every license/notice check reads only committed files
+  and installed `node_modules`, never the network.
+
 ## Roadmap / status
 
 | Chapter | Methods | Status |
@@ -400,5 +431,5 @@ readable, and the API returns `409 method_unavailable` if a solve is attempted.
 
 - **Themes**: Utility Light (default), Academic Paper, Developer Dark, plus System. Controlled by `:root[data-theme]`, persisted in `localStorage` (`nms-theme`).
 - **Tokens**: Centralized in `frontend/src/design/tokens.css` (colors, spacing 4px scale, radii, borders, motion, type). Components use token CSS variables.
-- **Typography**: Inter for UI, JetBrains Mono for code/numbers (tabular-nums), Source Serif 4/Newsreader for Academic Paper headings/prose.
+- **Typography**: Inter for UI, JetBrains Mono for code/numbers (tabular-nums), Source Serif 4 for Academic Paper headings/prose. All three are self-hosted; the Source Serif 4 files are the unmodified official Adobe WOFF2 releases (URLs, SHA-256 hashes and OFL texts in `docs/audit-evidence/` and `frontend/licenses/`). No remote font host is contacted.
 - **Adding a theme**: Add a `[data-theme="..."]` block in `tokens.css` with the semantic color set, update `ThemeMode` in `frontend/src/store/theme.ts`, and extend the theme toggle/cycle as needed.

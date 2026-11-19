@@ -1,0 +1,50 @@
+=== frontend runtime license audit (from docs/audit-evidence/frontend-licenses-runtime.json) ===
+Regenerate: cd frontend && npx --yes license-checker-rseidelsohn@5.0.1 --production --json --start . > ../docs/audit-evidence/frontend-licenses-runtime.json
+
+package count: 251
+--- license identifiers (count) ---
+ 187 MIT
+  28 ISC
+  21 BSD-3-Clause
+   6 BSD-2-Clause
+   2 Apache-2.0
+   1 (MIT OR Apache-2.0)
+   1 Unlicense
+   1 Zlib
+   1 UNLICENSED
+   1 BlueOak-1.0.0
+   1 MIT*
+   1 0BSD
+
+--- MPL-2.0 / copyleft-family matches ---
+(none)
+Note: a case-insensitive regex for `GPL` also matches the substring in `comPLex.js@2.4.3`;
+that package's actual license is MIT (confirmed from frontend-licenses-runtime.json),
+so it is a false positive, not a copyleft license. No MPL-2.0 package remains in the
+runtime tree after moving @axe-core/playwright and axe-core to devDependencies.
+
+--- non-normalized license identifiers (named) ---
+{"package":"nms-frontend@0.1.0","license":"UNLICENSED","path":"/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend"}
+{"package":"stack-trace@0.0.9","license":"MIT*","licenseFile":"/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stack-trace/License","repository":"https://github.com/felixge/node-stack-trace","path":"/home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend/node_modules/stack-trace"}
+
+--- stack-trace@0.0.9 License file (verbatim) ---
+Copyright (c) 2011 Felix Geisendörfer (felix@debuggable.com)
+
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
+

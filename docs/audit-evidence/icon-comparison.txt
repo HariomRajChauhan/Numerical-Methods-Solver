@@ -1,0 +1,186 @@
+Project inline-SVG path elements: 100
+Lucide icon files compared: 2403 (lucide-static version from package.json)
+Lucide total path elements: 8235
+
+=== EXACT path-data matches ===
+alert-triangle: M12 9v4
+file-exclamation-point: M12 9v4
+file-warning: M12 9v4
+triangle-alert: M12 9v4
+triangle-exclamation-point: M12 9v4
+alert-triangle: M12 17h.01
+badge-help: M12 17h.01
+badge-question-mark: M12 17h.01
+calendar-days: M12 17h.01
+circle-help: M12 17h.01
+circle-question-mark: M12 17h.01
+cloud-snow: M12 17h.01
+file-exclamation-point: M12 17h.01
+file-question-mark: M12 17h.01
+file-question: M12 17h.01
+file-warning: M12 17h.01
+help-circle: M12 17h.01
+house-wifi: M12 17h.01
+message-circle-question-mark: M12 17h.01
+message-circle-question: M12 17h.01
+shield-question-mark: M12 17h.01
+shield-question: M12 17h.01
+triangle-alert: M12 17h.01
+triangle-exclamation-point: M12 17h.01
+arrow-left: M19 12H5
+arrow-right: M5 12h14
+minus: M5 12h14
+plus: M5 12h14
+arrow-up-right: M7 17 17 7
+chevron-down: m6 9 6 6 6-6
+x: m6 6 12 12
+import: M12 3v12
+line-dot-bottom-vertical: M12 3v12
+upload: M12 3v12
+download: m7 10 5 5 5-5
+arrow-up-from-line: M5 21h14
+crown: M5 21h14
+diff: M5 21h14
+sprout: M5 21h14
+alarm-clock-minus: M9 13h6
+alarm-clock-plus: M9 13h6
+alarm-minus: M9 13h6
+alarm-plus: M9 13h6
+folder-minus: M9 13h6
+folder-plus: M9 13h6
+info: M12 8h.01
+notebook-text: M9.5 8h5
+heater: M6 10h.01
+card-sim: M8 14h8
+notepad-text-dashed: M8 14h8
+notepad-text: M8 14h8
+line-dot-left-horizontal: M9 12h12
+radar: M4 6h.01
+spray-can: M4 6h.01
+sun-dim: M4 12h.01
+timeline: M4 12h.01
+arrow-left-right: M4 7h16
+menu: M4 12h16
+philippine-peso: M4 12h16
+shelving-unit: M4 12h16
+arrow-right-left: M4 17h16
+cable-car: M4 17h16
+monitor-activity: M8 21h8
+monitor-check: M8 21h8
+monitor-cloud: M8 21h8
+monitor-cog: M8 21h8
+monitor-dot: M8 21h8
+monitor-down: M8 21h8
+monitor-off: M8 21h8
+monitor-pause: M8 21h8
+monitor-play: M8 21h8
+monitor-stop: M8 21h8
+monitor-up: M8 21h8
+monitor-x: M8 21h8
+screen-share-off: M8 21h8
+screen-share: M8 21h8
+wallpaper: M8 21h8
+mic-audio-lines: M12 17v4
+mic-signal: M12 17v4
+monitor-activity: M12 17v4
+monitor-check: M12 17v4
+monitor-cloud: M12 17v4
+monitor-cog: M12 17v4
+monitor-dot: M12 17v4
+monitor-down: M12 17v4
+monitor-off: M12 17v4
+monitor-pause: M12 17v4
+monitor-play: M12 17v4
+monitor-stop: M12 17v4
+monitor-up: M12 17v4
+monitor-x: M12 17v4
+podcast: M12 17v4
+road: M12 17v4
+screen-share-off: M12 17v4
+screen-share: M12 17v4
+wallpaper: M12 17v4
+tally-2: M9 4v16
+tally-3: M9 4v16
+tally-4: M9 4v16
+tally-5: M9 4v16
+printer: M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2
+history: M3 3v5h5
+refresh-ccw-dot: M3 3v5h5
+refresh-ccw: M3 3v5h5
+rotate-ccw-clock: M3 3v5h5
+rotate-ccw-key: M3 3v5h5
+rotate-ccw: M3 3v5h5
+shield-check: m9 12 2 2 4-4
+ticket-check: m9 12 2 2 4-4
+vote: m9 12 2 2 4-4
+calendars: M12 2v2
+carets-from-axis-dashed-vertical: M12 2v2
+carets-to-axis-dashed-vertical: M12 2v2
+chevrons-from-axis-dashed-vertical: M12 2v2
+chevrons-to-axis-dashed-vertical: M12 2v2
+cloud-sun-rain: M12 2v2
+cloud-sun: M12 2v2
+cog: M12 2v2
+cpu-ai: M12 2v2
+cpu: M12 2v2
+dome: M12 2v2
+flip-horizontal: M12 2v2
+flip-vertical-2: M12 2v2
+gap-horizontal: M12 2v2
+ship-cargo: M12 2v2
+ship: M12 2v2
+square-axis-dashed-vertical: M12 2v2
+square-centerline-dashed-horizontal: M12 2v2
+sun-moon: M12 2v2
+sun: M12 2v2
+thermometer-sun: M12 2v2
+triangles-centerline-dashed-vertical: M12 2v2
+umbrella-off: M12 2v2
+umbrella: M12 2v2
+carets-from-axis-dashed-vertical: M12 20v2
+carets-to-axis-dashed-vertical: M12 20v2
+chevrons-from-axis-dashed-vertical: M12 20v2
+chevrons-to-axis-dashed-vertical: M12 20v2
+cpu-ai: M12 20v2
+cpu: M12 20v2
+flip-horizontal: M12 20v2
+flip-vertical-2: M12 20v2
+gap-horizontal: M12 20v2
+square-axis-dashed-vertical: M12 20v2
+square-centerline-dashed-horizontal: M12 20v2
+sun: M12 20v2
+triangles-centerline-dashed-vertical: M12 20v2
+bot-message-square: M2 12h2
+cog: M2 12h2
+cpu-ai: M2 12h2
+cpu: M2 12h2
+gap-vertical: M2 12h2
+stroke-line-cap-butt: M2 12h2
+stroke-line-cap-round: M2 12h2
+stroke-line-cap-square: M2 12h2
+sun: M2 12h2
+thermometer-sun: M2 12h2
+bot-message-square: M20 12h2
+cloud-sun-rain: M20 12h2
+cloud-sun: M20 12h2
+cpu-ai: M20 12h2
+cpu: M20 12h2
+gap-vertical: M20 12h2
+stroke-line-cap-butt: M20 12h2
+sun-moon: M20 12h2
+sun: M20 12h2
+
+=== NORMALIZED-only matches (whitespace/comma differences) ===
+(none)
+
+Project non-path SVG primitives: 28
+<circlecx="12" cy="12" r="9"/>
+<rectx="9" y="9" width="12" height="12" rx="2"/>
+<circlecx="12" cy="6" r="1"/>
+<circlecx="12" cy="12" r="1"/>
+<circlecx="12" cy="18" r="1"/>
+<circlecx="9" cy="6" r="1"/>
+<circlecx="15" cy="6" r="1"/>
+<circlecx="9" cy="12" r="1"/>
+<circlecx="15" cy="12" r="1"/>
+<circlecx="9" cy="18" r="1"/>

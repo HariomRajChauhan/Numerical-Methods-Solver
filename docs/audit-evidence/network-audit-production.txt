@@ -1,0 +1,58 @@
+NAV theme=light size=1366 path=/ status=200 requests=11
+NAV theme=light size=1366 path=/methods/bisection status=200 requests=13
+NAV theme=paper size=1366 path=/ status=200 requests=13
+NAV theme=paper size=1366 path=/methods/bisection status=200 requests=15
+NAV theme=dark size=1366 path=/ status=200 requests=11
+NAV theme=dark size=1366 path=/methods/bisection status=200 requests=13
+NAV theme=light size=390 path=/ status=200 requests=11
+NAV theme=light size=390 path=/methods/bisection status=200 requests=13
+NAV theme=paper size=390 path=/ status=200 requests=13
+NAV theme=paper size=390 path=/methods/bisection status=200 requests=15
+NAV theme=dark size=390 path=/ status=200 requests=11
+NAV theme=dark size=390 path=/methods/bisection status=200 requests=13
+
+=== REQUEST COUNTS BY PAGE ===
+  11 home/light/1366
+  13 solver/light/1366
+  13 home/paper/1366
+  15 solver/paper/1366
+  11 home/dark/1366
+  13 solver/dark/1366
+  11 home/light/390
+  13 solver/light/390
+  13 home/paper/390
+  15 solver/paper/390
+  11 home/dark/390
+  13 solver/dark/390
+TOTAL 152
+
+=== REQUEST ORIGINS (count) ===
+  152 http://127.0.0.1:4173
+
+=== NON-SAME-ORIGIN REQUESTS (excluding data:/blob:) ===
+(none)
+
+=== UNIQUE REQUEST URLS ===
+http://127.0.0.1:4173/
+http://127.0.0.1:4173/api/health
+http://127.0.0.1:4173/api/methods
+http://127.0.0.1:4173/api/methods/bisection
+http://127.0.0.1:4173/assets/HomePage-Dx_mW8OA.js
+http://127.0.0.1:4173/assets/MethodSolverPage-CMTAC3WW.js
+http://127.0.0.1:4173/assets/NotFoundPage-Fpq2YmTF.js
+http://127.0.0.1:4173/assets/index-CQEv7zAE.js
+http://127.0.0.1:4173/assets/index-DO3OVb49.css
+http://127.0.0.1:4173/assets/rolldown-runtime-XKyaHtl9.js
+http://127.0.0.1:4173/assets/usePageTitle-B9cibKur.js
+http://127.0.0.1:4173/assets/vendor-D3C-FtL9.js
+http://127.0.0.1:4173/fonts/inter-latin.woff2
+http://127.0.0.1:4173/fonts/jetbrains-mono-latin.woff2
+http://127.0.0.1:4173/fonts/source-serif-4-Bold.woff2
+http://127.0.0.1:4173/fonts/source-serif-4-Semibold.woff2
+http://127.0.0.1:4173/methods/bisection
+
+=== CONSOLE ERRORS ===
+(none)
+
+=== FAILED REQUESTS ===
+(none)

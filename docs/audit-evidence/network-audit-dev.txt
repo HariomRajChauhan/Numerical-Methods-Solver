@@ -1,0 +1,112 @@
+NAV theme=light size=1366 path=/ status=200
+NAV theme=light size=1366 path=/methods/bisection status=200
+NAV theme=paper size=1366 path=/ status=200
+NAV theme=paper size=1366 path=/methods/bisection status=200
+NAV theme=dark size=1366 path=/ status=200
+NAV theme=dark size=1366 path=/methods/bisection status=200
+NAV theme=light size=390 path=/ status=200
+NAV theme=light size=390 path=/methods/bisection status=200
+NAV theme=paper size=390 path=/ status=200
+NAV theme=paper size=390 path=/methods/bisection status=200
+NAV theme=dark size=390 path=/ status=200
+NAV theme=dark size=390 path=/methods/bisection status=200
+
+=== REQUEST ORIGINS (count) ===
+  804 http://localhost:5173
+
+=== NON-SAME-ORIGIN REQUESTS (excluding data:/blob:) ===
+(none)
+
+=== UNIQUE REQUEST URLS ===
+http://localhost:5173/
+http://localhost:5173/@react-refresh
+http://localhost:5173/@vite/client
+http://localhost:5173/api/health
+http://localhost:5173/api/methods
+http://localhost:5173/api/methods/bisection
+http://localhost:5173/fonts/inter-latin.woff2
+http://localhost:5173/fonts/jetbrains-mono-latin.woff2
+http://localhost:5173/methods/bisection
+http://localhost:5173/node_modules/.vite/deps/react-Bk9vEtng.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/react-dom-f6U-7Wx1.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/react-dom.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/react.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/rolldown-runtime-Bk_YeHJf.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/zustand.js?v=5b23ec34
+http://localhost:5173/node_modules/.vite/deps/zustand_middleware.js?v=5b23ec34
+http://localhost:5173/node_modules/vite/dist/client/env.mjs
+http://localhost:5173/src/App.tsx
+http://localhost:5173/src/api/client.ts
+http://localhost:5173/src/components/CodePanel.tsx
+http://localhost:5173/src/components/CopyButton.tsx
+http://localhost:5173/src/components/DataTable.tsx
+http://localhost:5173/src/components/ErrorAlert.tsx
+http://localhost:5173/src/components/ExportButtons.tsx
+http://localhost:5173/src/components/IterationPlayer.tsx
+http://localhost:5173/src/components/LatexView.tsx
+http://localhost:5173/src/components/LoadingSkeleton.tsx
+http://localhost:5173/src/components/MatrixInput.tsx
+http://localhost:5173/src/components/MethodForm.tsx
+http://localhost:5173/src/components/PlotPanel.tsx
+http://localhost:5173/src/components/ResultPanel.tsx
+http://localhost:5173/src/components/StatusBadge.tsx
+http://localhost:5173/src/components/StepsPanel.tsx
+http://localhost:5173/src/components/Tabs.tsx
+http://localhost:5173/src/components/Toaster.tsx
+http://localhost:5173/src/components/fields/BasicField.tsx
+http://localhost:5173/src/components/fields/FieldWrapper.tsx
+http://localhost:5173/src/components/fields/FunctionField.tsx
+http://localhost:5173/src/components/fields/ListField.tsx
+http://localhost:5173/src/components/fields/MathKeypad.tsx
+http://localhost:5173/src/components/fields/NumericKeypad.tsx
+http://localhost:5173/src/components/fields/ScalarField.tsx
+http://localhost:5173/src/components/fields/useKeypadInput.ts
+http://localhost:5173/src/components/layout/AppLayout.tsx
+http://localhost:5173/src/components/layout/ConnectionStatus.tsx
+http://localhost:5173/src/components/layout/Footer.tsx
+http://localhost:5173/src/components/layout/Header.tsx
+http://localhost:5173/src/components/layout/SearchBar.tsx
+http://localhost:5173/src/components/layout/ShortcutsSheet.tsx
+http://localhost:5173/src/components/layout/Sidebar.tsx
+http://localhost:5173/src/components/layout/SidebarChapter.tsx
+http://localhost:5173/src/components/layout/SidebarOpenHandle.tsx
+http://localhost:5173/src/components/layout/ThemeToggle.tsx
+http://localhost:5173/src/components/ui/BrandMark.tsx
+http://localhost:5173/src/components/ui/EmptyState.tsx
+http://localhost:5173/src/components/ui/ErrorState.tsx
+http://localhost:5173/src/components/ui/Icon.tsx
+http://localhost:5173/src/components/workspace/ResizeDivider.tsx
+http://localhost:5173/src/components/workspace/WorkspaceToolbar.tsx
+http://localhost:5173/src/design/plotTheme.ts
+http://localhost:5173/src/hooks/useBackendConnection.ts
+http://localhost:5173/src/hooks/useCatalog.ts
+http://localhost:5173/src/hooks/useMethodMeta.ts
+http://localhost:5173/src/hooks/usePageTitle.ts
+http://localhost:5173/src/hooks/useReducedMotion.ts
+http://localhost:5173/src/index.css
+http://localhost:5173/src/main.tsx
+http://localhost:5173/src/pages/HomePage.tsx
+http://localhost:5173/src/pages/MethodSolverPage.tsx
+http://localhost:5173/src/pages/NotFoundPage.tsx
+http://localhost:5173/src/store/catalog.ts
+http://localhost:5173/src/store/connection.ts
+http://localhost:5173/src/store/sidebar.ts
+http://localhost:5173/src/store/solver.ts
+http://localhost:5173/src/store/theme.ts
+http://localhost:5173/src/store/toast.ts
+http://localhost:5173/src/utils/chapters.ts
+http://localhost:5173/src/utils/download.ts
+http://localhost:5173/src/utils/format.ts
+http://localhost:5173/src/utils/mathNormalize.ts
+http://localhost:5173/src/utils/shareState.ts
+http://localhost:5173/src/utils/ui.ts
+http://localhost:5173/src/utils/validation.ts
+
+=== CONSOLE ERRORS ===
+(none)
+
+=== FAILED REQUESTS ===
+(none)
