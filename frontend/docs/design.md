@@ -159,7 +159,7 @@ Prose max width 70ch. Never wrap one word per line. Long expressions scroll insi
 
 ### 5.5 Iconography and illustration
 
-- One outline icon set (Lucide), 20 px, stroke 1.75, `currentColor`. No emoji, no text glyphs.
+- One first-party outline icon set (inline SVG paths in `src/components/ui/Icon.tsx`), 20 px, stroke 1.75, `currentColor`. No emoji, no text glyphs.
 - Chapter icons in a 40 px rounded-xl tile tinted with the chapter's `-soft` color and icon in the chapter color.
 - Illustrations: simple line-and-shape diagrams made from tokens (a curve with a root marker, a matrix grid,
   a spline through points, an area under a curve, a slope field, a heat map). Used on the landing page,
@@ -381,7 +381,7 @@ on resize handles; tooltips on focus; touch targets at least 40 px; `prefers-red
 
 ## 14. Performance (perceived and real)
 
-Lazy-load Plotly and heavy routes; self-hosted subset fonts; skeletons that match final layout; no layout shift
+Lazy-load Plotly and heavy routes; self-hosted fonts; skeletons that match final layout; no layout shift
 on theme or state change; Lighthouse at least 90 on performance, accessibility and best practices; interactions
 under 100 ms; long solves show progress and can be cancelled.
 
