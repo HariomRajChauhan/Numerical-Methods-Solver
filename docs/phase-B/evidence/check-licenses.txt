@@ -1,0 +1,3 @@
+npm notice run nms-frontend@0.1.0 check:licenses
+npm notice run node scripts/generate-notices.mjs --check
+check:licenses OK — 17 browser packages, 5 fonts, 33 backend packages, uv.lock hash verified

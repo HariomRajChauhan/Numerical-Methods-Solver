@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { site } from "../../content/site";
 import { useCatalogStore } from "../../store/catalog";
 import { BrandMark } from "../ui/BrandMark";
 import { Icon } from "../ui/Icon";
@@ -9,20 +10,26 @@ interface FooterProps {
 }
 
 const PRODUCT_LINKS = [
-  { to: "/#chapters", label: "Browse syllabus" },
+  { to: site.links.chapters, label: "Browse syllabus" },
   { to: "/methods/newton_raphson", label: "Try a popular method" },
-  { to: "/about", label: "About the project" },
+  { to: site.links.about, label: "About the project" },
+];
+
+const LEGAL_LINKS = [
+  { to: site.links.legal.licenses, label: "Licenses & notices" },
+  { to: site.links.legal.terms, label: "Terms of Use" },
+  { to: site.links.legal.privacy, label: "Privacy Policy" },
+  { to: site.links.legal.disclaimer, label: "Disclaimer" },
 ];
 
 /** Site footer: brand, syllabus shortcuts, source link and keyboard help. */
 export function Footer({ onOpenShortcuts }: FooterProps) {
   const chapters = useCatalogStore((state) => state.chapters);
-  const year = new Date().getFullYear();
 
   return (
     <footer className="site-footer no-print border-t border-line bg-surface/55 backdrop-blur-sm">
       <div className="mx-auto max-w-[1680px] px-5 py-9 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_1.15fr]">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_1fr_1fr]">
           <div className="max-w-sm">
             <Link
               to="/"
@@ -107,6 +114,24 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
             </ul>
           </nav>
 
+          <nav aria-label="Legal">
+            <h2 className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+              Legal
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {LEGAL_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.to}
+                    className="text-xs text-ink-muted transition hover:text-accent-text"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <div>
             <h2 className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
               Built for
@@ -126,7 +151,10 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-line pt-4 text-2xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} Numerical Methods Solver. Built as a study companion.</p>
+          <p>
+            © {site.year} {site.owner.name}. {site.license.mode.replace(/-/g, " ")}. Built as a
+            study companion.
+          </p>
           <p className="inline-flex items-center gap-1.5">
             <Icon name="shield" size={12} />
             Client-safe inputs · server-verified results

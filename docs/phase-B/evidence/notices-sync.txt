@@ -1,0 +1,3 @@
+npm notice run nms-frontend@0.1.0 notices:sync
+npm notice run node scripts/generate-notices.mjs --sync-inventory
+synced 17 bundled npm packages from the build inventory

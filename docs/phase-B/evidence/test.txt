@@ -1,0 +1,15 @@
+npm notice run nms-frontend@0.1.0 test
+npm notice run vitest run
+
+ RUN  v5.0.5 /home/hrch/Documents/Coding_Part/Numerical-Methods-Solver/frontend
+
+
+ Test Files  22 passed (22)
+      Tests  119 passed (119)
+   Start at  12:44:11
+   Duration  58.26s (environment 79%, tests 10%, setup 6%, import 2%, transform 2%, worker 1%)
+
+Environment  jsdom was created 22 times · 116.02s total, 79% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

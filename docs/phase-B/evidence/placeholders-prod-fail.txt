@@ -1,0 +1,16 @@
+npm notice run nms-frontend@0.1.0 check:placeholders:prod
+npm notice run node scripts/check-placeholders.mjs --production
+check:placeholders (production): scanned 2 root(s), 6 occurrence(s), 3 unique marker(s)
+  src/content/site.ts:19  [OWNER_EMAIL]
+      const OWNER_EMAIL = "[OWNER_EMAIL]";
+  src/content/site.ts:22  [OWNER: confirm governing law with a lawyer]
+      const GOVERNING_LAW = "Laws of Nepal [OWNER: confirm governing law with a lawyer]";
+  src/content/site.ts:23  [OWNER: confirm server log retention in days]
+      const LOG_RETENTION = "[OWNER: confirm server log retention in days]";
+  dist/assets/index-CTJRADIq.js:2  [OWNER_EMAIL]
+      import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{C as t,E as n,S as r,T as i,_ as a,b as o,d as s,f as c,g as l,h as u,m as d,p as f,u as p,v as m,w as
+  dist/assets/index-CTJRADIq.js:2  [OWNER: confirm governing law with a lawyer]
+      import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{C as t,E as n,S as r,T as i,_ as a,b as o,d as s,f as c,g as l,h as u,m as d,p as f,u as p,v as m,w as
+  dist/assets/index-CTJRADIq.js:2  [OWNER: confirm server log retention in days]
+      import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{C as t,E as n,S as r,T as i,_ as a,b as o,d as s,f as c,g as l,h as u,m as d,p as f,u as p,v as m,w as
+check:placeholders FAIL: owner placeholders remain: [OWNER: confirm governing law with a lawyer], [OWNER: confirm server log retention in days], [OWNER_EMAIL] (see docs/owner-review.md)

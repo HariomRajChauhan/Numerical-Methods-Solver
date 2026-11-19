@@ -1,0 +1,3 @@
+npm notice run nms-frontend@0.1.0 notices:write
+npm notice run node scripts/generate-notices.mjs --write
+wrote public/third-party-notices.json and public/THIRD_PARTY_NOTICES.txt (17 browser packages, 5 fonts, 33 backend packages)

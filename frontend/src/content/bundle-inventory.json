@@ -1,0 +1,24 @@
+{
+  "source": "dist/.vite/bundle-inventory.json",
+  "packages": [
+    "@babel/runtime",
+    "complex.js",
+    "decimal.js",
+    "escape-latex",
+    "fraction.js",
+    "javascript-natural-sort",
+    "katex",
+    "mathjs",
+    "plotly.js",
+    "react",
+    "react-dom",
+    "react-plotly.js",
+    "react-router",
+    "scheduler",
+    "seedrandom",
+    "typed-function",
+    "zustand"
+  ],
+  "chunkCount": 18,
+  "note": "Regenerate with `node scripts/generate-notices.mjs --sync-inventory` after a build when dependencies change."
+}

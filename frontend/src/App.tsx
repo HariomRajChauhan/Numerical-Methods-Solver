@@ -19,6 +19,16 @@ const AboutPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage").then((module) => ({ default: module.NotFoundPage })),
 );
+const TermsPage = lazy(() => import("./pages/TermsPage").then((module) => ({ default: module.TermsPage })));
+const PrivacyPage = lazy(() =>
+  import("./pages/PrivacyPage").then((module) => ({ default: module.PrivacyPage })),
+);
+const DisclaimerPage = lazy(() =>
+  import("./pages/DisclaimerPage").then((module) => ({ default: module.DisclaimerPage })),
+);
+const LicensesPage = lazy(() =>
+  import("./pages/LicensesPage").then((module) => ({ default: module.LicensesPage })),
+);
 
 function RouteFallback() {
   return (
@@ -38,6 +48,10 @@ export default function App() {
           <Route path="/chapters/:chapterId" element={<ChapterPage />} />
           <Route path="/methods/:methodId" element={<MethodSolverPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/legal/licenses" element={<LicensesPage />} />
+          <Route path="/legal/terms" element={<TermsPage />} />
+          <Route path="/legal/privacy" element={<PrivacyPage />} />
+          <Route path="/legal/disclaimer" element={<DisclaimerPage />} />
           <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

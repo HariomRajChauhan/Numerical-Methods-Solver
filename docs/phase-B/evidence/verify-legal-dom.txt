@@ -1,0 +1,26 @@
+OK   1366 light /legal/terms         status=200 updated="Last updated: 2026-11-19" theme=light scroll=1366/1366 canvas=#f6f7fb headingFont=Inter
+OK   1366 light /legal/privacy       status=200 updated="Last updated: 2026-11-19" theme=light scroll=1366/1366 canvas=#f6f7fb headingFont=Inter
+OK   1366 light /legal/disclaimer    status=200 updated="Last updated: 2026-11-19" theme=light scroll=1366/1366 canvas=#f6f7fb headingFont=Inter
+OK   1366 light /legal/licenses      status=200 updated="Last updated: 2026-11-19" theme=light scroll=1366/1366 canvas=#f6f7fb headingFont=Inter
+OK   1366 paper /legal/terms         status=200 updated="Last updated: 2026-11-19" theme=paper scroll=1366/1366 canvas=#faf7f0 headingFont="Source Serif 4"
+OK   1366 paper /legal/privacy       status=200 updated="Last updated: 2026-11-19" theme=paper scroll=1366/1366 canvas=#faf7f0 headingFont="Source Serif 4"
+OK   1366 paper /legal/disclaimer    status=200 updated="Last updated: 2026-11-19" theme=paper scroll=1366/1366 canvas=#faf7f0 headingFont="Source Serif 4"
+OK   1366 paper /legal/licenses      status=200 updated="Last updated: 2026-11-19" theme=paper scroll=1366/1366 canvas=#faf7f0 headingFont="Source Serif 4"
+OK   1366 dark  /legal/terms         status=200 updated="Last updated: 2026-11-19" theme=dark scroll=1366/1366 canvas=#0a0c14 headingFont=Inter
+OK   1366 dark  /legal/privacy       status=200 updated="Last updated: 2026-11-19" theme=dark scroll=1366/1366 canvas=#0a0c14 headingFont=Inter
+OK   1366 dark  /legal/disclaimer    status=200 updated="Last updated: 2026-11-19" theme=dark scroll=1366/1366 canvas=#0a0c14 headingFont=Inter
+OK   1366 dark  /legal/licenses      status=200 updated="Last updated: 2026-11-19" theme=dark scroll=1366/1366 canvas=#0a0c14 headingFont=Inter
+OK   390 light /legal/terms         status=200 updated="Last updated: 2026-11-19" theme=light scroll=390/390 canvas=#f6f7fb headingFont=Inter
+OK   390 light /legal/privacy       status=200 updated="Last updated: 2026-11-19" theme=light scroll=390/390 canvas=#f6f7fb headingFont=Inter
+OK   390 light /legal/disclaimer    status=200 updated="Last updated: 2026-11-19" theme=light scroll=390/390 canvas=#f6f7fb headingFont=Inter
+OK   390 light /legal/licenses      status=200 updated="Last updated: 2026-11-19" theme=light scroll=390/390 canvas=#f6f7fb headingFont=Inter
+OK   390 paper /legal/terms         status=200 updated="Last updated: 2026-11-19" theme=paper scroll=390/390 canvas=#faf7f0 headingFont="Source Serif 4"
+OK   390 paper /legal/privacy       status=200 updated="Last updated: 2026-11-19" theme=paper scroll=390/390 canvas=#faf7f0 headingFont="Source Serif 4"
+OK   390 paper /legal/disclaimer    status=200 updated="Last updated: 2026-11-19" theme=paper scroll=390/390 canvas=#faf7f0 headingFont="Source Serif 4"
+OK   390 paper /legal/licenses      status=200 updated="Last updated: 2026-11-19" theme=paper scroll=390/390 canvas=#faf7f0 headingFont="Source Serif 4"
+OK   390 dark  /legal/terms         status=200 updated="Last updated: 2026-11-19" theme=dark scroll=390/390 canvas=#0a0c14 headingFont=Inter
+OK   390 dark  /legal/privacy       status=200 updated="Last updated: 2026-11-19" theme=dark scroll=390/390 canvas=#0a0c14 headingFont=Inter
+OK   390 dark  /legal/disclaimer    status=200 updated="Last updated: 2026-11-19" theme=dark scroll=390/390 canvas=#0a0c14 headingFont=Inter
+OK   390 dark  /legal/licenses      status=200 updated="Last updated: 2026-11-19" theme=dark scroll=390/390 canvas=#0a0c14 headingFont=Inter
+
+RESULT: 0 failure(s)

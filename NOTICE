@@ -1,0 +1,53 @@
+Third-party notices — Numerical Methods Solver
+==============================================
+
+This NOTICE summarises the components shipped with the project. The complete,
+generated notices — including full license texts for the browser components
+and fonts — are in frontend/public/THIRD_PARTY_NOTICES.txt and
+frontend/public/third-party-notices.json. Regenerate them from repository files
+with `cd frontend && npm run notices:write`; validate with
+`npm run check:licenses`.
+
+Project (all rights reserved)
+-----------------------------
+Copyright (c) 2026 Hariom Raj Chauhan. See the root LICENSE file. The project's
+own nms-frontend package is UNLICENSED and private; it is not third-party code.
+
+Browser bundle components (17, from the Vite build inventory)
+-------------------------------------------------------------
+@babel/runtime (MIT), complex.js (MIT), decimal.js (MIT), escape-latex (MIT),
+fraction.js (MIT), javascript-natural-sort (MIT; license declared in package.json,
+no license file in the installed tarball), katex (MIT), mathjs (Apache-2.0),
+plotly.js (MIT), react (MIT), react-dom (MIT), react-plotly.js (MIT),
+react-router (MIT), scheduler (MIT), seedrandom (MIT; license declared in
+package.json, no license file in the installed tarball), typed-function (MIT),
+zustand (MIT).
+
+KaTeX also ships its own font files into dist/assets/KaTeX_*; they are covered
+by the same MIT notice as katex and appear in the Vite manifest.
+
+Fonts
+-----
+Inter 4.001 and JetBrains Mono 2.211 are self-hosted latin subsets under the
+SIL Open Font License 1.1; upstream texts and copyright lines are in
+frontend/licenses/. Source Serif 4 4.005 (Regular, Semibold, Bold) consists of
+unmodified official Adobe WOFF2 releases under the SIL Open Font License 1.1,
+with Reserved Font Name 'Source' unchanged. Source URLs and SHA-256 checksums
+are in docs/audit-evidence/README.md and in the generated notices.
+
+Data and icons
+--------------
+Plot colours use seven canonical Okabe–Ito hues (https://jfly.uni-koeln.de/color/);
+the grey and ink entries are project substitutions. A dev-only comparison found
+matching inline SVG path data with Lucide 1.75.0, so the upstream Lucide ISC
+notice (which also contains the MIT notice for Feather-derived icons) is
+included in frontend/licenses/ and the generated notices. Lucide is not a
+runtime dependency.
+
+Backend runtime components (33)
+-------------------------------
+Python service dependencies resolved from backend/uv.lock via
+`uv sync --frozen --no-dev`; exact names, versions, license identifiers and URLs
+are in frontend/src/content/notices-backend.json and in the generated notices.
+The lockfile SHA-256 is verified by `npm run check:licenses`. Full upstream
+license texts for backend packages are not vendored in this repository.

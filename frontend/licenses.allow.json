@@ -1,0 +1,92 @@
+{
+  "allowedLicenses": [
+    "MIT",
+    "Apache-2.0",
+    "ISC",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "0BSD",
+    "Unlicense",
+    "Zlib",
+    "BlueOak-1.0.0",
+    "(MIT OR Apache-2.0)"
+  ],
+  "excludedProjectPackages": ["nms-frontend"],
+  "knownMetadataOnlyLicenses": {
+    "javascript-natural-sort": "MIT declared in the installed package.json; the npm tarball in node_modules contains no LICENSE file. Author: Jim Palmer (based on chunking idea from Dave Koelle, packaged by @khous of Bill4Time).",
+    "seedrandom": "MIT declared in the installed package.json; the npm tarball in node_modules contains no LICENSE file. Author: David Bau."
+  },
+  "fonts": [
+    {
+      "path": "fonts/inter-latin.woff2",
+      "name": "Inter",
+      "version": "4.001",
+      "copyright": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+      "license": "SIL Open Font License 1.1",
+      "sourceUrl": "https://github.com/rsms/inter",
+      "licenseTextPath": "licenses/inter-OFL.txt",
+      "note": "Self-hosted latin subset; internal font name and copyright line retained. Upstream project URL is cited because the original download URL was not recorded."
+    },
+    {
+      "path": "fonts/jetbrains-mono-latin.woff2",
+      "name": "JetBrains Mono",
+      "version": "2.211",
+      "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+      "license": "SIL Open Font License 1.1",
+      "sourceUrl": "https://github.com/JetBrains/JetBrainsMono",
+      "licenseTextPath": "licenses/jetbrains-OFL.txt",
+      "note": "Self-hosted latin subset; internal font name and copyright line retained. Upstream project URL is cited because the original download URL was not recorded."
+    },
+    {
+      "path": "fonts/source-serif-4-Regular.woff2",
+      "name": "Source Serif 4 Regular",
+      "version": "4.005",
+      "copyright": "© 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
+      "license": "SIL Open Font License 1.1",
+      "sourceUrl": "https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Regular.ttf.woff2",
+      "licenseTextPath": "licenses/source-serif-OFL.txt",
+      "note": "Unmodified official upstream WOFF2; no subsetting or conversion by this project."
+    },
+    {
+      "path": "fonts/source-serif-4-Semibold.woff2",
+      "name": "Source Serif 4 Semibold",
+      "version": "4.005",
+      "copyright": "© 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
+      "license": "SIL Open Font License 1.1",
+      "sourceUrl": "https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Semibold.ttf.woff2",
+      "licenseTextPath": "licenses/source-serif-OFL.txt",
+      "note": "Unmodified official upstream WOFF2; no subsetting or conversion by this project."
+    },
+    {
+      "path": "fonts/source-serif-4-Bold.woff2",
+      "name": "Source Serif 4 Bold",
+      "version": "4.005",
+      "copyright": "© 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
+      "license": "SIL Open Font License 1.1",
+      "sourceUrl": "https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Bold.ttf.woff2",
+      "licenseTextPath": "licenses/source-serif-OFL.txt",
+      "note": "Unmodified official upstream WOFF2; no subsetting or conversion by this project."
+    }
+  ],
+  "dataSources": [
+    {
+      "name": "Okabe–Ito colour-blind-safe palette",
+      "citation": "https://jfly.uni-koeln.de/color/",
+      "note": "Seven canonical hues are used verbatim in src/design/plotTheme.ts (#0072B2, #E69F00, #009E73, #F0E442, #56B4E9, #D55E00, #CC79A7). The grey and ink entries in that file are project substitutions, not canonical palette colours. No page, chapter or edition number is asserted."
+    }
+  ],
+  "iconNotices": [
+    {
+      "name": "Lucide (icon path comparison; not a runtime dependency)",
+      "license": "ISC (plus MIT for Feather-derived icons, in the same upstream LICENSE file)",
+      "licenseTextPath": "licenses/lucide-ISC-and-feather-MIT.txt",
+      "sourceUrl": "https://github.com/lucide-icons/lucide",
+      "note": "A dev-only comparison of the inline SVG path data against lucide-static@1.75.0 found exact matches (including five whole icons). The project does not install or bundle Lucide; its notice is included because matching path data is present."
+    }
+  ],
+  "notes": [
+    "Only npm packages found in the emitted build chunks are listed as browser components. Installed-but-unbundled packages are excluded.",
+    "Backend packages are listed separately: they are runtime dependencies of the Python service, not part of the browser bundle. Their identifiers come from pip-licenses run in a frozen uv lockfile venv; full upstream license texts are not vendored in this repository.",
+    "The site's own nms-frontend package is UNLICENSED (all rights reserved) and is excluded by name from the third-party list."
+  ]
+}

@@ -1,0 +1,3 @@
+npm notice run nms-frontend@0.1.0 check:licenses
+npm notice run node scripts/generate-notices.mjs --check
+check:licenses FAIL: backend lockfile hash mismatch: notices-backend.json records 3c7c428a9bc109f1666413e6319bf3edf4944e13b368673847f37417f3187c0f, backend/uv.lock is 5af1f75f7228caf35eb36bea132e16cf760c330d9868e415e6e5b927b0a815ab. Run bash backend/scripts/export-notices.sh

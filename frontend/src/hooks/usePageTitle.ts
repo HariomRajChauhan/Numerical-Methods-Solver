@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 
-export const SITE_NAME = "Numerical Methods Solver";
+import { site } from "../content/site";
+
+export const SITE_NAME = site.name;
 
 /** Keep the document title in sync with the current page. */
 export function usePageTitle(title?: string): void {

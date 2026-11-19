@@ -1,0 +1,142 @@
+NAV page=home         theme=light size=1366 status=200 requests=11
+NAV page=solver       theme=light size=1366 status=200 requests=13
+NAV page=terms        theme=light size=1366 status=200 requests=12
+NAV page=privacy      theme=light size=1366 status=200 requests=12
+NAV page=disclaimer   theme=light size=1366 status=200 requests=12
+NAV page=licenses     theme=light size=1366 status=200 requests=13
+NAV page=notices-json theme=light size=1366 status=200 requests=1
+NAV page=notices-txt  theme=light size=1366 status=200 requests=1
+NAV page=home         theme=paper size=1366 status=200 requests=13
+NAV page=solver       theme=paper size=1366 status=200 requests=15
+NAV page=terms        theme=paper size=1366 status=200 requests=15
+NAV page=privacy      theme=paper size=1366 status=200 requests=15
+NAV page=disclaimer   theme=paper size=1366 status=200 requests=15
+NAV page=licenses     theme=paper size=1366 status=200 requests=16
+NAV page=notices-json theme=paper size=1366 status=200 requests=1
+NAV page=notices-txt  theme=paper size=1366 status=200 requests=1
+NAV page=home         theme=dark  size=1366 status=200 requests=11
+NAV page=solver       theme=dark  size=1366 status=200 requests=13
+NAV page=terms        theme=dark  size=1366 status=200 requests=12
+NAV page=privacy      theme=dark  size=1366 status=200 requests=12
+NAV page=disclaimer   theme=dark  size=1366 status=200 requests=12
+NAV page=licenses     theme=dark  size=1366 status=200 requests=13
+NAV page=notices-json theme=dark  size=1366 status=200 requests=1
+NAV page=notices-txt  theme=dark  size=1366 status=200 requests=1
+NAV page=home         theme=light size=390 status=200 requests=11
+NAV page=solver       theme=light size=390 status=200 requests=13
+NAV page=terms        theme=light size=390 status=200 requests=12
+NAV page=privacy      theme=light size=390 status=200 requests=12
+NAV page=disclaimer   theme=light size=390 status=200 requests=12
+NAV page=licenses     theme=light size=390 status=200 requests=13
+NAV page=notices-json theme=light size=390 status=200 requests=1
+NAV page=notices-txt  theme=light size=390 status=200 requests=1
+NAV page=home         theme=paper size=390 status=200 requests=13
+NAV page=solver       theme=paper size=390 status=200 requests=15
+NAV page=terms        theme=paper size=390 status=200 requests=15
+NAV page=privacy      theme=paper size=390 status=200 requests=15
+NAV page=disclaimer   theme=paper size=390 status=200 requests=15
+NAV page=licenses     theme=paper size=390 status=200 requests=16
+NAV page=notices-json theme=paper size=390 status=200 requests=1
+NAV page=notices-txt  theme=paper size=390 status=200 requests=1
+NAV page=home         theme=dark  size=390 status=200 requests=11
+NAV page=solver       theme=dark  size=390 status=200 requests=13
+NAV page=terms        theme=dark  size=390 status=200 requests=12
+NAV page=privacy      theme=dark  size=390 status=200 requests=12
+NAV page=disclaimer   theme=dark  size=390 status=200 requests=12
+NAV page=licenses     theme=dark  size=390 status=200 requests=13
+NAV page=notices-json theme=dark  size=390 status=200 requests=1
+NAV page=notices-txt  theme=dark  size=390 status=200 requests=1
+
+=== TOTAL REQUEST COUNT BY (page/theme/size) ===
+  11 home/light/1366
+  13 solver/light/1366
+  12 terms/light/1366
+  12 privacy/light/1366
+  12 disclaimer/light/1366
+  13 licenses/light/1366
+   1 notices-json/light/1366
+   1 notices-txt/light/1366
+  13 home/paper/1366
+  15 solver/paper/1366
+  15 terms/paper/1366
+  15 privacy/paper/1366
+  15 disclaimer/paper/1366
+  16 licenses/paper/1366
+   1 notices-json/paper/1366
+   1 notices-txt/paper/1366
+  11 home/dark/1366
+  13 solver/dark/1366
+  12 terms/dark/1366
+  12 privacy/dark/1366
+  12 disclaimer/dark/1366
+  13 licenses/dark/1366
+   1 notices-json/dark/1366
+   1 notices-txt/dark/1366
+  11 home/light/390
+  13 solver/light/390
+  12 terms/light/390
+  12 privacy/light/390
+  12 disclaimer/light/390
+  13 licenses/light/390
+   1 notices-json/light/390
+   1 notices-txt/light/390
+  13 home/paper/390
+  15 solver/paper/390
+  15 terms/paper/390
+  15 privacy/paper/390
+  15 disclaimer/paper/390
+  16 licenses/paper/390
+   1 notices-json/paper/390
+   1 notices-txt/paper/390
+  11 home/dark/390
+  13 solver/dark/390
+  12 terms/dark/390
+  12 privacy/dark/390
+  12 disclaimer/dark/390
+  13 licenses/dark/390
+   1 notices-json/dark/390
+   1 notices-txt/dark/390
+TOTAL 482
+
+=== REQUEST ORIGINS ===
+  482 http://127.0.0.1:4173
+
+=== CROSS-ORIGIN REQUESTS ===
+(none)
+
+=== UNIQUE REQUEST PATHS ===
+/
+/THIRD_PARTY_NOTICES.txt
+/api/health
+/api/methods
+/api/methods/bisection
+/assets/DisclaimerPage-BTEHh8lC.js
+/assets/HomePage-QSF9dWXz.js
+/assets/LegalPage-DEOBoeUb.js
+/assets/LicensesPage-BZq3_GkR.js
+/assets/MethodSolverPage-b_mt8ta5.js
+/assets/NotFoundPage-BphnE2fU.js
+/assets/PrivacyPage-8LGlb8TH.js
+/assets/TermsPage-BPS8yfJb.js
+/assets/index-BPPQi857.css
+/assets/index-Cszv8B88.js
+/assets/rolldown-runtime-XKyaHtl9.js
+/assets/usePageTitle-DyvEv6wM.js
+/assets/vendor-D3C-FtL9.js
+/fonts/inter-latin.woff2
+/fonts/jetbrains-mono-latin.woff2
+/fonts/source-serif-4-Bold.woff2
+/fonts/source-serif-4-Regular.woff2
+/fonts/source-serif-4-Semibold.woff2
+/legal/disclaimer
+/legal/licenses
+/legal/privacy
+/legal/terms
+/methods/bisection
+/third-party-notices.json
+
+=== CONSOLE ERRORS ===
+(none)
+
+=== FAILED REQUESTS ===
+(none)
