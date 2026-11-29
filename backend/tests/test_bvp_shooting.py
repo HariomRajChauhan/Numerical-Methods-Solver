@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from typing import Any, ClassVar
 
 import numpy as np
@@ -246,6 +247,15 @@ class TestShootingStatuses:
         assert response.status == SolveStatus.DIVERGED
         assert "diverged" in response.result["status_detail"]
         assert response.result["shots"] == 1
+
+    def test_blow_up_emits_no_numpy_overflow_warning(self) -> None:
+        with (
+            np.errstate(all="warn"),
+            warnings.catch_warnings(),
+        ):
+            warnings.simplefilter("error", RuntimeWarning)
+            response = solve(validate_inputs(META, BLOWUP_PAYLOAD, LIMITS), LIMITS)
+        assert response.status == SolveStatus.DIVERGED
 
     def test_one_shot_budget_reports_max_iter(self) -> None:
         response = solve(

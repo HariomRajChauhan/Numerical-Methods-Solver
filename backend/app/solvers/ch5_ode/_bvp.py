@@ -851,7 +851,9 @@ def compare_methods(
         except ImportError:
             fd_run = None
             notices.append(
-                "Finite-difference comparison will appear when that method is implemented."
+                "Finite differences are not implemented yet: the comparison table keeps "
+                "shooting and marks finite differences as 'unavailable'. Both methods "
+                "will appear here when that solver lands."
             )
         except Exception as exc:  # pragma: no cover - defensive comparison
             notices.append(f"Finite differences could not be compared: {exc}.")

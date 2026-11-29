@@ -12,6 +12,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field, replace
 
+import numpy as np
 import sympy as sp
 
 from app.core.errors import InvalidInputError
@@ -148,7 +149,11 @@ def _make_system(bvp: BVP, slope: float, *, augmented: bool) -> SystemIVP:
 def _fire(bvp: BVP, slope: float, number: int, *, augmented: bool, note: str = "") -> Shot:
     """Integrate one shot and evaluate the right-boundary miss ``phi(s)``."""
     system = _make_system(bvp, slope, augmented=augmented)
-    steps, diverged = run_system(system, rk4_vector(system))
+    # A bad slope can overflow before run_system's finite-value guard sees it.
+    # Suppress NumPy's overflow/invalid noise here; the engine still reports
+    # divergence from the explicit finite check and magnitude bound.
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        steps, diverged = run_system(system, rk4_vector(system))
     if diverged is not None or not steps:
         return Shot(
             number=number,
