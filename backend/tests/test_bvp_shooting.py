@@ -48,6 +48,14 @@ NONLINEAR_PAYLOAD: dict[str, Any] = {
     "exact_solution": "4/(1+x)^2",
 }
 
+NONLINEAR_ROBIN_PAYLOAD: dict[str, Any] = {
+    **NONLINEAR_PAYLOAD,
+    "bc_right": "robin",
+    "beta": None,
+    "kappa": 1.0,
+    "gamma": 0.0,
+}
+
 RESONANCE_PAYLOAD: dict[str, Any] = {
     **LINEAR_PAYLOAD,
     "function": "-pi^2*y",
@@ -175,6 +183,18 @@ class TestShootingValues:
         assert response.result["boundary_miss"] == pytest.approx(0.0, abs=1e-7)
         assert response.result["problem_type"] == "nonlinear"
         assert response.result["shots"] <= 20
+
+    def test_nonlinear_robin_matches_exact_solution(self) -> None:
+        response = solve(
+            validate_inputs(META, NONLINEAR_ROBIN_PAYLOAD, LIMITS), LIMITS
+        )
+        # Exact y = 4/(1+x)^2 has y'(x) = -8/(1+x)^3, so y'(1) = -1 and kappa*y(1) = 1.
+        assert response.status == SolveStatus.CONVERGED
+        assert response.result["bc_right"] == "robin"
+        assert response.result["initial_slope"] == pytest.approx(-8.0, abs=1e-6)
+        assert response.result["target_values"][0] == pytest.approx(16.0 / 9.0, abs=1e-6)
+        assert response.result["y_at_b"] == pytest.approx(1.0, abs=1e-6)
+        assert response.result["boundary_miss"] == pytest.approx(0.0, abs=1e-7)
 
     def test_nonlinear_newton_update(self) -> None:
         response = solve(

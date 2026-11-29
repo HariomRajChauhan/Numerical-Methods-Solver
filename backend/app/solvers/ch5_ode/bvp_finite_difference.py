@@ -101,12 +101,13 @@ META = MethodMeta(
         "the system is linear and one Thomas solve gives the answer. For nonlinear "
         "f, Newton's method solves J delta = -F repeatedly; J has the same tridiagonal "
         "structure, so each iteration is cheap. Dirichlet values are moved to the "
-        "right-hand side; a Robin (or Neumann) right condition is imposed with a "
-        "backward difference to preserve the tridiagonal form. The method is stable "
-        "for many stiff or resonant problems where shooting blows up, but it needs a "
-        "linear solve at every Newton step and the boundary approximation limits the "
-        "observed order for Robin data. Different initial guesses can find different "
-        "nonlinear branches."
+        "right-hand side; a Robin (or Neumann) right condition is imposed at node N "
+        "using a second-order ghost point, so the boundary stencil stays second order "
+        "and the matrix stays tridiagonal. A negligible Thomas pivot is retried with a "
+        "pivoted banded solve instead of being called singular; only an ill-conditioned "
+        "solve (cond > 1e14) is reported as failed. Near resonance the condition number "
+        "grows far beyond the normal 0.4*N^2 and a warning is emitted. Different initial "
+        "guesses can find different nonlinear branches."
     ),
     formulas=[
         LabeledLatex(
@@ -117,24 +118,28 @@ META = MethodMeta(
             ),
         ),
         LabeledLatex(
-            label="Linear coefficients",
-            latex=r"a_i = \frac{1}{h^2}+\frac{p_i}{2h},\quad b_i = -\frac{2}{h^2}-q_i,\quad c_i = \frac{1}{h^2}-\frac{p_i}{2h},\quad d_i = r_i",
+            label="Scaled linear coefficients",
+            latex=r"a_i = 1+\frac{h p_i}{2},\quad b_i = -(2+h^2 q_i),\quad c_i = 1-\frac{h p_i}{2},\quad d_i = h^2 r_i",
         ),
         LabeledLatex(
             label="Dirichlet boundary",
             latex=r"y_0 = \alpha,\qquad y_N = \beta",
         ),
         LabeledLatex(
-            label="Robin / Neumann boundary",
-            latex=r"\frac{y_N - y_{N-1}}{h} + \kappa y_N = \gamma",
+            label="Second-order ghost point",
+            latex=r"y_{N+1} = y_{N-1}+2h(\gamma-\kappa y_N),\quad y'(b)+\kappa y(b)=\gamma",
+        ),
+        LabeledLatex(
+            label="Ghost row",
+            latex=r"(a_N+c_N)y_{N-1}+(b_N-2h\kappa c_N)y_N=h^2 r_N-2h\gamma c_N",
         ),
         LabeledLatex(
             label="Newton correction",
-            latex=r"J(y^{(k)})\,\delta^{(k)} = -F(y^{(k)}),\qquad y^{(k+1)} = y^{(k)} + \delta^{(k)}",
+            latex=r"J(y^{(k)})\,\delta^{(k)} = -h^2F(y^{(k)}),\qquad y^{(k+1)} = y^{(k)}+\lambda_k\delta^{(k)}",
         ),
         LabeledLatex(
-            label="Jacobian entries",
-            latex=r"J_{i,i-1} = \frac{1}{h^2}+\frac{f_z}{2h},\quad J_{i,i} = -\frac{2}{h^2}-f_y,\quad J_{i,i+1} = \frac{1}{h^2}-\frac{f_z}{2h}",
+            label="Scaled Jacobian entries",
+            latex=r"J_{i,i-1} = 1+\frac{h f_z}{2},\quad J_{i,i} = -2-h^2 f_y,\quad J_{i,i+1} = 1-\frac{h f_z}{2}",
         ),
     ],
     pseudocode=(
@@ -142,12 +147,13 @@ META = MethodMeta(
         "    build the grid x_i = a + i*h and the unknown vector y_1..y_N\n"
         "    for each interior node i:\n"
         "        F_i <- (y_{i-1}-2y_i+y_{i+1})/h^2 - f(x_i,y_i,(y_{i+1}-y_{i-1})/2h)\n"
-        "    impose y(b)=beta, or (y_N-y_{N-1})/h + kappa*y_N = gamma\n"
+        "    impose y(b)=beta, or eliminate the ghost y_(N+1)=y_(N-1)+2h(gamma-kappa*y_N)\n"
         "    if f is linear in (y, z):\n"
-        "        assemble a_i, b_i, c_i, d_i and solve once with Thomas\n"
+        "        assemble scaled a_i, b_i, c_i, d_i and solve once with Thomas\n"
         "    else while iterations < max_iter:\n"
         "        assemble the tridiagonal Jacobian J from df/dy and df/dz\n"
-        "        solve J*delta = -F with Thomas; y <- y + delta\n"
+        "        solve J*delta = -h^2F with Thomas, or pivoted banded on a zero pivot\n"
+        "        choose lambda by residual reduction; y <- y + lambda*delta\n"
         "        stop when max|delta| < tol\n"
         "    return the grid, computed slopes and residual summary"
     ),
@@ -198,28 +204,60 @@ def _fmt(value: float | None, decimals: int) -> str:
     return format_num(value, decimals)
 
 
+def _tex_text(value: str) -> str:
+    """Escape a plain note for safe KaTeX rendering."""
+    return value.replace("&", r"\&").replace("%", r"\%").replace("#", r"\#").replace("_", r"\_")
+
+
 def iteration_table(run: FDMRun, decimals: int) -> DataTable:
-    """One row per direct solve or Newton correction."""
+    """One row per direct solve or Newton correction, with norms and lambda."""
     rows: list[list[Any]] = []
-    for step in run.steps:
-        rows.append(
-            [
-                step.iteration,
-                _fmt(step.max_delta, decimals),
-                _fmt(step.max_residual, decimals),
-                run.status,
-                step.note,
-            ]
-        )
-    title = (
-        "Direct tridiagonal solve"
-        if run.method == "direct"
-        else "Newton iterations and residuals"
-    )
+    if run.method == "direct":
+        for step in run.steps:
+            rows.append(
+                [
+                    step.iteration,
+                    _fmt(step.norm_residual, decimals),
+                    _fmt(step.max_residual, decimals),
+                    _fmt(run.condition_number, decimals),
+                    run.linear_solver,
+                    step.note,
+                ]
+            )
+        columns = ["iteration", "||F||_2", "max|F|", "cond", "linear solver", "note"]
+        title = "Direct tridiagonal solve"
+    else:
+        for step in run.steps:
+            rows.append(
+                [
+                    step.iteration,
+                    _fmt(step.norm_residual, decimals),
+                    _fmt(step.norm_delta, decimals),
+                    _fmt(step.lambd, decimals),
+                    _fmt(step.max_residual, decimals),
+                    step.note,
+                ]
+            )
+        columns = ["iteration", "||F||_2", "||delta||_2", "lambda", "max|F|", "note"]
+        title = "Newton iterations and residuals"
+    return DataTable(title=title, columns=columns, rows=rows)
+
+
+def thomas_sweep_table(run: FDMRun, decimals: int) -> DataTable:
+    """Every forward-sweep row: N-1 for Dirichlet, N for Robin/Neumann."""
     return DataTable(
-        title=title,
-        columns=["iteration", "max|delta|", "max|residual|", "status", "note"],
-        rows=rows,
+        title="Thomas sweep table",
+        columns=["row", "a_i", "pivot m", "c'", "d'"],
+        rows=[
+            [
+                number,
+                _fmt(lower, decimals),
+                _fmt(pivot, decimals),
+                _fmt(c_prime, decimals),
+                _fmt(d_prime, decimals),
+            ]
+            for number, lower, pivot, c_prime, d_prime in run.sweep_rows
+        ],
     )
 
 
@@ -334,12 +372,18 @@ def working_steps(bvp: BVP, run: FDMRun, s1: float, s2: float) -> list[Step]:
     if bvp.bc_right != DIRICHLET:
         steps.append(
             Step(
-                title="Right boundary equation",
+                title="Right boundary equation (second-order ghost point)",
                 latex=(
-                    rf"\frac{{y_{bvp.n} - y_{bvp.n - 1}}}{{{fmt(bvp.h, decimals)}}}"
-                    rf"+ {fmt(bvp.kappa, decimals)}y_{bvp.n} = {fmt(bvp.gamma, decimals)}"
+                    rf"y_{{{bvp.n + 1}}} = y_{{{bvp.n - 1}}} + 2h("
+                    rf"{fmt(bvp.gamma, decimals)} - {fmt(bvp.kappa, decimals)}y_{{{bvp.n}}})"
+                    rf"\\[1mm] ({'a_N + c_N'})y_{{{bvp.n - 1}}}"
+                    rf"+ (b_N - 2h\kappa c_N)y_{{{bvp.n}}} "
+                    rf"= h^2 r_N - 2h\gamma c_N"
                 ),
-                note="A backward difference keeps the system tridiagonal (kappa = 0 is Neumann).",
+                note=(
+                    "Eliminating the ghost point keeps the boundary approximation second "
+                    "order and the matrix tridiagonal; kappa = 0 is Neumann."
+                ),
             )
         )
     if run.method == "newton":
@@ -347,10 +391,11 @@ def working_steps(bvp: BVP, run: FDMRun, s1: float, s2: float) -> list[Step]:
             Step(
                 title="Newton linearisation",
                 latex=(
-                    r"J_{i,i-1} = \frac{1}{h^2}+\frac{f_z}{2h},\quad "
-                    r"J_{i,i} = -\frac{2}{h^2}-f_y,\quad "
-                    r"J_{i,i+1} = \frac{1}{h^2}-\frac{f_z}{2h}"
-                    r"\\[1mm] J\,\delta^{(k)} = -F(y^{(k)}),\quad y^{(k+1)} = y^{(k)} + \delta^{(k)}"
+                    r"J_{i,i-1} = 1+\frac{h f_z}{2},\quad "
+                    r"J_{i,i} = -2-h^2 f_y,\quad "
+                    r"J_{i,i+1} = 1-\frac{h f_z}{2}"
+                    r"\\[1mm] J\,\delta^{(k)} = -h^2 F(y^{(k)}),\quad "
+                    r"y^{(k+1)} = y^{(k)} + \lambda_k\delta^{(k)}"
                 ),
                 note="The same tridiagonal solver handles each Newton correction.",
             )
@@ -360,23 +405,35 @@ def working_steps(bvp: BVP, run: FDMRun, s1: float, s2: float) -> list[Step]:
                 Step(
                     title=f"Iteration {step.iteration}: correction",
                     latex=(
-                        rf"\max_i|\delta_i^{{({step.iteration})}}| = "
-                        rf"{fmt(step.max_delta, decimals)}\qquad\text{{vs tolerance }}\ "
-                        rf"{fmt(bvp.tolerance, decimals)}"
+                        rf"\|F^{{({step.iteration})}}\|_2 = "
+                        rf"{fmt(step.norm_residual, decimals)},\qquad "
+                        rf"\|\delta^{{({step.iteration})}}\|_2 = "
+                        rf"{fmt(step.norm_delta, decimals)},\qquad "
+                        rf"\lambda_{{{step.iteration}}} = {fmt(step.lambd, decimals)}"
+                        rf"\\[1mm] \max_i|\delta_i| = {fmt(step.max_delta, decimals)}"
+                        rf"\qquad\text{{vs tolerance }}\ {fmt(bvp.tolerance, decimals)}"
                         rf"\\[1mm] \max_i|F_i| = {fmt(step.max_residual, decimals)}"
                     ),
                     note=step.note,
                 )
             )
+    for note in run.solver_notes:
+        steps.append(
+            Step(
+                title="Linear solver note",
+                latex=rf"\text{{{_tex_text(note)}}}",
+                note=note,
+            )
+        )
     residual = run.boundary_residual
     if residual is not None and math.isfinite(residual):
         right_residual = (
             rf"y({fmt(bvp.b, decimals)}) - {fmt(bvp.beta, decimals)} = "
             rf"{fmt(run.ys[-1], decimals)} - {fmt(bvp.beta, decimals)} = {fmt(residual, decimals)}"
             if bvp.bc_right == DIRICHLET
-            else rf"\frac{{y_{bvp.n} - y_{bvp.n-1}}}{{{fmt(bvp.h, decimals)}}}"
-            rf"+ {fmt(bvp.kappa, decimals)}y_{bvp.n} - {fmt(bvp.gamma, decimals)} "
-            rf"= {fmt(residual, decimals)}"
+            else rf"\frac{{3y_{bvp.n} - 4y_{bvp.n-1} + y_{bvp.n-2}}}"
+            rf"{{2({fmt(bvp.h, decimals)})}} + {fmt(bvp.kappa, decimals)}y_{bvp.n} "
+            rf"- {fmt(bvp.gamma, decimals)} = {fmt(residual, decimals)}"
         )
         steps.append(
             Step(
@@ -407,12 +464,13 @@ def working_steps(bvp: BVP, run: FDMRun, s1: float, s2: float) -> list[Step]:
                 )
             )
     if run.status != SolveStatus.CONVERGED:
-        safe_message = run.message.replace("&", r"\&").replace("%", r"\%")
+        detail = _tex_text(run.message)
+        hint = _tex_text(run.hint) if run.hint else "See the warnings for a suggested fix."
         steps.append(
             Step(
                 title=f"Stopped: {run.status}",
-                latex=rf"\text{{{safe_message}}}",
-                note="See the warnings for a suggested fix.",
+                latex=rf"\text{{{detail}}}\\[1mm]\text{{Hint: {hint}}}",
+                note=run.hint or "See the warnings for a suggested fix.",
             )
         )
     return steps
@@ -507,6 +565,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     target_values = interpolate_targets(bvp, run.xs, run.ys) if aligned else []
 
     tables: list[DataTable] = [iteration_table(run, bvp.decimals)]
+    tables.append(thomas_sweep_table(run, bvp.decimals))
     if run.initial_ys:
         tables.append(coefficient_table(bvp, run, bvp.decimals))
     if run.xs and run.ys:
@@ -525,6 +584,8 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
                 ("Newton iterations", run.newton_iterations),
                 ("Max |delta|", run.max_delta),
                 ("Max |residual|", run.max_residual),
+                ("Linear solver", run.linear_solver),
+                ("Condition number", run.condition_number),
                 ("Right boundary residual", run.boundary_residual),
                 ("Max |error| vs exact", exact_error),
             ],
@@ -532,7 +593,11 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         )
     )
 
-    warnings = [run.message, *run.warnings] if run.message else list(run.warnings)
+    warnings = [
+        value
+        for value in (run.message, run.hint, *run.solver_notes, *run.warnings)
+        if value
+    ]
     plot = fdm_plot(bvp, run, reference)
 
     if inputs.get("step_study"):
@@ -573,6 +638,8 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         "problem_type": run.problem_type,
         "max_delta": run.max_delta,
         "max_residual": run.max_residual,
+        "linear_solver": run.linear_solver,
+        "condition_number": run.condition_number,
         "boundary_residual": run.boundary_residual,
         "y_at_b": run.ys[-1] if run.ys else None,
         "max_error_vs_exact": exact_error,
@@ -580,6 +647,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         "target_values": target_values,
         "target_x": bvp.targets,
         "status_detail": run.message,
+        "hint": run.hint,
     }
     return SolveResponse(
         method=META.id,
@@ -593,4 +661,11 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     )
 
 
-__all__ = ["META", "fdm_plot", "iteration_table", "solve", "working_steps"]
+__all__ = [
+    "META",
+    "fdm_plot",
+    "iteration_table",
+    "solve",
+    "thomas_sweep_table",
+    "working_steps",
+]

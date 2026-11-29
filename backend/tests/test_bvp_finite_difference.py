@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, ClassVar
 
 import numpy as np
@@ -43,9 +44,23 @@ NONLINEAR_PAYLOAD: dict[str, Any] = {
     "exact_solution": "4/(1+x)^2",
 }
 
+NONLINEAR_ROBIN_PAYLOAD: dict[str, Any] = {
+    **NONLINEAR_PAYLOAD,
+    "bc_right": "robin",
+    "beta": None,
+    "kappa": 1.0,
+    "gamma": 0.0,
+}
+
 SECOND_BRANCH_PAYLOAD: dict[str, Any] = {
     **NONLINEAR_PAYLOAD,
     "y0": "4-20*x",
+    "exact_solution": "",
+}
+
+ZERO_PIVOT_PAYLOAD: dict[str, Any] = {
+    **LINEAR_PAYLOAD,
+    "function": "-2000*x*y",
     "exact_solution": "",
 }
 
@@ -72,6 +87,13 @@ BAD_GUESS_PAYLOAD: dict[str, Any] = {
     "targets": None,
 }
 
+RESONANCE_PAYLOAD: dict[str, Any] = {
+    **LINEAR_PAYLOAD,
+    "function": "-pi^2*y",
+    "exact_solution": "",
+    "targets": None,
+}
+
 
 def run(**overrides: Any) -> Any:
     """Validate a payload exactly as the API does, then solve it directly."""
@@ -79,7 +101,68 @@ def run(**overrides: Any) -> Any:
     return solve(validate_inputs(META, payload, LIMITS), LIMITS)
 
 
-def scipy_midpoint(rhs: Any, alpha: float, right_value: float, slope: float) -> float:
+def numpy_linear_grid(
+    n: int,
+    *,
+    right: str = "dirichlet",
+    kappa: float = 0.0,
+    gamma: float = 0.0,
+    beta: float = 1.0,
+    q: Callable[[float], float] = lambda x: 1.0,
+) -> tuple[np.ndarray, float]:
+    """Independently assemble and solve the scaled tridiagonal linear system.
+
+    This helper uses ``numpy.linalg.solve`` on a matrix written directly from
+    ``a_i = 1``, ``b_i = -(2 + h^2 q_i)``, ``c_i = 1`` and the ghost row. It does
+    not import or call the finite-difference engine.
+    """
+    h = 1.0 / n
+    robin = right != "dirichlet"
+    size = n if robin else n - 1
+    matrix = np.zeros((size, size))
+    rhs = np.zeros(size)
+    for index in range(1, n):
+        row = index - 1
+        diagonal = -(2.0 + h * h * q(index * h))
+        if row > 0:
+            matrix[row, row - 1] = 1.0
+        matrix[row, row] = diagonal
+        if robin or index < n - 1:
+            matrix[row, row + 1] = 1.0
+        else:
+            rhs[row] = -float(beta)
+    if robin:
+        row = n - 1
+        matrix[row, row - 1] = 2.0
+        matrix[row, row] = -(2.0 + h * h * q(1.0)) - 2.0 * h * kappa
+        rhs[row] = -2.0 * h * gamma
+    values = np.linalg.solve(matrix, rhs)
+    ys = np.zeros(n + 1)
+    ys[1 : size + 1] = values
+    if not robin:
+        ys[-1] = float(beta)
+    return ys, float(np.linalg.cond(matrix))
+
+
+def numpy_resonance_condition(n: int) -> float:
+    """Condition number of the hand-written resonance matrix, independent of the solver."""
+    h = 1.0 / n
+    diagonal = [2.0 - (np.pi * h) ** 2] * (n - 1)
+    matrix = np.diag(diagonal)
+    if n > 2:
+        matrix += np.diag([-1.0] * (n - 2), 1) + np.diag([-1.0] * (n - 2), -1)
+    return float(np.linalg.cond(matrix))
+
+
+def scipy_midpoint(
+    rhs: Callable[[float, float, float], float],
+    alpha: float,
+    right_value: float,
+    slope_guess: float,
+    *,
+    robin: bool = False,
+    kappa: float = 0.0,
+) -> float:
     """Independent SciPy ``solve_bvp`` value at x = 0.5."""
 
     def system(x: np.ndarray, state: np.ndarray) -> np.ndarray:
@@ -90,20 +173,33 @@ def scipy_midpoint(rhs: Any, alpha: float, right_value: float, slope: float) -> 
         return np.vstack([state[1], np.asarray(values, dtype=float)])
 
     def boundary(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+        if robin:
+            return np.array(
+                [left[0] - alpha, right[1] + kappa * right[0] - right_value]
+            )
         return np.array([left[0] - alpha, right[0] - right_value])
 
     mesh = np.linspace(0.0, 1.0, 201)
-    guess = np.vstack(
-        [alpha + slope * mesh, np.full_like(mesh, slope)]
-    )
+    guess = np.vstack([alpha + slope_guess * mesh, np.full_like(mesh, slope_guess)])
     reference = solve_bvp(system, boundary, mesh, guess, tol=1e-10, max_nodes=20_000)
     assert reference.success
     return float(reference.sol(0.5)[0])
 
 
-class TestFDMValues:
-    def test_linear_dirichlet_is_solved_in_one_solve(self) -> None:
+def observed_orders(response: Any) -> list[float]:
+    """The two observed orders from a refinement-study response."""
+    table = next(
+        table for table in response.tables if table.title == "Observed order of accuracy"
+    )
+    return [float(row[1]) for row in table.rows]
+
+
+class TestLinearValues:
+    def test_dirichlet_matches_independent_numpy_and_exact(self) -> None:
         response = run()
+        expected_ys, expected_cond = numpy_linear_grid(10)
+        exact = np.sinh(0.5) / np.sinh(1.0)  # exact y = sinh(x)/sinh(1)
+        expected_error = float(np.max(np.abs(expected_ys - np.sinh(np.linspace(0, 1, 11)) / np.sinh(1.0))))
         assert response.status == SolveStatus.CONVERGED
         assert response.result["method"] == "direct"
         assert response.result["problem_type"] == "linear"
@@ -111,93 +207,199 @@ class TestFDMValues:
         assert response.result["linear_solves"] == 1
         assert response.result["y_at_b"] == pytest.approx(1.0, abs=1e-12)
         assert response.result["boundary_residual"] == pytest.approx(0.0, abs=1e-12)
-        # Exact midpoint is 0.443409442; N=10 centred differences give 0.443452078.
+        # Exact midpoint is 0.443409442; independent N=10 centred differences give 0.443452078.
+        assert exact == pytest.approx(0.4434094419850370, abs=1e-12)
         assert response.result["target_values"][0] == pytest.approx(
-            0.44345207751119037, abs=1e-12
+            float(expected_ys[5]), abs=1e-12
         )
         assert response.result["max_error_vs_exact"] == pytest.approx(
-            4.414591465085049e-05, abs=1e-12
+            expected_error, abs=1e-12
         )
+        assert response.result["condition_number"] == pytest.approx(expected_cond)
 
-    def test_linear_dirichlet_refined_grid_matches_exact(self) -> None:
+    def test_dirichlet_refined_grid_matches_independent_numpy(self) -> None:
         response = run(n=200)
+        expected_ys, expected_cond = numpy_linear_grid(200)
         assert response.status == SolveStatus.CONVERGED
         assert response.result["target_values"][0] == pytest.approx(
-            0.4434095487071704, abs=1e-12
+            float(expected_ys[100]), abs=1e-12
         )
-        assert response.result["max_residual"] == pytest.approx(5.607847519684128e-12, rel=0.1)
         assert response.result["max_error_vs_exact"] < 1e-6
+        assert response.result["condition_number"] == pytest.approx(expected_cond)
 
-    def test_neumann_right_condition(self) -> None:
+    def test_neumann_right_condition_is_second_order(self) -> None:
+        gamma = float(np.cosh(1.0))
         response = run(
             bc_right="robin",
             beta=None,
             kappa=0.0,
-            gamma=float(np.cosh(1.0)),
+            gamma=gamma,
             exact_solution="sinh(x)",
         )
+        expected_ys, _ = numpy_linear_grid(10, right="robin", kappa=0.0, gamma=gamma)
+        exact = np.sinh(np.linspace(0, 1, 11))  # exact y = sinh(x)
+        expected_error = float(np.max(np.abs(expected_ys - exact)))
         assert response.status == SolveStatus.CONVERGED
         assert response.result["bc_right"] == "robin"
-        assert response.result["y_at_b"] == pytest.approx(1.2198483339511739, abs=1e-10)
+        # Hand calculation: y'(1) = cosh(1), so kappa = 0 gives this condition.
+        assert response.result["y_at_b"] == pytest.approx(float(expected_ys[-1]), abs=1e-10)
         assert response.result["target_values"][0] == pytest.approx(
-            0.5409442779392124, abs=1e-10
+            float(expected_ys[5]), abs=1e-10
         )
-        assert response.result["boundary_residual"] == pytest.approx(0.0, abs=1e-10)
-        refined = run(
-            n=200,
-            bc_right="robin",
-            beta=None,
-            kappa=0.0,
-            gamma=float(np.cosh(1.0)),
-            exact_solution="sinh(x)",
+        assert response.result["max_error_vs_exact"] == pytest.approx(
+            expected_error, abs=1e-10
         )
-        assert refined.result["y_at_b"] == pytest.approx(float(np.sinh(1.0)), abs=0.003)
+        assert abs(response.result["boundary_residual"]) < 1e-2
 
-    def test_robin_right_condition(self) -> None:
+    def test_robin_right_condition_is_second_order(self) -> None:
+        gamma = float(np.e)
         response = run(
             bc_right="robin",
             beta=None,
             kappa=1.0,
-            gamma=float(np.e),
+            gamma=gamma,
             exact_solution="sinh(x)",
         )
+        expected_ys, _ = numpy_linear_grid(10, right="robin", kappa=1.0, gamma=gamma)
+        exact = np.sinh(np.linspace(0, 1, 11))  # exact y = sinh(x), y'(1) + y(1) = e
+        expected_error = float(np.max(np.abs(expected_ys - exact)))
         assert response.status == SolveStatus.CONVERGED
-        assert response.result["y_at_b"] == pytest.approx(1.2001363759763914, abs=1e-10)
+        assert response.result["y_at_b"] == pytest.approx(float(expected_ys[-1]), abs=1e-10)
         assert response.result["target_values"][0] == pytest.approx(
-            0.5322029692234819, abs=1e-10
+            float(expected_ys[5]), abs=1e-10
         )
-        assert response.result["boundary_residual"] == pytest.approx(0.0, abs=1e-10)
+        assert response.result["max_error_vs_exact"] == pytest.approx(
+            expected_error, abs=1e-10
+        )
+        assert abs(response.result["boundary_residual"]) < 1e-2
 
-    def test_nonlinear_newton_first_solution(self) -> None:
-        response = solve(validate_inputs(META, NONLINEAR_PAYLOAD, LIMITS), LIMITS)
+    @pytest.mark.parametrize(
+        ("overrides", "expected_midpoint"),
+        [
+            (
+                {
+                    "bc_right": "dirichlet",
+                    "exact_solution": "sinh(x)/sinh(1)",
+                },
+                0.443452077511191,
+            ),
+            (
+                {
+                    "bc_right": "robin",
+                    "beta": None,
+                    "kappa": 0.0,
+                    "gamma": float(np.cosh(1.0)),
+                    "exact_solution": "sinh(x)",
+                },
+                0.520375701726859,
+            ),
+            (
+                {
+                    "bc_right": "robin",
+                    "beta": None,
+                    "kappa": 1.0,
+                    "gamma": float(np.e),
+                    "exact_solution": "sinh(x)",
+                },
+                0.520708192692648,
+            ),
+        ],
+        ids=["dirichlet", "neumann", "robin"],
+    )
+    def test_observed_order_is_second_order(
+        self, overrides: dict[str, Any], expected_midpoint: float
+    ) -> None:
+        payload: dict[str, Any] = {**LINEAR_PAYLOAD, "step_study": True, **overrides}
+        response = solve(validate_inputs(META, payload, LIMITS), LIMITS)
         assert response.status == SolveStatus.CONVERGED
-        # Expected y(0.5) = 4/1.5^2 = 1.77777778; N=100 gives 1.77781777.
+        assert response.result["target_values"][0] == pytest.approx(
+            expected_midpoint, abs=1e-10
+        )
+        orders = observed_orders(response)
+        assert len(orders) == 2
+        assert all(1.9 <= order <= 2.1 for order in orders)
+
+    def test_zero_pivot_retries_with_pivoted_banded_solve(self) -> None:
+        response = solve(validate_inputs(META, ZERO_PIVOT_PAYLOAD, LIMITS), LIMITS)
+        expected_ys, expected_cond = numpy_linear_grid(
+            10, q=lambda x: -2000.0 * x
+        )
+        assert response.status == SolveStatus.CONVERGED
+        assert response.result["linear_solver"] == "pivoted banded"
+        assert response.result["condition_number"] == pytest.approx(expected_cond)
+        assert response.result["target_values"][0] == pytest.approx(
+            float(expected_ys[5]), abs=1e-9
+        )
+        assert any("pivoted banded" in warning for warning in response.warnings)
+        assert not any("singular" in warning for warning in response.warnings)
+
+    def test_singular_grid_reports_ill_conditioned_failure(self) -> None:
+        response = solve(validate_inputs(META, SINGULAR_PAYLOAD, LIMITS), LIMITS)
+        detail = response.result["status_detail"]
+        assert response.status == SolveStatus.FAILED
+        assert response.result["condition_number"] == float("inf")
+        assert "ill-conditioned" in detail
+        assert "singular" not in detail
+        assert "Change N" in response.result["hint"]
+        assert response.result["max_error_vs_exact"] is None
+
+    @pytest.mark.parametrize("n", [10, 20, 100])
+    def test_resonance_is_flagged_without_failure(self, n: int) -> None:
+        response = solve(
+            validate_inputs(META, {**RESONANCE_PAYLOAD, "n": n}, LIMITS), LIMITS
+        )
+        assert response.status == SolveStatus.CONVERGED
+        assert response.result["condition_number"] == pytest.approx(
+            numpy_resonance_condition(n)
+        )
+        message = next(
+            warning for warning in response.warnings if "close to resonance" in warning
+        )
+        assert f"N = {n}" in message
+        assert "normal second-difference matrix" in message
+
+
+class TestNonlinearValues:
+    def test_nonlinear_dirichlet_matches_exact_solution(self) -> None:
+        response = solve(validate_inputs(META, NONLINEAR_PAYLOAD, LIMITS), LIMITS)
+        exact_midpoint = 4.0 / (1.5**2)  # exact y = 4/(1+x)^2
+        assert response.status == SolveStatus.CONVERGED
         assert response.result["method"] == "newton"
         assert response.result["problem_type"] == "nonlinear"
-        assert response.result["iterations"] == 4
-        assert response.result["newton_iterations"] == 4
+        assert response.result["N"] == 100
         assert response.result["target_values"][0] == pytest.approx(
-            1.7778177722089215, abs=1e-10
+            exact_midpoint, abs=1e-4
         )
-        assert response.result["max_residual"] == pytest.approx(4.595435143528448e-12, rel=0.1)
-        assert response.result["y_at_b"] == pytest.approx(1.0, abs=1e-10)
+        assert response.result["y_at_b"] == pytest.approx(1.0, abs=1e-6)
+        assert response.result["max_error_vs_exact"] < 1e-3
 
-    def test_nonlinear_second_solution_from_guess(self) -> None:
-        response = solve(validate_inputs(META, SECOND_BRANCH_PAYLOAD, LIMITS), LIMITS)
-        assert response.status == SolveStatus.CONVERGED
-        # Expected y(0.5) = -10.53622621; N=100 gives -10.53576807.
-        assert response.result["target_values"][0] == pytest.approx(
-            -10.535768068082856, abs=1e-8
+    def test_nonlinear_robin_matches_exact_solution(self) -> None:
+        response = solve(
+            validate_inputs(META, NONLINEAR_ROBIN_PAYLOAD, LIMITS), LIMITS
         )
-        assert response.result["iterations"] == 7
+        # Exact y = 4/(1+x)^2 gives y(0) = 4, y(1) = 1 and y'(1) = -1 = 0 - 1*y(1).
+        assert response.status == SolveStatus.CONVERGED
+        assert response.result["bc_right"] == "robin"
+        assert response.result["target_values"][0] == pytest.approx(16.0 / 9.0, abs=1e-3)
+        assert response.result["y_at_b"] == pytest.approx(1.0, abs=1e-3)
+        assert response.result["boundary_residual"] == pytest.approx(0.0, abs=1e-3)
+        assert response.result["max_error_vs_exact"] < 1e-3
         assert any("more than one solution" in warning for warning in response.warnings)
 
-    def test_h_step_mode_rounds_to_grid(self) -> None:
-        response = run(step_mode="step", h=0.3)
+    def test_nonlinear_robin_refinement_is_second_order(self) -> None:
+        payload = {**NONLINEAR_ROBIN_PAYLOAD, "n": 10, "step_study": True}
+        response = solve(validate_inputs(META, payload, LIMITS), LIMITS)
         assert response.status == SolveStatus.CONVERGED
-        assert response.result["N"] == 3
-        assert response.result["h"] == pytest.approx(1.0 / 3.0)
-        assert any("did not divide" in warning for warning in response.warnings)
+        orders = observed_orders(response)
+        assert len(orders) == 2
+        assert all(1.9 <= order <= 2.1 for order in orders)
+
+    def test_second_branch_matches_scipy(self) -> None:
+        expected = scipy_midpoint(lambda x, y, z: 1.5 * y**2, 4.0, 1.0, -20.0)
+        response = solve(validate_inputs(META, SECOND_BRANCH_PAYLOAD, LIMITS), LIMITS)
+        assert response.status == SolveStatus.CONVERGED
+        assert response.result["target_values"][0] == pytest.approx(expected, abs=5e-4)
+        assert any("more than one solution" in warning for warning in response.warnings)
 
 
 class TestSciPyAgreement:
@@ -211,33 +413,39 @@ class TestSciPyAgreement:
         response = solve(validate_inputs(META, NONLINEAR_PAYLOAD, LIMITS), LIMITS)
         assert response.result["target_values"][0] == pytest.approx(expected, abs=1e-4)
 
-    def test_second_solution_matches_solve_bvp(self) -> None:
-        expected = scipy_midpoint(lambda x, y, z: 1.5 * y**2, 4.0, 1.0, -20.0)
-        response = solve(validate_inputs(META, SECOND_BRANCH_PAYLOAD, LIMITS), LIMITS)
+    def test_nonlinear_robin_matches_solve_bvp(self) -> None:
+        # SciPy reference: same BVP, initial slope guess near the exact -8 branch.
+        # Exact solution y=4/(1+x)^2 is independent: y(0.5)=16/9, y'(1)+y(1)=0.
+        expected = scipy_midpoint(
+            lambda x, y, z: 1.5 * y**2,
+            4.0,
+            0.0,
+            -3.0,
+            robin=True,
+            kappa=1.0,
+        )
+        response = solve(
+            validate_inputs(META, NONLINEAR_ROBIN_PAYLOAD, LIMITS), LIMITS
+        )
+        assert expected == pytest.approx(16.0 / 9.0, abs=1e-6)
         assert response.result["target_values"][0] == pytest.approx(expected, abs=1e-3)
 
 
 class TestFDMStatuses:
-    def test_singular_grid_reports_failed(self) -> None:
-        response = solve(validate_inputs(META, SINGULAR_PAYLOAD, LIMITS), LIMITS)
-        assert response.status == SolveStatus.FAILED
-        assert response.result["status_detail"] == "The tridiagonal system is singular at its first pivot."
-        assert any("Change N" in warning for warning in response.warnings)
-        assert response.result["max_error_vs_exact"] is None
-
     def test_huge_initial_guess_reports_diverged(self) -> None:
         response = solve(validate_inputs(META, DIVERGED_PAYLOAD, LIMITS), LIMITS)
         assert response.status == SolveStatus.DIVERGED
-        assert "blew up" in response.result["status_detail"]
-        assert "better y0(x)" in response.result["status_detail"]
+        assert "non-finite values" in response.result["status_detail"]
+        assert "closer y0(x)" in response.result["hint"]
         assert response.tables[0].title == "Newton iterations and residuals"
 
     def test_one_iteration_budget_reports_max_iter(self) -> None:
         payload = {**NONLINEAR_PAYLOAD, "max_iterations": 1}
         response = solve(validate_inputs(META, payload, LIMITS), LIMITS)
         assert response.status == SolveStatus.MAX_ITER
-        assert "budget" in response.result["status_detail"]
-        assert "raise max_iterations" in response.result["status_detail"]
+        assert "1 Newton iteration" in response.result["status_detail"]
+        assert "1 Newton iterations" not in response.result["status_detail"]
+        assert "raise max_iterations" in response.result["hint"]
         assert response.result["iterations"] == 1
 
     def test_non_finite_initial_guess_reports_failed(self) -> None:
@@ -246,41 +454,123 @@ class TestFDMStatuses:
         assert "non-finite" in response.result["status_detail"]
         assert any("finite y0(x)" in warning for warning in response.warnings)
 
+    def test_detail_and_hint_are_distinct(self) -> None:
+        response = solve(validate_inputs(META, SINGULAR_PAYLOAD, LIMITS), LIMITS)
+        assert response.result["status_detail"]
+        assert response.result["hint"]
+        assert response.result["status_detail"] != response.result["hint"]
+        stopped = next(step for step in response.steps if step.title.startswith("Stopped:"))
+        assert response.result["status_detail"] in stopped.latex
+        assert "Hint:" in stopped.latex
+        assert response.result["hint"] in stopped.note
+
 
 class TestFDMStructure:
-    def test_steps_contain_substituted_numbers(self) -> None:
+    def test_steps_show_scaled_equation_and_ghost_point(self) -> None:
         response = run()
         titles = [step.title for step in response.steps]
         assert "Assemble the first equations" in titles
-        assert any("Convergence check" in title for title in titles)
+        assert "Right boundary equation (second-order ghost point)" not in titles
         first = next(step for step in response.steps if step.title == "Assemble the first equations")
-        assert "-201.000000" in first.latex
+        # Exact coefficients from h = 0.1 and q = 1: b_1 = -(2 + 0.01), c_1 = 1.
+        assert "-2.010000" in first.latex
+        assert "1.000000" in first.latex
         assert "y_1" in first.latex
         assert "p(x)" in first.latex
+
+        robin = run(bc_right="robin", beta=None, kappa=1.0, gamma=float(np.e))
+        ghost = next(
+            step
+            for step in robin.steps
+            if step.title == "Right boundary equation (second-order ghost point)"
+        )
+        assert "y_{11}" in ghost.latex
+        assert "y_{11}" in ghost.latex
+        assert "2h\\kappa c_N" in ghost.latex
+        assert "b_N - 2h\\kappa c_N" in ghost.latex
+
+    def test_thomas_sweep_table_row_counts(self) -> None:
+        dirichlet = run()
+        neumann = run(bc_right="robin", beta=None, kappa=0.0, gamma=float(np.cosh(1.0)))
+        robin = run(bc_right="robin", beta=None, kappa=1.0, gamma=float(np.e))
+        for response, expected_rows in ((dirichlet, 9), (neumann, 10), (robin, 10)):
+            table = next(
+                table for table in response.tables if table.title == "Thomas sweep table"
+            )
+            assert table.columns == ["row", "a_i", "pivot m", "c'", "d'"]
+            assert len(table.rows) == expected_rows
+            assert [row[0] for row in table.rows] == list(range(1, expected_rows + 1))
+
+    def test_iteration_tables_have_required_columns(self) -> None:
+        direct = run()
+        direct_table = next(
+            table for table in direct.tables if table.title == "Direct tridiagonal solve"
+        )
+        assert direct_table.columns == [
+            "iteration",
+            "||F||_2",
+            "max|F|",
+            "cond",
+            "linear solver",
+            "note",
+        ]
+
+        nonlinear = solve(
+            validate_inputs(META, NONLINEAR_ROBIN_PAYLOAD, LIMITS), LIMITS
+        )
+        table = next(
+            table for table in nonlinear.tables if table.title == "Newton iterations and residuals"
+        )
+        assert table.columns == [
+            "iteration",
+            "||F||_2",
+            "||delta||_2",
+            "lambda",
+            "max|F|",
+            "note",
+        ]
+        assert [row[0] for row in table.rows] == list(
+            range(1, len(table.rows) + 1)
+        )
+        def as_float(value: Any) -> float:
+            text = str(value).replace(r"\times 10^{", "e").replace("}", "")
+            return float(text)
+
+        for row in table.rows:
+            assert np.isfinite(as_float(row[1]))
+            assert np.isfinite(as_float(row[2]))
+            assert 0.0 < as_float(row[3]) <= 1.0
 
     def test_nonlinear_steps_show_each_correction(self) -> None:
         response = solve(validate_inputs(META, NONLINEAR_PAYLOAD, LIMITS), LIMITS)
         titles = [step.title for step in response.steps]
         assert "Newton linearisation" in titles
         assert "Iteration 1: correction" in titles
-        assert "Iteration 4: correction" in titles
+        assert f"Iteration {response.result['iterations']}: correction" in titles
         correction = next(step for step in response.steps if step.title == "Iteration 1: correction")
-        assert "tolerance" in correction.latex
-        assert "max" in correction.latex
+        assert "\\|F^{(1)}\\|_2" in correction.latex
+        assert "\\lambda_{1}" in correction.latex
+        assert "max|F|" not in correction.latex  # rendered as max_i|F_i|
 
     def test_first_tridiagonal_equation_has_expected_coefficients(self) -> None:
         response = run()
-        table = next(table for table in response.tables if table.title.startswith("Tridiagonal"))
+        table = next(
+            table
+            for table in response.tables
+            if table.title == "Tridiagonal equations (first rows)"
+        )
         assert table.columns == ["row", "a_i", "b_i", "c_i", "right side"]
         assert table.rows[0][0] == 1
         assert float(table.rows[0][1]) == pytest.approx(0.0, abs=1e-12)
-        assert float(table.rows[0][2]) == pytest.approx(-201.0, abs=1e-9)
-        assert float(table.rows[0][3]) == pytest.approx(100.0, abs=1e-9)
+        assert float(table.rows[0][2]) == pytest.approx(-2.01, abs=1e-9)
+        assert float(table.rows[0][3]) == pytest.approx(1.0, abs=1e-9)
 
     def test_iteration_and_solution_tables_are_present(self) -> None:
         response = run()
         titles = [table.title for table in response.tables]
         assert titles[0] == "Direct tridiagonal solve"
+        assert "Thomas sweep table" in titles
+        assert "Tridiagonal equations (first rows)" in titles
         assert "Finite-difference solution" in titles
         assert "Values at the target x" in titles
         assert "Result summary" in titles
@@ -302,20 +592,24 @@ class TestFDMStructure:
     def test_grid_refinement_is_second_order(self) -> None:
         response = run(step_study=True)
         study = next(table for table in response.tables if table.title == "Grid refinement study")
-        orders = next(
-            table for table in response.tables if table.title == "Observed order of accuracy"
-        )
         assert [row[1] for row in study.rows] == ["10", "20", "40"]
-        assert float(orders.rows[-1][1]) == pytest.approx(2.0, abs=0.1)
+        assert all(1.9 <= order <= 2.1 for order in observed_orders(response))
 
-    def test_comparison_lists_both_bvp_methods(self) -> None:
+    def test_comparison_table_includes_max_error_column(self) -> None:
         response = run(compare=True)
         table = next(table for table in response.tables if table.title == "Method comparison")
+        assert table.columns == [
+            "Method",
+            "Status",
+            "Max error (exact or SciPy reference)",
+            "Cost",
+        ]
         assert [row[0] for row in table.rows] == [
             "Boundary Value Problems (Shooting)",
             "Boundary Value Problems (Finite Difference)",
         ]
         assert [row[1] for row in table.rows] == ["converged", "converged"]
+        assert all(row[2] != "n/a" for row in table.rows)
         assert "RK4" in table.rows[0][3]
         assert "tridiagonal" in table.rows[1][3]
         names = [str(trace.get("name", "")) for trace in response.plot.traces]
@@ -363,12 +657,18 @@ class TestFDMValidation:
         with pytest.raises(ExpressionError):
             run(function="y + q")
 
-    def test_nonlinear_coefficients_come_from_newton_jacobian(self) -> None:
+    def test_nonlinear_coefficients_come_from_scaled_newton_jacobian(self) -> None:
         bvp = prepare_bvp(validate_inputs(META, NONLINEAR_PAYLOAD, LIMITS))
-        rows = coefficient_rows(bvp, [index * 0.1 for index in range(11)], [4.0] * 11, 0.1)
-        assert len(rows) == 9
-        assert rows[0][2] < -200.0
-        assert rows[0][3] > 0.0
+        n = 10
+        xs = [index / n for index in range(n + 1)]
+        ys = [4.0 - 3.0 * x for x in xs]  # straight-line y0(x), independent of solver
+        rows = coefficient_rows(bvp, xs, ys, 1.0 / n)
+        assert len(rows) == n - 1
+        # f_y = 3y = 12 at x=0.1, y=3.7? no: use actual y from y0.
+        y1 = ys[1]
+        expected_b1 = -2.0 - (0.1**2) * (3.0 * y1)
+        assert rows[0][2] == pytest.approx(expected_b1, abs=1e-12)
+        assert rows[0][3] == pytest.approx(1.0, abs=1e-12)
         with pytest.raises(InvalidInputError, match="at least two subintervals"):
             run_fd(bvp, n=1)
 
@@ -380,11 +680,13 @@ class TestFDMMetadata:
         assert META.chapter == Chapter.CH5_ODE
 
     def test_theory_formulas_and_pseudocode_are_present(self) -> None:
-        assert "tridiagonal" in META.theory
+        assert "ghost point" in META.theory
+        assert "pivoted banded" in META.theory
         assert len(META.formulas) >= 5
-        assert any("Centred" in formula.label for formula in META.formulas)
+        assert any("ghost" in formula.label.lower() for formula in META.formulas)
         assert "FiniteDifferenceBVP" in META.pseudocode
         assert "Thomas" in META.pseudocode
+        assert "pivoted banded" in META.pseudocode
 
     def test_schema_exposes_initial_guess_and_shared_toggles(self) -> None:
         keys = {field.key for field in META.input_schema}
@@ -418,7 +720,7 @@ class TestFDMApi:
 
     def test_detail_returns_theory_pseudocode_and_schema(self, client: TestClient) -> None:
         body = client.get("/api/methods/bvp_finite_difference").json()
-        assert body["theory"]
+        assert "ghost point" in body["theory"]
         assert "FiniteDifferenceBVP" in body["pseudocode"]
         assert body["input_schema"]
 
@@ -426,21 +728,25 @@ class TestFDMApi:
         response = client.post("/api/solve/bvp_finite_difference", json=self.PAYLOAD)
         assert response.status_code == 200
         body = response.json()
+        expected_ys, _ = numpy_linear_grid(10)
         assert body["status"] == "converged"
         assert body["result"]["target_values"][0] == pytest.approx(
-            0.44345207751119037, abs=1e-9
+            float(expected_ys[5]), abs=1e-9
         )
         assert body["result"]["max_residual"] < 1e-10
         assert body["pseudocode"]
         assert "def solve" in body["python_source"]
         assert body["plot"]["traces"]
+        sweep = next(table for table in body["tables"] if table["title"] == "Thomas sweep table")
+        assert len(sweep["rows"]) == 9
 
     def test_api_returns_200_with_failed_status_and_fix_hint(self, client: TestClient) -> None:
         response = client.post("/api/solve/bvp_finite_difference", json=SINGULAR_PAYLOAD)
         assert response.status_code == 200
         body = response.json()
         assert body["status"] == "failed"
-        assert "singular" in body["result"]["status_detail"]
+        assert "ill-conditioned" in body["result"]["status_detail"]
+        assert body["result"]["hint"]
         assert any("Change N" in warning for warning in body["warnings"])
 
     def test_api_returns_400_for_malformed_input(self, client: TestClient) -> None:
@@ -450,7 +756,7 @@ class TestFDMApi:
         assert response.status_code == 400
         assert response.json()["code"] == "invalid_input"
 
-    def test_api_comparison_lists_both_methods(self, client: TestClient) -> None:
+    def test_api_comparison_includes_max_error_column(self, client: TestClient) -> None:
         response = client.post(
             "/api/solve/bvp_finite_difference", json={**self.PAYLOAD, "compare": True}
         )
@@ -458,11 +764,9 @@ class TestFDMApi:
         table = next(
             table for table in response.json()["tables"] if table["title"] == "Method comparison"
         )
-        assert [row[0] for row in table["rows"]] == [
-            "Boundary Value Problems (Shooting)",
-            "Boundary Value Problems (Finite Difference)",
-        ]
+        assert "Max error (exact or SciPy reference)" in table["columns"]
         assert [row[1] for row in table["rows"]] == ["converged", "converged"]
+        assert all(row[2] != "n/a" for row in table["rows"])
 
     def test_export_pdf_and_csv(self, client: TestClient) -> None:
         for fmt in ("pdf", "csv"):

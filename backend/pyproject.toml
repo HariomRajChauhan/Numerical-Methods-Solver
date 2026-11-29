@@ -57,4 +57,11 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
-filterwarnings = ["error::DeprecationWarning:app.*"]
+filterwarnings = [
+  "error::DeprecationWarning:app.*",
+  "error::RuntimeWarning",
+  # Third-party-only deprecations from installed packages. Application
+  # deprecations and every RuntimeWarning remain errors.
+  'ignore:Using `httpx` with `starlette.testclient` is deprecated:starlette.exceptions.StarletteDeprecationWarning:fastapi.testclient',
+  "ignore:'asyncio\\.iscoroutinefunction' is deprecated:DeprecationWarning:slowapi\\.extension",
+]
