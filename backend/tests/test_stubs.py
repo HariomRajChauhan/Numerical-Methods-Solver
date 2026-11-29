@@ -139,6 +139,7 @@ IMPLEMENTED: dict[Chapter, list[str]] = {
         "ode_system_rk",
         "ode_second_order_rk",
         "bvp_shooting",
+        "bvp_finite_difference",
     ],
 }
 

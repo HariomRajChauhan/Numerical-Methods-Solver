@@ -315,15 +315,16 @@ class TestShootingStructure:
         assert [row[1] for row in study.rows] == ["10", "20", "40"]
         assert float(orders.rows[-1][1]) == pytest.approx(4.0, abs=0.3)
 
-    def test_comparison_marks_finite_difference_unavailable_until_d2(self) -> None:
+    def test_comparison_lists_both_bvp_methods(self) -> None:
         response = run(compare=True)
         table = next(table for table in response.tables if table.title == "Method comparison")
         assert [row[0] for row in table.rows] == [
             "Boundary Value Problems (Shooting)",
             "Boundary Value Problems (Finite Difference)",
         ]
-        assert table.rows[1][1] == "unavailable"
-        assert any("will appear" in warning for warning in response.warnings)
+        assert [row[1] for row in table.rows] == ["converged", "converged"]
+        assert "shots" in table.rows[0][3]
+        assert "tridiagonal" in table.rows[1][3]
 
 
 class TestShootingValidation:
