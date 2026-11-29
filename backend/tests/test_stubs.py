@@ -138,6 +138,7 @@ IMPLEMENTED: dict[Chapter, list[str]] = {
         "runge_kutta_4",
         "ode_system_rk",
         "ode_second_order_rk",
+        "bvp_shooting",
     ],
 }
 
@@ -214,13 +215,13 @@ def test_available_and_coming_soon_are_the_only_statuses(catalogue: dict) -> Non
 
 
 def test_stub_detail_endpoint_returns_meta(client: TestClient) -> None:
-    response = client.get("/api/methods/bvp_shooting")
+    response = client.get("/api/methods/laplace")
     assert response.status_code == 200
     body = response.json()
-    assert body["id"] == "bvp_shooting"
+    assert body["id"] == "laplace"
     assert body["status"] == MethodStatus.COMING_SOON
-    assert body["chapter"] == Chapter.CH5_ODE
-    assert body["chapter_title"] == "Ordinary Differential Equations"
+    assert body["chapter"] == Chapter.CH6_PDE
+    assert body["chapter_title"] == "Partial Differential Equations"
     assert body["pseudocode"]
 
 

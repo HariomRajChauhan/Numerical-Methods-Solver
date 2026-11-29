@@ -13,25 +13,6 @@ CHAPTER = Chapter.CH5_ODE
 
 register_coming_soon(
     CHAPTER,
-    "bvp_shooting",
-    "Boundary Value Problems (Shooting)",
-    "Solve a BVP by guessing the missing initial slope and correcting it to hit the boundary.",
-    theory=(
-        "The shooting method converts a boundary value problem into a root-finding "
-        "problem: guess the unknown initial slope, integrate the initial value problem "
-        "to the far end, and adjust the guess until the computed endpoint matches the "
-        "given boundary condition (e.g. by secant or Newton iteration)."
-    ),
-    pseudocode=(
-        "ShootingBVP(f, a, b, ya, yb, tol):\n"
-        "    guess the slope s\n"
-        "    integrate the IVP from a to b with y(a)=ya, y'(a)=s  ->  y(b; s)\n"
-        "    adjust s until y(b; s) = yb"
-    ),
-)
-
-register_coming_soon(
-    CHAPTER,
     "bvp_finite_difference",
     "Boundary Value Problems (Finite Difference)",
     "Discretise the BVP on a grid and solve the resulting tridiagonal system.",
