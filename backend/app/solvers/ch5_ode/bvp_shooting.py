@@ -611,7 +611,10 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     s2 = float(inputs.get("s2", 1.0))
     update = str(inputs.get("update_rule") or "secant")
     run = run_shooting(bvp, s1, s2, update)
-    reference = reference_solution(bvp)
+    warnings = [run.message, *run.warnings] if run.message else list(run.warnings)
+    reference = None
+    if inputs.get("verify_with_scipy") or (inputs.get("compare") and bvp.exact is None):
+        reference = reference_solution(bvp, note_sink=warnings)
 
     errors = error_series(bvp, run.xs, run.ys, reference)
     error = max_error(errors[1])
@@ -648,7 +651,6 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         )
     )
 
-    warnings = [run.message, *run.warnings] if run.message else list(run.warnings)
     plot = shooting_plot(bvp, run, reference)
 
     if inputs.get("step_study"):
@@ -662,7 +664,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
             tables.append(study.orders)
 
     if inputs.get("compare"):
-        comparison = compare_methods(bvp, shooting_run=run)
+        comparison = compare_methods(bvp, shooting_run=run, reference=reference)
         warnings.extend(comparison.notices)
         if comparison.table is not None:
             tables.append(comparison.table)

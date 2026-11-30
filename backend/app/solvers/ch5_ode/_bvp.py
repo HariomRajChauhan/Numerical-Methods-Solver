@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib
 import math
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -40,9 +41,22 @@ MAX_SUBTABS: int = 100
 MAX_BC_ITERATIONS: int = 100
 FLAT_RELATIVE: float = 1e-14
 _LINEAR_FLAT_RELATIVE: float = 1e-3
+CONDITION_BASELINE_FACTOR: float = 0.4
+CONDITION_WARN_FACTOR: float = 10.0
+REFERENCE_MAX_NODES: int = 1_000
+REFERENCE_TOLERANCE: float = 1e-6
+REFERENCE_BUDGET_SECONDS: float = 0.5
+REFERENCE_CACHE_LIMIT: int = 32
 
 DIRICHLET = "dirichlet"
 ROBIN = "robin"
+
+
+class _ReferenceTimeout(Exception):
+    """The bounded SciPy comparison run used its wall-clock budget."""
+
+
+_REFERENCE_CACHE: dict[tuple[Any, ...], tuple[ReferenceSolution | None, str | None]] = {}
 
 
 # ---------------------------------------------------------------------------
@@ -272,6 +286,15 @@ def bvp_schema(
             False,
             help="Run both boundary value solvers on this problem and overlay them.",
         ),
+        boolean_field(
+            "verify_with_scipy",
+            "Verify with SciPy solve_bvp (bounded)",
+            False,
+            help=(
+                "Compute a dense SciPy reference. It is skipped by default, or when the "
+                "grid is close to resonance, and is capped by nodes, tolerance and time."
+            ),
+        ),
         *extra,
         precision_field(),
     ]
@@ -474,20 +497,46 @@ def prepare_bvp(inputs: dict[str, Any]) -> BVP:
 # ---------------------------------------------------------------------------
 
 
-def reference_solution(bvp: BVP, *, slope_guess: float | None = None) -> ReferenceSolution | None:
-    """A dense SciPy ``solve_bvp`` solution, used only for comparison.
+def condition_baseline(n: int) -> float:
+    """The condition number of a normal second-difference matrix on ``n`` intervals."""
+    return max(1.0, CONDITION_BASELINE_FACTOR * float(n) * float(n))
 
-    Args:
-        bvp: The validated problem.
-        slope_guess: Optional initial slope, useful for finding a second
-            solution of a nonlinear problem from a different starting profile.
-    """
+
+def condition_warning_threshold(n: int) -> float:
+    """A condition number above this value is reported as close to resonance."""
+    return CONDITION_WARN_FACTOR * condition_baseline(n)
+
+
+def _reference_key(
+    bvp: BVP, slope_guess: float | None, high_condition: bool
+) -> tuple[Any, ...]:
+    """A hashable cache key; ``BVP`` itself holds lists and cannot be hashed."""
+    return (
+        str(bvp.expr),
+        bvp.a,
+        bvp.b,
+        bvp.alpha,
+        bvp.bc_right,
+        bvp.beta,
+        bvp.kappa,
+        bvp.gamma,
+        bvp.n,
+        slope_guess,
+        high_condition,
+    )
+
+
+def _compute_reference(
+    bvp: BVP, *, slope_guess: float | None = None
+) -> tuple[ReferenceSolution | None, str | None]:
+    """Run one bounded SciPy comparison and report why it was skipped, if skipped."""
     try:
         from scipy.integrate import solve_bvp as scipy_solve_bvp
     except ImportError:  # pragma: no cover - scipy is a required dependency
-        return None
+        return None, None
 
-    mesh = np.linspace(bvp.a, bvp.b, max(41, min(4 * bvp.n + 1, 401)))
+    deadline = time.perf_counter() + REFERENCE_BUDGET_SECONDS
+    mesh = np.linspace(bvp.a, bvp.b, max(21, min(4 * bvp.n + 1, 201)))
     right_target = (
         float(bvp.beta or 0.0)
         if bvp.bc_right == DIRICHLET
@@ -499,8 +548,14 @@ def reference_solution(bvp: BVP, *, slope_guess: float | None = None) -> Referen
         if slope_guess is not None
         else [default_slope, 0.0, -default_slope]
     )
+    timed_out = False
+
+    def check_budget() -> None:
+        if time.perf_counter() >= deadline:
+            raise _ReferenceTimeout
 
     def rhs(x: Any, state: Any) -> np.ndarray:
+        check_budget()
         values = [
             bvp.f(float(t), float(y), float(z))
             for t, y, z in zip(x, state[0], state[1], strict=True)
@@ -508,6 +563,7 @@ def reference_solution(bvp: BVP, *, slope_guess: float | None = None) -> Referen
         return np.vstack([state[1], np.asarray(values, dtype=float)])
 
     def boundary(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+        check_budget()
         if bvp.bc_right == DIRICHLET:
             return np.array([left[0] - bvp.alpha, right[0] - float(bvp.beta or 0.0)])
         return np.array(
@@ -518,6 +574,9 @@ def reference_solution(bvp: BVP, *, slope_guess: float | None = None) -> Referen
         )
 
     for slope in candidates:
+        if time.perf_counter() >= deadline:
+            timed_out = True
+            break
         y_guess = bvp.alpha + slope * (mesh - bvp.a)
         z_guess = np.full_like(mesh, slope)
         try:
@@ -526,9 +585,12 @@ def reference_solution(bvp: BVP, *, slope_guess: float | None = None) -> Referen
                 boundary,
                 mesh,
                 np.vstack([y_guess, z_guess]),
-                tol=1e-8,
-                max_nodes=20_000,
+                tol=REFERENCE_TOLERANCE,
+                max_nodes=REFERENCE_MAX_NODES,
             )
+        except _ReferenceTimeout:
+            timed_out = True
+            break
         except Exception:
             continue
         if not solution.success:
@@ -541,9 +603,59 @@ def reference_solution(bvp: BVP, *, slope_guess: float | None = None) -> Referen
                 return None
             return value if math.isfinite(value) else None
 
-        return ReferenceSolution(sample=sample, slope=slope)
+        return ReferenceSolution(sample=sample, slope=slope), None
 
-    return None
+    if timed_out:
+        return None, (
+            f"SciPy reference skipped: {REFERENCE_BUDGET_SECONDS:g}s wall-clock budget "
+            f"expired (max_nodes={REFERENCE_MAX_NODES}, tol={REFERENCE_TOLERANCE:g})."
+        )
+    return None, "SciPy reference unavailable for this problem under the bounded settings."
+
+
+def reference_solution(
+    bvp: BVP,
+    *,
+    slope_guess: float | None = None,
+    condition_number: float | None = None,
+    note_sink: list[str] | None = None,
+) -> ReferenceSolution | None:
+    """A bounded, cached dense SciPy ``solve_bvp`` solution, used only on request.
+
+    Args:
+        bvp: The validated problem.
+        slope_guess: Optional initial slope, useful for finding a second
+            solution of a nonlinear problem from a different starting profile.
+        condition_number: Condition number of the main solve; a value above the
+            resonance warning threshold skips SciPy before any work starts.
+        note_sink: Optional list that receives a skip/timeout note for the API.
+    """
+    threshold = condition_warning_threshold(bvp.n)
+    high_condition = condition_number is not None and condition_number > threshold
+    if high_condition:
+        note = (
+            f"SciPy reference skipped: cond = {condition_number:.3g} exceeds the "
+            f"warning threshold {threshold:.3g} for N = {bvp.n}."
+        )
+        if note_sink is not None:
+            note_sink.append(note)
+        return None
+
+    key = _reference_key(bvp, slope_guess, high_condition)
+    cached = _REFERENCE_CACHE.get(key)
+    if cached is not None:
+        solution, cached_note = cached
+        if cached_note is not None and note_sink is not None:
+            note_sink.append(cached_note)
+        return solution
+
+    solution, computed_note = _compute_reference(bvp, slope_guess=slope_guess)
+    _REFERENCE_CACHE[key] = (solution, computed_note)
+    if len(_REFERENCE_CACHE) > REFERENCE_CACHE_LIMIT:
+        _REFERENCE_CACHE.pop(next(iter(_REFERENCE_CACHE)))
+    if computed_note is not None and note_sink is not None:
+        note_sink.append(computed_note)
+    return solution
 
 
 def reference_label(bvp: BVP) -> str:
@@ -599,7 +711,7 @@ def step_study(
     ``(xs, ys, ok)``; the error is the maximum deviation from the exact or SciPy
     reference over the returned nodes.
     """
-    ref = reference or reference_solution(bvp)
+    ref = reference
     if ref is None and bvp.exact is None:
         return Study(notices=["The refinement study needs an exact or reference solution."])
     rows: list[list[Any]] = []
@@ -802,12 +914,18 @@ def two_panel_layout(title: str, *, second_title: str, logarithmic: bool = False
 # ---------------------------------------------------------------------------
 
 
-def _compare_entry(bvp: BVP, name: str, run: Any, kind: str, color: str) -> CompareEntry:
+def _compare_entry(
+    bvp: BVP,
+    name: str,
+    run: Any,
+    kind: str,
+    color: str,
+    reference: ReferenceSolution | None,
+) -> CompareEntry:
     """Build a comparison row from a shooting or finite-difference run."""
     status = str(getattr(run, "status", "failed"))
     xs = list(getattr(run, "xs", []))
     ys = list(getattr(run, "ys", []))
-    reference = reference_solution(bvp)
     errors = error_series(bvp, xs, ys, reference) if xs and ys else ([], [])
     error = max_error(errors[1]) if errors[1] else None
     if kind == "shooting":
@@ -825,12 +943,14 @@ def compare_methods(
     *,
     shooting_run: Any | None = None,
     fd_run: Any | None = None,
+    reference: ReferenceSolution | None = None,
 ) -> BVPComparison:
     """Run/compare both BVP methods and build the shared table and overlay.
 
     A failing method still appears in the table with its status; it never breaks
     the comparison. Each solver passes its own completed run so it is not run
-    twice; the other run is produced here lazily.
+    twice; the other run is produced here lazily. The SciPy reference is built
+    once by the caller only when verification was requested.
     """
     notices: list[str] = []
     entries: list[CompareEntry] = []
@@ -859,9 +979,11 @@ def compare_methods(
             notices.append(f"Finite differences could not be compared: {exc}.")
 
     if shooting_run is not None:
-        entries.append(_compare_entry(bvp, shooting_name, shooting_run, "shooting", _FINAL_COLOR))
+        entries.append(
+            _compare_entry(bvp, shooting_name, shooting_run, "shooting", _FINAL_COLOR, reference)
+        )
     if fd_run is not None:
-        entries.append(_compare_entry(bvp, fd_name, fd_run, "fd", "#f59e0b"))
+        entries.append(_compare_entry(bvp, fd_name, fd_run, "fd", "#f59e0b", reference))
     else:
         entries.append(CompareEntry(fd_name, "unavailable", [], [], None, "—", "#94a3b8"))
 
@@ -897,7 +1019,6 @@ def compare_methods(
                 "yaxis": "y",
             }
         )
-    reference = reference_solution(bvp)
     if reference is not None or bvp.exact is not None:
         traces.append(exact_curve(bvp, reference))
     layout = {
@@ -922,6 +1043,8 @@ __all__ = [
     "boundary_markers",
     "bvp_schema",
     "compare_methods",
+    "condition_baseline",
+    "condition_warning_threshold",
     "error_series",
     "exact_curve",
     "flat_miss",

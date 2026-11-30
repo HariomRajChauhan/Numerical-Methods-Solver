@@ -22,12 +22,17 @@ from scipy.linalg import solve_banded
 
 from app.core.errors import InvalidInputError
 from app.core.models import SolveStatus
-from app.solvers.ch5_ode._bvp import BVP, DIRICHLET
+from app.solvers.ch5_ode._bvp import (
+    BVP,
+    DIRICHLET,
+    condition_warning_threshold,
+)
 from app.solvers.ch5_ode._ivp import DIVERGENCE_BOUND
 
 PIVOT_FLOOR: float = 1e-12
 CONDITION_FAIL: float = 1e14
-CONDITION_WARN_FACTOR: float = 10.0
+NEWTON_ROUNDOFF_FLOOR: float = 1e-10
+RESONANCE_AMPLITUDE_FACTOR: float = 1e3
 DAMPING_FACTORS: tuple[float, ...] = (1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125)
 
 
@@ -334,6 +339,25 @@ def _condition_number(matrix: np.ndarray) -> float:
     return value
 
 
+def _resonance_failure(
+    bvp: BVP, condition: float | None, ys: list[float]
+) -> str | None:
+    """Apply the resonance status policy after a finite-difference solve.
+
+    A large condition number alone is only a warning. It becomes a failed solve
+    when the computed values are also implausibly large for the boundary data.
+    """
+    if condition is None or condition <= condition_warning_threshold(bvp.n):
+        return None
+    scale = RESONANCE_AMPLITUDE_FACTOR * max(
+        1.0, abs(bvp.alpha), abs(float(bvp.beta or 0.0))
+    )
+    peak = max((abs(value) for value in ys), default=0.0)
+    if math.isfinite(peak) and peak > scale:
+        return "the BVP likely has no solution at this resonance"
+    return None
+
+
 def _thomas(
     lower: list[float], diag: list[float], upper: list[float], rhs: list[float]
 ) -> list[float]:
@@ -418,8 +442,8 @@ def _solve_system(
         solution = _pivoted_solve(matrix, rhs)
         solver = "pivoted banded"
 
-    normal = max(1.0, 0.4 * grid_n * grid_n)
-    if condition > CONDITION_WARN_FACTOR * normal:
+    normal = condition_warning_threshold(grid_n) / 10.0
+    if condition > condition_warning_threshold(grid_n):
         notes.append(
             f"The grid is close to resonance (cond = {condition:.3g}; a normal "
             f"second-difference matrix with N = {grid_n} has cond about {normal:.3g})."
@@ -561,7 +585,11 @@ def run_fd(
                 return run
             residual = _residual(bvp, xs, ys, h)
             max_residual = max((abs(value) for value in residual), default=0.0)
-            run.status = SolveStatus.CONVERGED
+            resonance_detail = _resonance_failure(bvp, condition, ys)
+            run.status = SolveStatus.FAILED if resonance_detail else SolveStatus.CONVERGED
+            if resonance_detail:
+                run.message = resonance_detail
+                run.hint = "Change N or the boundary data; this grid is close to resonance."
             run.method = "direct"
             run.linear_solves = 1
             run.iterations = 1
@@ -591,15 +619,23 @@ def run_fd(
                     run.condition_number = condition
                 run.solver_notes.extend(notes)
                 current = max((abs(value) for value in residual), default=0.0)
+                current_norm = _norm(residual)
                 best: tuple[float, list[float], list[float], float] | None = None
+                full: tuple[float, list[float], list[float], float] | None = None
+                improved = False
                 for lambd in DAMPING_FACTORS:
                     candidate = _apply_delta(bvp, ys, correction, lambd)
                     if not _finite_state(candidate):
                         continue
                     trial_residual = _residual(bvp, xs, candidate, h)
                     trial_max = max((abs(value) for value in trial_residual), default=0.0)
+                    trial = (lambd, candidate, trial_residual, trial_max)
+                    if lambd == 1.0:
+                        full = trial
                     if best is None or trial_max < best[3]:
-                        best = (lambd, candidate, trial_residual, trial_max)
+                        best = trial
+                    if trial_max < current:
+                        improved = True
                     if trial_max <= current:
                         break
                 if best is None:
@@ -610,10 +646,15 @@ def run_fd(
                     run.hint = "Try a closer y0(x) or use a finer grid."
                     return run
                 lambd, candidate, final_residual, _ = best
+                note = "full Newton step" if lambd == 1.0 else f"damped step (lambda = {lambd:g})"
+                # At machine-precision residuals, damping cannot reduce ||F|| any
+                # further. Taking the full step avoids a misleading "damped" label.
+                if (current_norm < NEWTON_ROUNDOFF_FLOOR or not improved) and full is not None:
+                    lambd, candidate, final_residual, _ = full
+                    note = "full Newton step (roundoff floor)"
                 applied = [lambd * value for value in correction]
                 max_delta = max((abs(value) for value in applied), default=0.0)
                 max_residual = max((abs(value) for value in final_residual), default=0.0)
-                note = "full Newton step" if lambd == 1.0 else f"damped step (lambda = {lambd:g})"
                 run.steps.append(
                     FDMStep(
                         iteration,

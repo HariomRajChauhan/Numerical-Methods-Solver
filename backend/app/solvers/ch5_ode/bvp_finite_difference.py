@@ -106,8 +106,11 @@ META = MethodMeta(
         "and the matrix stays tridiagonal. A negligible Thomas pivot is retried with a "
         "pivoted banded solve instead of being called singular; only an ill-conditioned "
         "solve (cond > 1e14) is reported as failed. Near resonance the condition number "
-        "grows far beyond the normal 0.4*N^2 and a warning is emitted. Different initial "
-        "guesses can find different nonlinear branches."
+        "grows far beyond the normal 0.4*N^2 and a warning is emitted; it becomes a failed "
+        "solve with the message 'the BVP likely has no solution at this resonance' only "
+        "when the grid values are also implausibly large for the boundary data. A dense "
+        "SciPy solve_bvp reference is opt-in and capped by max_nodes, tolerance and "
+        "wall-clock time. Different initial guesses can find different nonlinear branches."
     ),
     formulas=[
         LabeledLatex(
@@ -544,7 +547,16 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     del limits
     bvp = prepare_bvp(inputs)
     run = run_fd(bvp)
-    reference = reference_solution(bvp)
+    warnings = [
+        value
+        for value in (run.message, run.hint, *run.solver_notes, *run.warnings)
+        if value
+    ]
+    reference = None
+    if inputs.get("verify_with_scipy") or (inputs.get("compare") and bvp.exact is None):
+        reference = reference_solution(
+            bvp, condition_number=run.condition_number, note_sink=warnings
+        )
 
     aligned = len(run.xs) == len(run.ys)
     values, errors = error_series(bvp, run.xs, run.ys, reference) if aligned else ([], [])
@@ -593,11 +605,6 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         )
     )
 
-    warnings = [
-        value
-        for value in (run.message, run.hint, *run.solver_notes, *run.warnings)
-        if value
-    ]
     plot = fdm_plot(bvp, run, reference)
 
     if inputs.get("step_study"):
@@ -614,7 +621,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
             tables.append(study.orders)
 
     if inputs.get("compare"):
-        comparison = compare_methods(bvp, fd_run=run)
+        comparison = compare_methods(bvp, fd_run=run, reference=reference)
         warnings.extend(comparison.notices)
         if comparison.table is not None:
             tables.append(comparison.table)

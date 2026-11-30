@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import warnings
+from functools import lru_cache
 from typing import Any, ClassVar
 
 import numpy as np
@@ -85,6 +86,19 @@ def run(**overrides: Any) -> Any:
     return solve(validate_inputs(META, payload, LIMITS), LIMITS)
 
 
+def rhs_linear(x: float, y: float, z: float) -> float:
+    """The independent reference right-hand side y'' = y."""
+    del x, z
+    return y
+
+
+def rhs_nonlinear(x: float, y: float, z: float) -> float:
+    """The independent reference right-hand side y'' = 1.5 y^2."""
+    del x, z
+    return 1.5 * y**2
+
+
+@lru_cache(maxsize=32)
 def scipy_bvp(
     rhs: Any,
     alpha: float,
@@ -94,7 +108,7 @@ def scipy_bvp(
     robin: bool = False,
     kappa: float = 0.0,
 ) -> tuple[float, float]:
-    """Independent SciPy ``solve_bvp`` reference: (initial slope, y(0.5))."""
+    """Independent, cached SciPy reference: (initial slope, y(0.5))."""
 
     def system(x: np.ndarray, state: np.ndarray) -> np.ndarray:
         values = [
@@ -210,7 +224,7 @@ class TestShootingValues:
             **NONLINEAR_PAYLOAD,
             "s1": -35.0,
             "s2": -37.0,
-            "n": 400,
+            "n": 200,
             "exact_solution": "",
         }
         response = solve(validate_inputs(META, payload, LIMITS), LIMITS)
@@ -230,24 +244,24 @@ class TestShootingValues:
 
 class TestSciPyAgreement:
     def test_linear_case_matches_solve_bvp(self) -> None:
-        slope, midpoint = scipy_bvp(lambda x, y, z: y, 0.0, 1.0, 1.0)
+        slope, midpoint = scipy_bvp(rhs_linear, 0.0, 1.0, 1.0)
         response = run(n=100)
         assert response.result["initial_slope"] == pytest.approx(slope, abs=1e-4)
         assert response.result["target_values"][0] == pytest.approx(midpoint, abs=1e-4)
 
     def test_nonlinear_case_matches_solve_bvp(self) -> None:
-        slope, midpoint = scipy_bvp(lambda x, y, z: 1.5 * y**2, 4.0, 1.0, -8.0)
+        slope, midpoint = scipy_bvp(rhs_nonlinear, 4.0, 1.0, -8.0)
         response = solve(validate_inputs(META, NONLINEAR_PAYLOAD, LIMITS), LIMITS)
         assert response.result["initial_slope"] == pytest.approx(slope, abs=1e-5)
         assert response.result["target_values"][0] == pytest.approx(midpoint, abs=1e-5)
 
     def test_second_nonlinear_solution_matches_solve_bvp(self) -> None:
-        slope, midpoint = scipy_bvp(lambda x, y, z: 1.5 * y**2, 4.0, 1.0, -20.0)
+        slope, midpoint = scipy_bvp(rhs_nonlinear, 4.0, 1.0, -20.0)
         payload = {
             **NONLINEAR_PAYLOAD,
             "s1": -35.0,
             "s2": -37.0,
-            "n": 400,
+            "n": 200,
             "exact_solution": "",
         }
         response = solve(validate_inputs(META, payload, LIMITS), LIMITS)
@@ -408,6 +422,7 @@ class TestShootingMetadata:
         assert [option.value for option in update.options] == ["secant", "newton"]
         assert any(field.key == "compare" for field in META.input_schema)
         assert any(field.key == "step_study" for field in META.input_schema)
+        assert any(field.key == "verify_with_scipy" for field in META.input_schema)
 
     def test_examples_validate_and_converge(self) -> None:
         for example in META.examples:

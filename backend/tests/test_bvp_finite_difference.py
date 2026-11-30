@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import lru_cache
+from time import perf_counter
 from typing import Any, ClassVar
 
 import numpy as np
@@ -154,6 +156,19 @@ def numpy_resonance_condition(n: int) -> float:
     return float(np.linalg.cond(matrix))
 
 
+def rhs_linear(x: float, y: float, z: float) -> float:
+    """The independent reference right-hand side y'' = y."""
+    del x, z
+    return y
+
+
+def rhs_nonlinear(x: float, y: float, z: float) -> float:
+    """The independent reference right-hand side y'' = 1.5 y^2."""
+    del x, z
+    return 1.5 * y**2
+
+
+@lru_cache(maxsize=32)
 def scipy_midpoint(
     rhs: Callable[[float, float, float], float],
     alpha: float,
@@ -163,7 +178,7 @@ def scipy_midpoint(
     robin: bool = False,
     kappa: float = 0.0,
 ) -> float:
-    """Independent SciPy ``solve_bvp`` value at x = 0.5."""
+    """Independent, cached SciPy ``solve_bvp`` value at x = 0.5."""
 
     def system(x: np.ndarray, state: np.ndarray) -> np.ndarray:
         values = [
@@ -319,6 +334,30 @@ class TestLinearValues:
         assert len(orders) == 2
         assert all(1.9 <= order <= 2.1 for order in orders)
 
+    @pytest.mark.parametrize(
+        ("kappa", "gamma"),
+        [(0.0, float(np.cosh(1.0))), (1.0, float(np.e))],
+        ids=["neumann", "robin"],
+    )
+    @pytest.mark.parametrize("n", [10, 100])
+    def test_neumann_and_robin_condition_numbers_do_not_warn(
+        self, n: int, kappa: float, gamma: float
+    ) -> None:
+        response = run(
+            n=n,
+            bc_right="robin",
+            beta=None,
+            kappa=kappa,
+            gamma=gamma,
+            exact_solution="sinh(x)",
+        )
+        _, expected_cond = numpy_linear_grid(
+            n, right="robin", kappa=kappa, gamma=gamma
+        )
+        assert response.status == SolveStatus.CONVERGED
+        assert response.result["condition_number"] == pytest.approx(expected_cond)
+        assert not any("close to resonance" in warning for warning in response.warnings)
+
     def test_zero_pivot_retries_with_pivoted_banded_solve(self) -> None:
         response = solve(validate_inputs(META, ZERO_PIVOT_PAYLOAD, LIMITS), LIMITS)
         expected_ys, expected_cond = numpy_linear_grid(
@@ -343,20 +382,60 @@ class TestLinearValues:
         assert "Change N" in response.result["hint"]
         assert response.result["max_error_vs_exact"] is None
 
-    @pytest.mark.parametrize("n", [10, 20, 100])
-    def test_resonance_is_flagged_without_failure(self, n: int) -> None:
+    @pytest.mark.parametrize(
+        ("n", "expected_status"),
+        [(10, SolveStatus.CONVERGED), (20, SolveStatus.CONVERGED), (100, SolveStatus.FAILED)],
+    )
+    def test_resonance_status_follows_condition_and_amplitude_policy(
+        self, n: int, expected_status: SolveStatus
+    ) -> None:
         response = solve(
             validate_inputs(META, {**RESONANCE_PAYLOAD, "n": n}, LIMITS), LIMITS
         )
-        assert response.status == SolveStatus.CONVERGED
+        assert response.status == expected_status
         assert response.result["condition_number"] == pytest.approx(
             numpy_resonance_condition(n)
         )
         message = next(
-            warning for warning in response.warnings if "close to resonance" in warning
+            warning
+            for warning in response.warnings
+            if warning.startswith("The grid is close to resonance")
         )
         assert f"N = {n}" in message
         assert "normal second-difference matrix" in message
+        if expected_status == SolveStatus.FAILED:
+            assert response.result["status_detail"] == (
+                "the BVP likely has no solution at this resonance"
+            )
+        else:
+            assert not response.result["status_detail"]
+
+    def test_resonance_with_huge_values_fails(self) -> None:
+        # Detune the N=10 Dirichlet matrix by 1e-6 from its first eigenvalue.
+        q = (2.0 * float(np.cos(np.pi / 10.0)) - 1e-6 - 2.0) / 0.1**2
+        response = run(function=f"({q!r})*y", exact_solution="")
+        expected_ys, expected_cond = numpy_linear_grid(10, q=lambda x: q)
+        assert max(abs(float(value)) for value in expected_ys) > 1e3
+        assert response.status == SolveStatus.FAILED
+        assert response.result["condition_number"] == pytest.approx(expected_cond)
+        assert response.result["status_detail"] == (
+            "the BVP likely has no solution at this resonance"
+        )
+
+    def test_scipy_reference_is_not_computed_without_opt_in(self, monkeypatch: Any) -> None:
+        def unexpected(*args: Any, **kwargs: Any) -> None:
+            pytest.fail("SciPy reference was computed without an explicit opt-in.")
+
+        monkeypatch.setattr(
+            "app.solvers.ch5_ode.bvp_finite_difference.reference_solution", unexpected
+        )
+        response = run(compare=True)
+        assert response.status == SolveStatus.CONVERGED
+
+    def test_explicit_scipy_verification_skips_high_condition_grid(self) -> None:
+        response = run(**{**RESONANCE_PAYLOAD, "verify_with_scipy": True})
+        assert response.status == SolveStatus.CONVERGED
+        assert any("SciPy reference skipped" in warning for warning in response.warnings)
 
 
 class TestNonlinearValues:
@@ -394,8 +473,22 @@ class TestNonlinearValues:
         assert len(orders) == 2
         assert all(1.9 <= order <= 2.1 for order in orders)
 
+    def test_newton_roundoff_keeps_the_full_step(self) -> None:
+        bvp = prepare_bvp(validate_inputs(META, NONLINEAR_ROBIN_PAYLOAD, LIMITS))
+        run_result = run_fd(bvp)
+        assert run_result.status == SolveStatus.CONVERGED
+        floor_steps = [
+            step
+            for step in run_result.steps
+            if step.norm_residual is not None
+            and step.norm_residual < 1e-10
+        ]
+        assert floor_steps
+        assert all(step.lambd == 1.0 for step in floor_steps)
+        assert all("damped" not in step.note for step in floor_steps)
+
     def test_second_branch_matches_scipy(self) -> None:
-        expected = scipy_midpoint(lambda x, y, z: 1.5 * y**2, 4.0, 1.0, -20.0)
+        expected = scipy_midpoint(rhs_nonlinear, 4.0, 1.0, -20.0)
         response = solve(validate_inputs(META, SECOND_BRANCH_PAYLOAD, LIMITS), LIMITS)
         assert response.status == SolveStatus.CONVERGED
         assert response.result["target_values"][0] == pytest.approx(expected, abs=5e-4)
@@ -404,12 +497,12 @@ class TestNonlinearValues:
 
 class TestSciPyAgreement:
     def test_linear_case_matches_solve_bvp(self) -> None:
-        expected = scipy_midpoint(lambda x, y, z: y, 0.0, 1.0, 1.0)
+        expected = scipy_midpoint(rhs_linear, 0.0, 1.0, 1.0)
         response = run(n=200)
         assert response.result["target_values"][0] == pytest.approx(expected, abs=1e-6)
 
     def test_nonlinear_case_matches_solve_bvp(self) -> None:
-        expected = scipy_midpoint(lambda x, y, z: 1.5 * y**2, 4.0, 1.0, -8.0)
+        expected = scipy_midpoint(rhs_nonlinear, 4.0, 1.0, -8.0)
         response = solve(validate_inputs(META, NONLINEAR_PAYLOAD, LIMITS), LIMITS)
         assert response.result["target_values"][0] == pytest.approx(expected, abs=1e-4)
 
@@ -417,7 +510,7 @@ class TestSciPyAgreement:
         # SciPy reference: same BVP, initial slope guess near the exact -8 branch.
         # Exact solution y=4/(1+x)^2 is independent: y(0.5)=16/9, y'(1)+y(1)=0.
         expected = scipy_midpoint(
-            lambda x, y, z: 1.5 * y**2,
+            rhs_nonlinear,
             4.0,
             0.0,
             -3.0,
@@ -691,7 +784,7 @@ class TestFDMMetadata:
     def test_schema_exposes_initial_guess_and_shared_toggles(self) -> None:
         keys = {field.key for field in META.input_schema}
         assert {"function", "a", "b", "alpha", "bc_right", "y0"} <= keys
-        assert {"compare", "step_study"} <= keys
+        assert {"compare", "step_study", "verify_with_scipy"} <= keys
         guess = next(field for field in META.input_schema if field.key == "y0")
         assert guess.required is False
 
@@ -767,6 +860,39 @@ class TestFDMApi:
         assert "Max error (exact or SciPy reference)" in table["columns"]
         assert [row[1] for row in table["rows"]] == ["converged", "converged"]
         assert all(row[2] != "n/a" for row in table["rows"])
+
+    @pytest.mark.parametrize("n", [10, 20, 100])
+    def test_resonance_api_returns_within_budget(self, client: TestClient, n: int) -> None:
+        start = perf_counter()
+        response = client.post(
+            "/api/solve/bvp_finite_difference",
+            json={**RESONANCE_PAYLOAD, "n": n},
+        )
+        elapsed = perf_counter() - start
+        body = response.json()
+        message = next(
+            warning
+            for warning in body["warnings"]
+            if warning.startswith("The grid is close to resonance")
+        )
+        print(
+            f"resonance API N={n}: {elapsed:.3f}s status={body['status']} "
+            f"cond={body['result']['condition_number']!r} message={message!r}"
+        )
+        expected_status = "failed" if n == 100 else "converged"
+        assert response.status_code == 200
+        assert elapsed < 3.0
+        assert body["status"] == expected_status
+        assert body["result"]["condition_number"] == pytest.approx(
+            numpy_resonance_condition(n)
+        )
+        assert f"N = {n}" in message
+        if expected_status == "failed":
+            assert body["result"]["status_detail"] == (
+                "the BVP likely has no solution at this resonance"
+            )
+        else:
+            assert not body["result"]["status_detail"]
 
     def test_export_pdf_and_csv(self, client: TestClient) -> None:
         for fmt in ("pdf", "csv"):
