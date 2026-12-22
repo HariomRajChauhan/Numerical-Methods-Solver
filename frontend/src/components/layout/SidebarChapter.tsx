@@ -29,18 +29,22 @@ export function SidebarChapter({
   const visual = chapterVisual(chapter.id);
   const [expanded, setExpanded] = useState(activeChapterId === chapter.id);
 
-  const chapterMethods = expanded ? selectChapterMethods(methods, chapter.id) : [];
-
   const isActiveChapter = activeChapterId === chapter.id;
+  const isOpen = expanded || isActiveChapter;
+
+  // The active chapter is rendered even when its manual accordion state is
+  // closed, so navigating to a method always exposes that method in the tree.
+  const chapterMethods = isOpen ? selectChapterMethods(methods, chapter.id) : [];
 
   return (
     <details
       key={chapter.id}
-      open={expanded || isActiveChapter}
+      open={isOpen}
       onToggle={(event) => setExpanded(event.currentTarget.open)}
       className="group"
     >
       <summary
+        data-active-chapter={isActiveChapter ? "true" : undefined}
         className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/4"
         onClick={(event) => {
           event.preventDefault();
@@ -63,7 +67,7 @@ export function SidebarChapter({
           name="chevronDown"
           size={14}
           className={`shrink-0 text-slate-400 transition ${
-            expanded || isActiveChapter ? "rotate-180" : ""
+            isOpen ? "rotate-180" : ""
           }`}
         />
       </summary>

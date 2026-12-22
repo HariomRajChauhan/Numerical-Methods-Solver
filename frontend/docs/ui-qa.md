@@ -16,3 +16,8 @@
 | stuck-gray-theme-button | Theme button shows stuck gray style | rail | fixed | theme-button-clean |
 | home-active-state | Home not active on home route | rail | fixed | home-active-route |
 | header-title-badge-gap | Header title/badge gap < 8px | header | fixed | header-title-badge-gap |
+| sidebar-nav-not-scrollable | Navigation tree grew to content height (`2658px`) instead of scrolling inside the `704px`/`536px` sidebar, so long chapter lists were clipped | expanded | fixed | `desktop sidebar navigation scrolls at *` |
+| sidebar-wheel-chains-page | Wheel over the nav scrolled the page by 600px instead of the chapter list | expanded | fixed | `desktop sidebar navigation scrolls at *` |
+| sidebar-keyboard-no-scroll | PageDown/End could not scroll or reveal the end of the nav | expanded | fixed | `desktop sidebar navigation scrolls at *` |
+| sidebar-active-route-not-revealed | Direct method URLs did not reveal the active chapter/method in a long nav | all | fixed | `active route is revealed in the nav exactly once` |
+| mobile-drawer-nav-clipped | Drawer used a fixed viewport offset, so the nav was clipped and the page behind scrolled | drawer | fixed | `mobile drawer navigation scrolls with wheel and touch, page stays locked` |

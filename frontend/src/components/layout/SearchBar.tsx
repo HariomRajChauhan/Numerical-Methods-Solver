@@ -161,7 +161,7 @@ export function SearchBar() {
             id="method-search-results"
             role="listbox"
             aria-label="Search results"
-            className="max-h-[min(22rem,calc(100dvh-8rem))] overflow-y-auto p-1.5 scroll-slim"
+            className="max-h-[min(22rem,calc(100dvh-8rem))] overflow-y-auto overscroll-contain p-1.5 scroll-slim"
           >
             {results.length === 0 ? (
               <div className="flex items-start gap-3 px-3 py-4">

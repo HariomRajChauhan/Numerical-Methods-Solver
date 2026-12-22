@@ -191,7 +191,12 @@ export function AppLayout() {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Navigation menu"
-                className="no-print fixed bottom-0 left-0 top-16 z-40 flex w-[19rem] max-w-[86vw] flex-col overflow-hidden border-r border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xl animate-slide-in lg:hidden"
+                className="no-print fixed bottom-0 left-0 top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[86vw] flex-col overflow-hidden border-r border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xl animate-slide-in lg:hidden"
+                style={{
+                  height: "100dvh",
+                  paddingTop: "env(safe-area-inset-top)",
+                  paddingBottom: "env(safe-area-inset-bottom)",
+                }}
               >
                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[color:var(--color-border)] px-4 py-3">
                   <div className="min-w-0">
@@ -210,7 +215,7 @@ export function AppLayout() {
                     <Icon name="close" size={18} />
                   </button>
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto scroll-slim">
+                <div className="min-h-0 flex-1 overflow-hidden">
                   <Sidebar
                     variant="drawer"
                     onNavigate={() => setDrawer(false)}
