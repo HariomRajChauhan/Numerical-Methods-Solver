@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
+from scipy.linalg import solve_banded
 
 from app.core.models import (
     Chapter,
@@ -21,6 +22,7 @@ from app.solvers._common import format_num
 from app.solvers.ch2_linear._linear import matrix_latex
 from app.solvers.ch3_interpolation._spline import thomas
 from app.solvers.ch6_pde._marching import (
+    MAX_SPACE_INTERVALS,
     MAX_WORKED_NODES,
     Data,
     Mesh,
@@ -143,9 +145,20 @@ def _system(
     return lower, np.full(size, 1 + mesh.ratio), upper, rhs
 
 
+def solve_compiled(
+    lower: np.ndarray, diag: np.ndarray, upper: np.ndarray, rhs: np.ndarray
+) -> np.ndarray:
+    """Same elimination as ``thomas`` in compiled code, for long runs on fine meshes."""
+    bands = np.array([np.roll(upper, 1), diag, np.roll(lower, -1)])
+    return np.asarray(solve_banded((1, 1), bands, rhs))
+
+
 def _scheme(mesh: Mesh, data: Data) -> list[np.ndarray]:
+    """March with the Thomas algorithm; only refinement-study meshes exceed the size limit."""
+
     def interior(levels: list[np.ndarray], j: int) -> np.ndarray:
-        return thomas(*_system(mesh, data, levels[j - 1], j))[0]
+        system = _system(mesh, data, levels[j - 1], j)
+        return solve_compiled(*system) if mesh.nx > MAX_SPACE_INTERVALS else thomas(*system)[0]
 
     return march(mesh, data, interior)
 

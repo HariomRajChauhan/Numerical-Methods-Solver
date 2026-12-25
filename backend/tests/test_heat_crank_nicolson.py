@@ -12,11 +12,14 @@ import math
 import time
 from typing import Any
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
 from app.core.parser import parse_expression
 from app.core.rate_limit import limiter
+from app.solvers.ch3_interpolation._spline import thomas
+from app.solvers.ch6_pde.heat_crank_nicolson import solve_compiled
 
 METHOD = "heat_crank_nicolson"
 ROD: dict[str, Any] = {
@@ -200,6 +203,14 @@ class TestOutput:
         for i, (a, b, c, d, *_) in enumerate(rows, start=1):
             assert a * u[i - 1] + b * u[i] + c * u[i + 1] == pytest.approx(d, abs=1e-10)
 
+    @pytest.mark.parametrize("size", [1, 2, 99])
+    def test_compiled_solver_agrees_with_thomas(self, size: int) -> None:
+        lower, upper = np.full(size, -0.7), np.full(size, -0.7)
+        lower[0] = upper[-1] = 0
+        rhs = np.random.default_rng(1).normal(size=size)
+        system = (lower, np.full(size, 2.4), upper, rhs)
+        assert solve_compiled(*system) == pytest.approx(thomas(*system)[0], abs=1e-13)
+
     def test_matrix_is_shown_for_small_systems_only(self, client: TestClient) -> None:
         for nx, shown in ((7, True), (8, False)):
             titles = [step["title"] for step in _solve(client, **{**ROD, "nx": nx})["steps"]]
@@ -207,5 +218,6 @@ class TestOutput:
 
     def test_largest_input_is_fast_enough(self, client: TestClient) -> None:
         start = time.perf_counter()
-        _solve(client, **{**SINE, "nx": 50, "steps": 500}, exact=EXACT, step_study=True)
+        data = _solve(client, **{**SINE, "nx": 50, "steps": 500}, exact=EXACT, step_study=True)
         assert time.perf_counter() - start < 5
+        assert data["errors"]["order_of_convergence"] == pytest.approx(2, abs=0.05)

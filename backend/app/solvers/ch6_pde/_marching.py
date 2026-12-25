@@ -30,7 +30,7 @@ from app.solvers._common import boolean_field, format_num, number_field, precisi
 from app.solvers.ch6_pde._pde_common import ScalarFunction, compact, numeric_function, table_num
 
 MAX_WORKED_NODES = 9
-_MAX_SPACE_INTERVALS, _MAX_STEPS = 50, 500
+MAX_SPACE_INTERVALS, _MAX_STEPS = 50, 500
 _MAX_TABLE_LEVELS, _MAX_TABLE_INTERVALS, _MAX_TABLE_NODES = 25, 12, 13
 _MAX_PLOT_LEVELS = 6
 _BLOW_UP = 1e12  # stop marching beyond this magnitude
@@ -79,7 +79,7 @@ def marching_fields(
             type="integer",
             default=4,
             min=2,
-            max=_MAX_SPACE_INTERVALS,
+            max=MAX_SPACE_INTERVALS,
             help="h = L / nx.",
         ),
         InputField(
