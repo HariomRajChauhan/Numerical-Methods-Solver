@@ -13,25 +13,6 @@ CHAPTER = Chapter.CH6_PDE
 
 register_coming_soon(
     CHAPTER,
-    "heat_bendre_schmidt",
-    "Heat Equation (Bender-Schmidt)",
-    "Explicit finite-difference scheme for the 1-D heat equation; stable when r <= 1/2.",
-    theory=(
-        "The Bender-Schmidt explicit scheme advances u from neighbouring space nodes at "
-        "the previous time level. It is stable only when r = alpha*k/h^2 <= 1/2; "
-        "choosing r = 1/2 gives the classic simple averaging form but ties the time step "
-        "to the space step."
-    ),
-    pseudocode=(
-        "BenderSchmidt(alpha, u0, h, k, steps):     # r = alpha*k/h^2 <= 1/2\n"
-        "    for each time step:\n"
-        "        for each interior i:\n"
-        "            u_new[i] <- (1 - 2r)*u[i] + r*(u[i-1] + u[i+1])"
-    ),
-)
-
-register_coming_soon(
-    CHAPTER,
     "heat_crank_nicolson",
     "Heat Equation (Crank-Nicolson)",
     "Implicit, unconditionally stable scheme averaging the two time levels.",

@@ -9,6 +9,7 @@ whole PDE equation. User text only ever reaches SymPy through
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
@@ -16,7 +17,10 @@ from typing import Any
 import sympy as sp
 
 from app.core.errors import ExpressionError, InvalidInputError
-from app.core.parser import parse_expression
+from app.core.parser import make_function, parse_expression
+from app.solvers._common import format_num
+
+ScalarFunction = Callable[..., Any]
 
 
 def parse_rational(val: Any) -> Fraction:
@@ -60,6 +64,23 @@ def table_num(value: float | None, decimals: int) -> str | None:
     if value != 0 and (abs(value) < 1e-4 or abs(value) >= 10.0 ** (decimals + 4)):
         return f"{value:.{max(decimals, 1)}e}"
     return f"{value:.{decimals}f}"
+
+
+def bracketed(value: float, decimals: int) -> str:
+    """LaTeX number, in brackets when negative so it can follow an operator."""
+    text = format_num(value, decimals)
+    return rf"\left({text}\right)" if value < 0 else text
+
+
+def compact(value: float, decimals: int) -> str:
+    """LaTeX number without trailing zeros, for coefficients: 0.4, not 0.400000."""
+    text = format_num(value, decimals)
+    return text.rstrip("0").rstrip(".") if "." in text and "10^" not in text else text
+
+
+def numeric_function(text: str, *variables: str) -> ScalarFunction:
+    """Safely compile a user formula in ``variables`` for numbers and arrays."""
+    return make_function(parse_expression(text, variables), variables)
 
 
 def _require_real(expr: sp.Expr, text: str) -> sp.Expr:

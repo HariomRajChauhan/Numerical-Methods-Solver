@@ -11,7 +11,6 @@ from __future__ import annotations
 import math
 import time
 from collections import deque
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -31,7 +30,7 @@ from app.core.models import (
     SolveStatus,
     Step,
 )
-from app.core.parser import expr_to_latex, make_function, parse_expression
+from app.core.parser import expr_to_latex, parse_expression
 from app.solvers._common import (
     boolean_field,
     failed_response,
@@ -40,7 +39,7 @@ from app.solvers._common import (
     precision_field,
     tolerance_field,
 )
-from app.solvers.ch6_pde._pde_common import table_num
+from app.solvers.ch6_pde._pde_common import ScalarFunction, bracketed, numeric_function, table_num
 
 MAX_INTERVALS = 40
 _MAX_STUDY_INTERVALS = 80
@@ -59,8 +58,6 @@ METHOD_LABELS = {
     "sor": "Successive over-relaxation (SOR)",
     "direct": "Direct solution of the linear system",
 }
-
-ScalarFunction = Callable[..., Any]
 
 
 # ---------------------------------------------------------------------------
@@ -266,10 +263,6 @@ def _source_values(source: ScalarFunction | None, xs: list[float], ys: list[floa
     return _on_nodes(source, xs[1:-1], ys[1:-1])
 
 
-def _function(text: str, *variables: str) -> ScalarFunction:
-    return make_function(parse_expression(text, variables), variables)
-
-
 def _problem_from_table(
     table: list[list[float]], a: float, b: float, source: ScalarFunction | None
 ) -> Problem:
@@ -307,10 +300,10 @@ def _read_problem(
     edges = EdgeData(
         a,
         b,
-        left=_function(inputs["left"], "y"),
-        right=_function(inputs["right"], "y"),
-        bottom=_function(inputs["bottom"], "x"),
-        top=_function(inputs["top"], "x"),
+        left=numeric_function(inputs["left"], "y"),
+        right=numeric_function(inputs["right"], "y"),
+        bottom=numeric_function(inputs["bottom"], "x"),
+        top=numeric_function(inputs["top"], "x"),
         source=source,
     )
     return edges.on_mesh(nx, ny), edges
@@ -442,11 +435,6 @@ def iterate(
 # ---------------------------------------------------------------------------
 
 
-def _signed(value: float, decimals: int) -> str:
-    text = format_num(value, decimals)
-    return rf"\left({text}\right)" if value < 0 else text
-
-
 def _formula_latex(beta: float, decimals: int, *, has_source: bool) -> str:
     source = " - h^2 f_{i,j}" if has_source else ""
     if beta == 1.0:
@@ -521,9 +509,9 @@ def _first_sweep_steps(
     for index, (i, j) in enumerate(problem.nodes()[:_MAX_WORKED_NODES], start=1):
         east, west = float(old[j, i + 1]), float(fresh[j, i - 1])
         north, south = float(fresh[j + 1, i]), float(old[j - 1, i])
-        e, w, n, s = (_signed(value, decimals) for value in (east, west, north, south))
+        e, w, n, s = (bracketed(value, decimals) for value in (east, west, north, south))
         source = problem.h**2 * float(problem.source[j - 1, i - 1])
-        source_text = f" - {_signed(source, decimals)}" if has_source else ""
+        source_text = f" - {bracketed(source, decimals)}" if has_source else ""
         if beta == 1.0:
             fraction = rf"\frac{{{e} + {w} + {n} + {s}{source_text}}}{{4}}"
         else:
@@ -533,7 +521,7 @@ def _first_sweep_steps(
             )
         if method == "sor":
             fraction = (
-                rf"(1 - {format_num(omega, decimals)}) \times {_signed(float(old[j, i]), decimals)}"
+                rf"(1 - {format_num(omega, decimals)}) \times {bracketed(float(old[j, i]), decimals)}"
                 rf" + {format_num(omega, decimals)} \times {fraction}"
             )
         steps.append(
@@ -745,7 +733,7 @@ def solve_elliptic(
     deadline = time.monotonic() + _TIME_BUDGET_FRACTION * limits.timeout_seconds
     decimals = int(inputs["decimal_precision"])
     method = str(inputs["method"])
-    source = None if source_text is None else _function(source_text, "x", "y")
+    source = None if source_text is None else numeric_function(source_text, "x", "y")
     source_latex = (
         None if source_text is None else expr_to_latex(parse_expression(source_text, ("x", "y")))
     )
@@ -800,7 +788,7 @@ def solve_elliptic(
         details["max_difference_from_direct"] = float(np.abs(u - direct).max())
 
     errors = ErrorInfo()
-    exact = None if inputs["exact"] is None else _function(inputs["exact"], "x", "y")
+    exact = None if inputs["exact"] is None else numeric_function(inputs["exact"], "x", "y")
     exact_values = None if exact is None else _exact_values(exact, problem)
     if exact_values is not None:
         errors.absolute = float(np.abs(u[1:-1, 1:-1] - exact_values).max())

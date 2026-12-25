@@ -146,6 +146,7 @@ IMPLEMENTED: dict[Chapter, list[str]] = {
         "fd_approximations",
         "laplace",
         "poisson",
+        "heat_bendre_schmidt",
     ],
 }
 
