@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from app.core import registry
+from app.core.models import Chapter, MethodMeta, MethodStatus
+
 BISECTION_INPUTS = {
     "function": "x^3 - x - 1",
     "a": 1.0,
@@ -55,8 +58,20 @@ class TestExportErrors:
         assert response.status_code == 404
         assert response.json()["code"] == "method_not_found"
 
-    def test_stub_method_is_409(self, client: TestClient) -> None:
-        response = client.post("/api/export/wave?format=pdf", json={})
+    def test_stub_method_is_409(self, client: TestClient, registry_guard: None) -> None:
+        del registry_guard
+        registry.register_stub(
+            MethodMeta(
+                id="unit_stub",
+                chapter=Chapter.CH1_NONLINEAR,
+                name="Unit Stub",
+                status=MethodStatus.COMING_SOON,
+                summary="Used by export tests.",
+                pseudocode="1. Do the thing.",
+                input_schema=[],
+            )
+        )
+        response = client.post("/api/export/unit_stub?format=pdf", json={})
         assert response.status_code == 409
         assert response.json()["code"] == "method_unavailable"
 

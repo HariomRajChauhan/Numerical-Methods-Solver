@@ -16,7 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core import registry
-from app.core.models import Chapter, MethodStatus
+from app.core.models import Chapter
 
 # The complete ENSH 252 syllabus: chapter -> every method id in that chapter.
 SYLLABUS: dict[Chapter, list[str]] = {
@@ -148,6 +148,7 @@ IMPLEMENTED: dict[Chapter, list[str]] = {
         "poisson",
         "heat_bendre_schmidt",
         "heat_crank_nicolson",
+        "wave",
     ],
 }
 
@@ -221,17 +222,6 @@ def test_chapter_counts_include_stubs(catalogue: dict) -> None:
 def test_available_and_coming_soon_are_the_only_statuses(catalogue: dict) -> None:
     statuses = {method["status"] for method in catalogue["methods"]}
     assert statuses <= {"available", "coming_soon"}
-
-
-def test_stub_detail_endpoint_returns_meta(client: TestClient) -> None:
-    response = client.get("/api/methods/wave")
-    assert response.status_code == 200
-    body = response.json()
-    assert body["id"] == "wave"
-    assert body["status"] == MethodStatus.COMING_SOON
-    assert body["chapter"] == Chapter.CH6_PDE
-    assert body["chapter_title"] == "Partial Differential Equations"
-    assert body["pseudocode"]
 
 
 @pytest.mark.parametrize("method_id", ALL_STUB_IDS)
