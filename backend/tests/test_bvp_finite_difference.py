@@ -806,7 +806,7 @@ class TestFDMApi:
         assert method["status"] == MethodStatus.AVAILABLE
         assert method["input_schema"]
 
-    def test_catalogue_has_46_available_and_5_coming_soon(self, client: TestClient) -> None:
+    def test_catalogue_counts_46_available_and_5_coming_soon(self, client: TestClient) -> None:
         statuses = [method["status"] for method in client.get("/api/methods").json()["methods"]]
         assert statuses.count("available") == 46
         assert statuses.count("coming_soon") == 5
