@@ -13,25 +13,6 @@ CHAPTER = Chapter.CH6_PDE
 
 register_coming_soon(
     CHAPTER,
-    "heat_crank_nicolson",
-    "Heat Equation (Crank-Nicolson)",
-    "Implicit, unconditionally stable scheme averaging the two time levels.",
-    theory=(
-        "Crank-Nicolson averages the spatial difference at the current and next time "
-        "levels, giving O(k^2 + h^2) accuracy and unconditional stability for any time "
-        "step. Each step requires solving a tridiagonal system for the new values."
-    ),
-    pseudocode=(
-        "CrankNicolson(alpha, u0, h, k, steps):\n"
-        "    r <- alpha*k/h^2\n"
-        "    each step solve the tridiagonal system:\n"
-        "        -(r/2)*u_new[i-1] + (1+r)*u_new[i] - (r/2)*u_new[i+1]\n"
-        "            = (r/2)*u_old[i-1] + (1-r)*u_old[i] + (r/2)*u_old[i+1]"
-    ),
-)
-
-register_coming_soon(
-    CHAPTER,
     "wave",
     "Wave Equation",
     "Solve the 1-D hyperbolic wave equation u_tt = c^2 u_xx with an explicit scheme.",

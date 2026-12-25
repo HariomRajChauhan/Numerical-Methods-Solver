@@ -147,6 +147,7 @@ IMPLEMENTED: dict[Chapter, list[str]] = {
         "laplace",
         "poisson",
         "heat_bendre_schmidt",
+        "heat_crank_nicolson",
     ],
 }
 
