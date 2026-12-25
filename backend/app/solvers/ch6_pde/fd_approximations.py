@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-import math
-from fractions import Fraction
 from typing import Any
 
-import numpy as np
 import sympy as sp
 
-from app.core.errors import InvalidInputError
 from app.core.models import (
     Chapter,
     DataTable,
@@ -20,11 +16,11 @@ from app.core.models import (
     PlotPayload,
     SelectOption,
     SolveResponse,
-    SolveStatus,
     SolverLimits,
+    SolveStatus,
     Step,
 )
-from app.core.parser import parse_expression, make_function
+from app.core.parser import make_function, parse_expression
 from app.core.registry import register
 from app.solvers._common import (
     boolean_field,
@@ -34,8 +30,6 @@ from app.solvers._common import (
     number_field,
     precision_field,
 )
-from app.solvers.ch6_pde._stencils import fd_weights, leading_error, render_fraction_latex, stencil_formula_latex
-from app.solvers.ch6_pde._pde_common import parse_rational, parse_pde_expression
 
 SOURCE_OPTIONS = [
     SelectOption(value="function", label="Function u(x, y) with evaluation point & step"),
@@ -321,12 +315,10 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         Step(
             title="1. Taylor Series & Stencil Derivation",
             latex=r"u(x \pm h) = u(x) \pm h u'(x) + \frac{h^2}{2} u''(x) \pm \frac{h^3}{6} u'''(x) + \dots",
-            description="Derived finite difference weights using exact rational moment matching.",
         ),
         Step(
             title="2. Function Evaluation & Approximations",
             latex=r"u_{xx}(x_0, y_0) \approx \frac{u_{i+1} - 2u_i + u_{i-1}}{h^2}",
-            description=f"Computed approximations at ({x0}, {y0}) with step h = {h}, k = {k}.",
         ),
     ]
 

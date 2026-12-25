@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import math
-from fractions import Fraction
 from typing import Any
 
 import numpy as np
 import sympy as sp
 
-from app.core.errors import InvalidInputError
 from app.core.models import (
     Chapter,
     DataTable,
@@ -20,20 +17,21 @@ from app.core.models import (
     PlotPayload,
     SelectOption,
     SolveResponse,
-    SolveStatus,
     SolverLimits,
+    SolveStatus,
     Step,
 )
-from app.core.parser import parse_expression
 from app.core.registry import register
 from app.solvers._common import (
-    boolean_field,
     failed_response,
     format_num,
     number_field,
     precision_field,
 )
-from app.solvers.ch6_pde._pde_common import parse_rational, parse_pde_expression, extract_pde_coefficients
+from app.solvers.ch6_pde._pde_common import (
+    extract_pde_coefficients,
+    parse_pde_expression,
+)
 
 MODE_OPTIONS = [
     SelectOption(value="coefficients", label="Coefficients (A, B, C, ...)"),
@@ -192,21 +190,21 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         ymin = float(ymin) if ymin is not None else -2.0
         ymax = float(ymax) if ymax is not None else 2.0
         if xmin >= xmax:
-            return failed_response("xmin must be less than xmax.", code="invalid_input")
+            return failed_response("pde_classification", "xmin must be less than xmax.")
     except Exception:
-        return failed_response("Non-numeric domain limits.", code="invalid_input")
+        return failed_response("pde_classification", "Non-numeric domain limits.")
 
     # Extract coefficients A, B, C, D, E, F, G
     if mode == "equation":
         eq_str = inputs.get("equation", "").strip()
         if not eq_str:
-            return failed_response("Equation cannot be empty in equation mode.", code="invalid_input")
+            return failed_response("pde_classification", "Equation cannot be empty in equation mode.")
         try:
             coeffs = extract_pde_coefficients(eq_str, second_var)
             A_expr, B_expr, C_expr = coeffs["A"], coeffs["B"], coeffs["C"]
             D_expr, E_expr, F_expr, G_expr = coeffs["D"], coeffs["E"], coeffs["F"], coeffs["G"]
         except Exception as e:
-            return failed_response(str(e), code="invalid_input")
+            return failed_response("pde_classification", str(e))
     else:
         try:
             A_str = str(inputs.get("A", "1"))
@@ -220,13 +218,13 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
             F_expr = sp.Integer(0)
             G_expr = sp.Integer(0)
         except Exception as e:
-            return failed_response(f"Invalid coefficient expression: {e}")
+            return failed_response("pde_classification", f"Invalid coefficient expression: {e}")
 
     # Failure check: A = B = C = 0 (not second order)
     if A_expr == 0 and B_expr == 0 and C_expr == 0:
         return failed_response(
             "pde_classification",
-            "Coefficients A, B, and C are all zero. This is not a second-order PDE.",
+            "Coefficients A, B, and C are all zero. This is not a second-order PDE."
         )
 
     # Discriminant Delta = B^2 - 4AC
@@ -277,11 +275,11 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         grid_n = 41
         xs = np.linspace(xmin, xmax, grid_n)
         ys_grid = np.linspace(ymin, ymax, grid_n)
-        
+
         ell_pts = []
         par_pts = []
         hyp_pts = []
-        
+
         for xv in xs:
             for yv in ys_grid:
                 eval_vars = {x: xv, y: yv, t: yv}
@@ -359,17 +357,14 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         Step(
             title="1. Identify PDE Form and Coefficients",
             latex=r"A u_{xx} + B u_{xy} + C u_{yy} + D u_x + E u_y + F u + G = 0",
-            description=f"Extracted coefficients: A = {A_expr}, B = {B_expr}, C = {C_expr}, D = {D_expr}, E = {E_expr}, F = {F_expr}, G = {G_expr}.",
         ),
         Step(
             title="2. Compute Discriminant Delta = B^2 - 4AC",
             latex=r"\Delta = (" + sp.latex(B_expr) + r")^2 - 4(" + sp.latex(A_expr) + r")(" + sp.latex(C_expr) + r") = " + sp.latex(Delta_expr),
-            description=f"Evaluated discriminant expression: Delta(x, y) = {Delta_expr}.",
         ),
         Step(
             title="3. Classification and Characteristics",
             latex=r"\text{Type}: \text{" + pde_type + r"}",
-            description=f"Classification result: {pde_type}. Characteristics: {characteristics}. Canonical form: {canonical_form}.",
         ),
     ]
 

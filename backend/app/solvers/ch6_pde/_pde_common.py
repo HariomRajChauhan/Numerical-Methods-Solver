@@ -13,7 +13,7 @@ from typing import Any
 import sympy as sp
 
 from app.core.errors import InvalidInputError
-from app.core.parser import parse_expression, make_function
+from app.core.parser import parse_expression
 
 
 def parse_rational(val: Any) -> Fraction:
@@ -116,7 +116,7 @@ def extract_pde_coefficients(eq_str: str, second_variable: str = "y") -> dict[st
     sym_xx = u_tt if second_variable == "t" else u_xx
     sym_yy = u_tt if second_variable == "t" else u_yy # wait, wave equation has u_tt and u_xx. Heat has u_t and u_xx.
     # Let's support both u_yy and u_tt as second spatial/temporal derivatives.
-    
+
     # We can extract coefficients by differentiating eq_expr with respect to second derivatives
     # Check linearity in second derivatives
     for s_sym in [u_xx, u_yy, u_tt, u_xy]:
@@ -130,7 +130,7 @@ def extract_pde_coefficients(eq_str: str, second_variable: str = "y") -> dict[st
     A = sp.diff(eq_expr, u_xx) if second_variable != "t" else sp.diff(eq_expr, u_tt)
     if A == 0 and second_variable == "t":
         A = sp.diff(eq_expr, u_xx)
-    
+
     B = sp.diff(eq_expr, u_xy)
     if B == 0:
         B = sp.diff(eq_expr, u_yx)
@@ -155,16 +155,16 @@ def extract_pde_coefficients(eq_str: str, second_variable: str = "y") -> dict[st
     first_var_y = u_t if second_variable == "t" else u_y
     D = sp.diff(eq_expr, u_x)
     E = sp.diff(eq_expr, first_var_y)
-    
+
     # Remaining terms independent of derivatives of order >= 1 (except u itself)
     # Substitute all derivatives with 0 to find F*u + G
     subs_dict = {u_xx: 0, u_xy: 0, u_yx: 0, u_yy: 0, u_tt: 0, u_xt: 0, u_tx: 0, u_x: 0, first_var_y: 0}
     remainder = eq_expr.subs(subs_dict)
-    
+
     # F is coefficient of u, G is constant term (-remainder where u=0)
     F = sp.diff(remainder, u)
     G = remainder.subs(u, 0)
-    
+
     # Note: PDE is usually written with terms on left = 0 or equated.
     # If eq_expr represents LHS - RHS = 0, coefficients are as extracted.
     # Ensure standard sign convention (move everything to left so = 0).

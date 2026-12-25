@@ -8,6 +8,7 @@ and Taylor expansions.
 from __future__ import annotations
 
 from fractions import Fraction
+
 import sympy as sp
 
 
@@ -24,13 +25,13 @@ def fd_weights(offsets: list[int], derivative_order: int) -> list[Fraction]:
         raise ValueError(
             f"Number of offsets ({n}) must be greater than derivative order ({derivative_order})."
         )
-    
+
     # Construct system of linear equations over Fraction
     # Matrix A has entries A[p, j] = s_j^p / p! (for p = 0..n-1, j = 0..n-1)
     # RHS b has b[p] = 1 if p == derivative_order else 0
     A_rows = []
     b_vals = []
-    
+
     for p in range(n):
         row = []
         fact_p = Fraction(1, math_factorial(p))
@@ -42,9 +43,9 @@ def fd_weights(offsets: list[int], derivative_order: int) -> list[Fraction]:
     # Solve using SymPy Matrix over Rationals or manual Gaussian elimination with Fraction
     mat_A = sp.Matrix([[sp.Rational(val.numerator, val.denominator) for val in row] for row in A_rows])
     vec_b = sp.Matrix([sp.Rational(val.numerator, val.denominator) for val in b_vals])
-    
+
     sol = mat_A.LUsolve(vec_b)
-    
+
     weights = [Fraction(str(val)) for val in sol]
     return weights
 
@@ -69,11 +70,11 @@ def leading_error(offsets: list[int], weights: list[Fraction], m: int) -> tuple[
         fact_p = Fraction(1, math_factorial(p))
         for w, s in zip(weights, offsets):
             moment += w * Fraction(s ** p) * fact_p
-        
+
         if moment != 0:
             return moment, p
         p += 1
-    
+
     # Fallback
     return Fraction(0, 1), m + 1
 
@@ -158,19 +159,19 @@ def render_fraction_latex(f: Fraction) -> str:
 def stencil_formula_latex(offsets: list[int], weights: list[Fraction], derivative_order: int, var: str = "x") -> str:
     """Render stencil formula in LaTeX using exact fractions and u_{i+s} notation."""
     deriv_notation = "''" if derivative_order == 2 else ("'" if derivative_order == 1 else f"^{{({derivative_order})}}")
-    terms = []
+    terms: list[str] = []
     for w, s in zip(weights, offsets):
         if w == 0:
             continue
         # Format weight
         w_abs = abs(w)
         w_str = "" if w_abs == 1 and len(offsets) > 1 else render_fraction_latex(w_abs)
-        
+
         # Sign
         sign = "+" if w > 0 else "-"
         if not terms:
             sign = "-" if w < 0 else ""
-            
+
         # Offset index string
         if s == 0:
             sub = "i,j" if var in ("y", "t") else "i"
@@ -178,10 +179,10 @@ def stencil_formula_latex(offsets: list[int], weights: list[Fraction], derivativ
             sub = f"i+{s},j" if var in ("y", "t") else f"i+{s}"
         else:
             sub = f"i{s},j" if var in ("y", "t") else f"i{s}" # e.g. i-1
-            
+
         term_str = f"{w_str}u_{{{sub}}}"
         terms.append(f" {sign} {term_str}")
-        
+
     h_pow = f"h^{{{derivative_order}}}" if derivative_order > 1 else "h"
     expr = "".join(terms)
     return f"\\frac{{\\partial^{{{derivative_order}}} u}}{{\\partial {var}^{{{derivative_order}}}}} \\approx \\frac{{1}}{{{h_pow}}} \\left[{expr} \\right]"
