@@ -13,25 +13,6 @@ CHAPTER = Chapter.CH6_PDE
 
 register_coming_soon(
     CHAPTER,
-    "poisson",
-    "Poisson Equation",
-    "Solve the non-homogeneous steady-state equation u_xx + u_yy = f on a grid.",
-    theory=(
-        "The Poisson equation adds a source term to Laplace's equation. Discretising "
-        "with the 5-point stencil on a square grid (h = k) gives u(i,j) = (sum of the four neighbours - "
-        "h^2 f(i,j))/4, solved iteratively (Gauss-Seidel, SOR) or directly."
-    ),
-    pseudocode=(
-        "Poisson(grid, f, boundary, tol, max_iter):\n"
-        "    repeat:\n"
-        "        for each interior (i, j):\n"
-        "            u[i][j] <- (u[i-1,j]+u[i+1,j]+u[i,j-1]+u[i,j+1] - h^2 f[i][j]) / 4\n"
-        "    until max change < tol"
-    ),
-)
-
-register_coming_soon(
-    CHAPTER,
     "heat_bendre_schmidt",
     "Heat Equation (Bender-Schmidt)",
     "Explicit finite-difference scheme for the 1-D heat equation; stable when r <= 1/2.",

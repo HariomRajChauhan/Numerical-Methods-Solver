@@ -145,6 +145,7 @@ IMPLEMENTED: dict[Chapter, list[str]] = {
         "pde_classification",
         "fd_approximations",
         "laplace",
+        "poisson",
     ],
 }
 

@@ -50,6 +50,8 @@ _MAX_HISTORY_NODES = 6
 _HISTORY_HEAD, _HISTORY_TAIL = 20, 5
 _MAX_GRID_TABLE_INTERVALS = 12
 _TIME_BUDGET_FRACTION = 0.4
+# Beyond this, the sum of four neighbours could overflow.
+_MAX_MAGNITUDE = 1e300
 
 METHOD_LABELS = {
     "gauss_seidel": "Gauss-Seidel (Liebmann)",
@@ -513,6 +515,8 @@ def _first_sweep_steps(
     # Gauss-Seidel and SOR have already updated the node to the left and above.
     fresh = old if method == "jacobi" else new
     beta = problem.beta
+    order = "Order of the terms: right, left, above, below"
+    order += ", then h^2 f at the node." if has_source else "."
     steps = []
     for index, (i, j) in enumerate(problem.nodes()[:_MAX_WORKED_NODES], start=1):
         east, west = float(old[j, i + 1]), float(fresh[j, i - 1])
@@ -536,7 +540,7 @@ def _first_sweep_steps(
             Step(
                 title=f"Sweep 1: {_node_title(problem, index, i, j)}",
                 latex=f"u_{{{index}}} = {fraction} = {format_num(float(new[j, i]), decimals)}",
-                note="Order of the neighbours: right, left, above, below." if index == 1 else "",
+                note=order if index == 1 else "",
             )
         )
     return steps
@@ -750,8 +754,8 @@ def solve_elliptic(
     has_source = source is not None
 
     direct = solve_direct(problem)
-    if not np.isfinite(direct).all():
-        return failed_response(method_id, "The boundary values are too large to compute with.")
+    if not np.abs(direct).max() < _MAX_MAGNITUDE:  # also true when a value is nan
+        return failed_response(method_id, "The values are too large to compute with.")
 
     steps = _setup_steps(problem, method, omega, decimals, source_latex)
     tables: list[DataTable] = []
