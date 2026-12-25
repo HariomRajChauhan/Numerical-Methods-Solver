@@ -76,17 +76,46 @@ _SYMBOLS: tuple[tuple[str, str], ...] = (
     (r"\geq", ">="),
     (r"\pm", "+/-"),
     (r"\infty", "inf"),
+    (r"\partial", "d"),
+    (r"\dots", "..."),
+    (r"\ldots", "..."),
+    (r"\cdots", "..."),
 )
+
+# Commands whose name is itself readable text (greek letters and functions).
+_NAMED = re.compile(
+    r"\\(alpha|beta|gamma|delta|epsilon|varepsilon|eta|theta|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau"
+    r"|phi|varphi|psi|omega|Gamma|Delta|Theta|Lambda|Sigma|Phi|Psi|Omega|arcsin|arccos|arctan|sinh"
+    r"|cosh|tanh|coth|sin|cos|tan|cot|sec|csc|exp|log|ln|max|min|det)(?![a-zA-Z])"
+)
+
+
+def _script(match: re.Match[str]) -> str:
+    """``^{2}`` -> ``^2`` and ``_{i+1,j}`` -> ``_(i+1,j)``."""
+    mark, body = match[1], match[2].strip()
+    return f"{mark}{body}" if re.fullmatch(r"\w*", body) else f"{mark}({body})"
+
+
+def _resolve_braces(text: str) -> str:
+    """Rewrite brace groups from the inside out, so nested ones survive."""
+    previous = None
+    while previous != text:
+        previous = text
+        text = re.sub(r"\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}", r"\1", text)
+        text = re.sub(r"\\sqrt\{([^{}]*)\}", r"sqrt(\1)", text)
+        text = re.sub(r"\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}", r"(\1)/(\2)", text)
+        text = re.sub(r"([_^])\{([^{}]*)\}", _script, text)
+    return text
 
 
 def _latex_to_text(latex: str) -> str:
     """Turn a small LaTeX subset into readable monospaced text for the PDF."""
     text = latex.replace("\\\\", "\n")
-    text = re.sub(r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"(\1)/(\2)", text)
-    text = re.sub(r"\\text\{([^{}]*)\}", r"\1", text)
+    text = re.sub(r"\\(left|right|,|;|!|qquad|quad)(?![a-zA-Z])", " ", text)
+    text = _resolve_braces(text)
     for command, replacement in _SYMBOLS:
-        text = text.replace(command, replacement)
-    text = re.sub(r"\\(left|right|,|;|!|quad|qquad)", " ", text)
+        text = re.sub(re.escape(command) + r"(?![a-zA-Z])", replacement, text)
+    text = _NAMED.sub(r"\1", text)
     text = re.sub(r"\\[a-zA-Z]+", "", text)
     text = text.replace("{", "").replace("}", "")
     text = re.sub(r"[ \t]+", " ", text)

@@ -16,13 +16,15 @@ from typing import Any
 
 import numpy as np
 import sympy as sp
+from scipy.special import gamma
 from sympy.core.function import AppliedUndef
 from sympy.parsing.sympy_parser import (
     convert_xor,
+    eval_expr,
     implicit_multiplication_application,
     standard_transformations,
+    stringify_expr,
 )
-from sympy.parsing.sympy_parser import parse_expr as _sympy_parse_expr
 
 from app.core.errors import EvaluationError, ExpressionError
 
@@ -130,6 +132,66 @@ _EXTRA_FUNCTIONS: dict[str, Callable[..., Any]] = {
 }
 
 
+def _guarded_factorial(argument: Any) -> Any:
+    """``factorial`` that refuses constants too large to evaluate."""
+    if isinstance(argument, sp.Integer) and argument > MAX_FACTORIAL_ARGUMENT:
+        raise ExpressionError(
+            f"factorial() of numbers above {MAX_FACTORIAL_ARGUMENT} is not allowed.",
+        )
+    return sp.factorial(argument)
+
+
+def _guarded_pow(base: Any, exponent: Any) -> Any:
+    """``base ** exponent`` that never builds an astronomically large exact number.
+
+    SymPy evaluates powers of exact constants eagerly, also when the constant is
+    only a factor of the base (``(2x)^n``) or a term of the exponent
+    (``2^(x + n)``), so both parts are inspected before the power is taken.
+    """
+    if not (isinstance(base, sp.Expr) and isinstance(exponent, sp.Expr)):
+        return base**exponent
+    constant = exponent.as_coeff_Add()[0]
+    factor = base.as_coeff_Mul()[0]
+    if not constant.is_Rational or abs(constant) < 10**MAX_POW_EXPONENT_DIGITS:
+        size = 0.0
+    else:
+        size = float(abs(constant))
+    if size and not base.is_number:
+        raise ExpressionError(
+            f"Exponent {constant} is too large (limit {MAX_POW_EXPONENT_DIGITS} digits).",
+        )
+    if constant.is_Rational and factor.is_Rational and factor not in (-1, 0, 1):
+        digits = math.log10(max(abs(factor.p), factor.q)) * float(abs(constant))
+        if digits > MAX_EXPR_LOG10:
+            magnitude = abs(math.log10(abs(factor.p)) - math.log10(factor.q)) * float(abs(constant))
+            if base.is_number and exponent.is_number and magnitude <= MAX_EXPR_LOG10:
+                # e.g. (1 + 1/10000)^10000: a modest value with a huge exact form.
+                return sp.Float(base) ** exponent
+            raise ExpressionError(
+                "The numeric value of this expression is far too large "
+                f"(over 10^{int(MAX_EXPR_LOG10)}).",
+            )
+    return base**exponent
+
+
+# Not typeable by users: '_' is a forbidden character.
+_POW_NAME = "_nms_pow"
+
+
+class _PowToGuardedCall(pyast.NodeTransformer):
+    """Rewrite every ``a ** b`` into ``_nms_pow(a, b)``."""
+
+    def visit_BinOp(self, node: pyast.BinOp) -> pyast.AST:
+        self.generic_visit(node)
+        if isinstance(node.op, pyast.Pow):
+            return pyast.Call(
+                func=pyast.Name(id=_POW_NAME, ctx=pyast.Load()),
+                args=[node.left, node.right],
+                keywords=[],
+            )
+        return node
+
+
 def _build_namespace() -> tuple[dict[str, Any], dict[str, Any]]:
     """Build the (local, global) dictionaries handed to SymPy's parser.
 
@@ -143,6 +205,7 @@ def _build_namespace() -> tuple[dict[str, Any], dict[str, Any]]:
         if obj is not None:
             local_dict[name] = obj
     local_dict.update(_EXTRA_FUNCTIONS)
+    local_dict["factorial"] = _guarded_factorial
     for alias, target in _CONSTANT_NAMES.items():
         local_dict[alias] = getattr(sp, target)
     global_dict: dict[str, Any] = {
@@ -154,6 +217,7 @@ def _build_namespace() -> tuple[dict[str, Any], dict[str, Any]]:
         "Mul": sp.Mul,
         "Pow": sp.Pow,
         "Tuple": sp.Tuple,
+        _POW_NAME: _guarded_pow,
     }
     return local_dict, global_dict
 
@@ -297,12 +361,13 @@ def parse_expression(text: str, variables: Sequence[str] = ("x",)) -> sp.Expr:
     _check_raw_text(text)
     _guard_numeric_explosion(text)
     try:
-        expr = _sympy_parse_expr(
-            text,
-            local_dict=dict(_LOCAL_DICT),
-            global_dict=dict(_GLOBAL_DICT),
-            transformations=_TRANSFORMATIONS,
-        )
+        # The two halves of SymPy's parse_expr, with powers guarded in between.
+        local_dict, global_dict = dict(_LOCAL_DICT), dict(_GLOBAL_DICT)
+        code = stringify_expr(text, local_dict, global_dict, _TRANSFORMATIONS)
+        tree = _PowToGuardedCall().visit(pyast.parse(code.strip(), mode="eval"))
+        expr = eval_expr(pyast.unparse(tree), local_dict, global_dict)
+    except ExpressionError:
+        raise
     except Exception as exc:  # SymPy raises a grab-bag of types for hostile input.
         raise ExpressionError(
             "Could not understand the expression.",
@@ -349,6 +414,21 @@ def parse_function(
     return make_function(parse_expression(text, variables), variables, strict=strict)
 
 
+def _numeric_factorial(value: Any) -> Any:
+    return gamma(np.asarray(value, dtype=float) + 1.0)
+
+
+def _to_real(value: Any) -> Any:
+    """Convert a raw result to a float array; non-real entries become ``nan``."""
+    array = np.asarray(value)
+    if np.iscomplexobj(array):
+        return np.where(array.imag == 0, array.real, np.nan)
+    try:
+        return array.astype(float)
+    except OverflowError:  # an exact integer beyond the float range
+        return np.asarray(np.nan)
+
+
 def make_function(
     expr: sp.Expr,
     variables: Sequence[str] = ("x",),
@@ -368,7 +448,7 @@ def make_function(
         A callable mirroring ``variables``' arity; scalar in → float out,
         array in → ``numpy.ndarray`` out.
     """
-    raw = sp.lambdify(variables, expr, modules="numpy")
+    raw = sp.lambdify(variables, expr, modules=[{"factorial": _numeric_factorial}, "numpy"])
     latex = expr_to_latex(expr)
 
     def wrapped(*args: Any) -> Any:
@@ -377,14 +457,14 @@ def make_function(
         with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
             try:
                 value = raw(*args)
-            except (ZeroDivisionError, FloatingPointError, ValueError, TypeError) as exc:
+            except (ArithmeticError, ValueError, TypeError) as exc:
                 if strict:
                     raise EvaluationError(
                         f"The expression is undefined at the given point (f = {latex}).",
                         hint="Check the domain — e.g. no division by zero, no log of a negative number.",
                     ) from exc
                 value = np.nan
-        array = np.asarray(value, dtype=float)
+        array = _to_real(value)
         if strict and not np.all(np.isfinite(array)):
             point = ", ".join(
                 f"{name}={arg!r}" for name, arg in zip(variables, args, strict=True)

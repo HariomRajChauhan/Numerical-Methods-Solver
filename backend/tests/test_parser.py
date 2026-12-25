@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 import sympy as sp
@@ -145,3 +147,36 @@ class TestMakeFunction:
         fn = make_function(parse_expression("x + y", ("x", "y")))
         with pytest.raises(TypeError):
             fn(1.0)
+
+
+class TestConstantGuards:
+    """The limits must hold however the constant is spelled."""
+
+    @pytest.mark.parametrize(
+        "text",
+        ["2x + 9^(99999999+1)", "factorial(500+501)", "factorial(factorial(9))", "2^(x+99999999)"],
+    )
+    def test_huge_constants_are_rejected(self, text: str) -> None:
+        with pytest.raises(ExpressionError):
+            parse_expression(text)
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("factorial(5)", 120.0),
+            ("2x^3 + (1/2)^10", 16.0009765625),
+            ("(1+1/100)^500", 144.7727724),
+            ("e^(-x)*2^x", 0.5413411329),
+        ],
+    )
+    def test_ordinary_powers_still_work(self, text: str, expected: float) -> None:
+        assert make_function(parse_expression(text))(2.0) == pytest.approx(expected)
+
+    def test_factorial_of_a_variable(self) -> None:
+        assert make_function(parse_expression("factorial(x)"))(4.0) == pytest.approx(24.0)
+
+    @pytest.mark.parametrize("text", ["x^0.5", "cbrt(x)"])
+    def test_complex_values_are_undefined(self, text: str) -> None:
+        with pytest.raises(EvaluationError):
+            make_function(parse_expression(text))(-1.0)
+        assert math.isnan(make_function(parse_expression(text), strict=False)(-1.0))

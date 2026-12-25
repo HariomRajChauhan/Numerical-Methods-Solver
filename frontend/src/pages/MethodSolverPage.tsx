@@ -16,7 +16,7 @@ import { ErrorAlert } from "../components/ErrorAlert";
 import { LatexView } from "../components/LatexView";
 import { LoadingSkeleton } from "../components/LoadingSkeleton";
 import { MethodForm } from "../components/MethodForm";
-import { MethodStatusBadge } from "../components/StatusBadge";
+import { MethodStatusBadge, SolveStatusBadge } from "../components/StatusBadge";
 import { PlotPanel } from "../components/PlotPanel";
 import { ResultPanel } from "../components/ResultPanel";
 import { StepsPanel } from "../components/StepsPanel";
@@ -54,6 +54,12 @@ const TAB_IDS = new Set<TabId>([
 function isTabId(value: unknown): value is TabId {
   return typeof value === "string" && TAB_IDS.has(value as TabId);
 }
+
+const UNSOLVED_TITLES: Record<Exclude<SolveResponse["status"], "converged">, string> = {
+  failed: "no solution",
+  diverged: "diverged",
+  max_iter: "stopped at the iteration limit",
+};
 
 const INPUT_WIDTH_KEY = "nms.workspace.input-width";
 const DEFAULT_INPUT_WIDTH = 34;
@@ -271,7 +277,14 @@ export function MethodSolverPage() {
     await run(method);
     setSolveVersion((value) => value + 1);
     const result = useSolverStore.getState();
-    if (result.status === "done" && result.response) {
+    if (result.status === "done" && result.response && result.response.status !== "converged") {
+      toast({
+        tone: result.response.status === "failed" ? "error" : "info",
+        title: `${method.name}: ${UNSOLVED_TITLES[result.response.status]}`,
+        message: result.response.warnings[0] ?? "See the results for details.",
+        duration: 5200,
+      });
+    } else if (result.status === "done" && result.response) {
       const steps = result.response.steps.length;
       const tables = result.response.tables.length;
       toast({
@@ -492,12 +505,15 @@ export function MethodSolverPage() {
                 </p>
               </div>
             </div>
-            {response && (
-              <span className="inline-flex items-center gap-1.5 rounded-pill border border-success/20 bg-success-soft px-2.5 py-1 text-2xs font-medium text-success">
-                <Icon name="check" size={12} />
-                Solved
-              </span>
-            )}
+            {response &&
+              (response.status === "converged" ? (
+                <span className="inline-flex items-center gap-1.5 rounded-pill border border-success/20 bg-success-soft px-2.5 py-1 text-2xs font-medium text-success">
+                  <Icon name="check" size={12} />
+                  Solved
+                </span>
+              ) : (
+                <SolveStatusBadge status={response.status} />
+              ))}
           </div>
 
           <Tabs
