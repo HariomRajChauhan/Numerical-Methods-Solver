@@ -141,6 +141,10 @@ IMPLEMENTED: dict[Chapter, list[str]] = {
         "bvp_shooting",
         "bvp_finite_difference",
     ],
+    Chapter.CH6_PDE: [
+        "pde_classification",
+        "fd_approximations",
+    ],
 }
 
 IMPLEMENTED_IDS = {method_id for ids in IMPLEMENTED.values() for method_id in ids}

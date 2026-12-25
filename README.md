@@ -30,7 +30,7 @@ one test file — no router or UI changes.
   focusable scroll regions and zero axe WCAG A/AA violations across desktop, mobile
   and both themes.
 - **Robust by construction** — per-request timeout, iteration/matrix caps, rate limiting.
-- **51 methods in the catalogue** — 44 available and 7 syllabus methods as
+- **51 methods in the catalogue** — 46 available and 5 syllabus methods as
   navigable "coming soon" stubs with theory and pseudocode already readable.
 
 ## Stack

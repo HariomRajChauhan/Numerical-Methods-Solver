@@ -13,44 +13,6 @@ CHAPTER = Chapter.CH6_PDE
 
 register_coming_soon(
     CHAPTER,
-    "pde_classification",
-    "Classification of PDEs",
-    "Classify a second-order PDE as elliptic, parabolic or hyperbolic from its discriminant.",
-    theory=(
-        "A second-order linear PDE A u_xx + B u_xy + C u_yy + ... is classified by the "
-        "discriminant B^2 - 4AC: negative gives elliptic (e.g. Laplace/Poisson, "
-        "steady state), zero gives parabolic (e.g. heat, diffusion) and positive gives "
-        "hyperbolic (e.g. wave, vibration). The class dictates which finite-difference "
-        "scheme and which boundary/initial conditions apply."
-    ),
-    pseudocode=(
-        "Classify(A, B, C):\n"
-        "    D <- B^2 - 4AC\n"
-        "    D < 0 -> elliptic;  D = 0 -> parabolic;  D > 0 -> hyperbolic"
-    ),
-)
-
-register_coming_soon(
-    CHAPTER,
-    "fd_approximations",
-    "Finite Difference Approximations for PDEs",
-    "Forward/backward/central difference formulas used to discretise PDE derivatives.",
-    theory=(
-        "Partial derivatives are replaced by finite differences on a mesh: forward or "
-        "backward differences for time (first-order) and central differences for space "
-        "(second-order). The resulting difference equation, with the boundary and "
-        "initial conditions, is marched or solved to approximate the PDE."
-    ),
-    pseudocode=(
-        "Approximations(h, k):\n"
-        "    u_x  ~ (u[i+1,j] - u[i-1,j])/(2h)              # central in space\n"
-        "    u_xx ~ (u[i+1,j] - 2u[i,j] + u[i-1,j])/h^2\n"
-        "    u_t  ~ (u[i,j+1] - u[i,j])/k                   # forward in time"
-    ),
-)
-
-register_coming_soon(
-    CHAPTER,
     "laplace",
     "Laplace Equation",
     "Solve the steady-state (Laplace) equation on a grid by finite differences.",

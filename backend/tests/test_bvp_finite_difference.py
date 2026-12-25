@@ -806,10 +806,10 @@ class TestFDMApi:
         assert method["status"] == MethodStatus.AVAILABLE
         assert method["input_schema"]
 
-    def test_catalogue_has_44_available_and_7_coming_soon(self, client: TestClient) -> None:
+    def test_catalogue_has_46_available_and_5_coming_soon(self, client: TestClient) -> None:
         statuses = [method["status"] for method in client.get("/api/methods").json()["methods"]]
-        assert statuses.count("available") == 44
-        assert statuses.count("coming_soon") == 7
+        assert statuses.count("available") == 46
+        assert statuses.count("coming_soon") == 5
 
     def test_detail_returns_theory_pseudocode_and_schema(self, client: TestClient) -> None:
         body = client.get("/api/methods/bvp_finite_difference").json()
