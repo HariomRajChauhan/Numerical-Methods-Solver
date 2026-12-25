@@ -1,59 +1,43 @@
 """Exact finite-difference weight engine for 1D stencils and rendering helpers.
 
 Provides exact rational arithmetic using fractions.Fraction for weight calculation,
-leading truncation error analysis, named presets, and LaTeX rendering for stencils
-and Taylor expansions.
+leading truncation error analysis, named presets, and LaTeX rendering.
 """
 
 from __future__ import annotations
 
+import math
 from fractions import Fraction
+from functools import lru_cache
+from typing import NamedTuple
 
 import sympy as sp
+
+
+class Stencil(NamedTuple):
+    """A 1D stencil: u^(m) ~= (1/h^m) * sum_j weights[j] * u(x + offsets[j]*h)."""
+
+    offsets: list[int]
+    weights: list[Fraction]
+    derivative_order: int
+    accuracy: int
 
 
 def fd_weights(offsets: list[int], derivative_order: int) -> list[Fraction]:
     """Calculate exact finite-difference weights for a 1D stencil with integer offsets.
 
-    Solving the Taylor moment conditions:
+    Solves the Taylor moment conditions
         sum_j w_j * s_j^p / p! = 1 if p == m else 0
     for p = 0 .. n-1, where n = len(offsets), m = derivative_order.
-    Using exact rational arithmetic (fractions.Fraction).
     """
     n = len(offsets)
     if n <= derivative_order:
         raise ValueError(
             f"Number of offsets ({n}) must be greater than derivative order ({derivative_order})."
         )
-
-    # Construct system of linear equations over Fraction
-    # Matrix A has entries A[p, j] = s_j^p / p! (for p = 0..n-1, j = 0..n-1)
-    # RHS b has b[p] = 1 if p == derivative_order else 0
-    A_rows = []
-    b_vals = []
-
-    for p in range(n):
-        row = []
-        fact_p = Fraction(1, math_factorial(p))
-        for s in offsets:
-            row.append(Fraction(s ** p) * fact_p)
-        A_rows.append(row)
-        b_vals.append(Fraction(1, 1) if p == derivative_order else Fraction(0, 1))
-
-    # Solve using SymPy Matrix over Rationals or manual Gaussian elimination with Fraction
-    mat_A = sp.Matrix([[sp.Rational(val.numerator, val.denominator) for val in row] for row in A_rows])
-    vec_b = sp.Matrix([sp.Rational(val.numerator, val.denominator) for val in b_vals])
-
-    sol = mat_A.LUsolve(vec_b)
-
-    weights = [Fraction(str(val)) for val in sol]
-    return weights
-
-
-def math_factorial(n: int) -> int:
-    """Helper factorial function."""
-    import math
-    return math.factorial(n)
+    moments = sp.Matrix(n, n, lambda p, j: sp.Rational(offsets[j] ** p, math.factorial(p)))
+    target = sp.Matrix(n, 1, lambda p, _: int(p == derivative_order))
+    return [Fraction(int(w.p), int(w.q)) for w in moments.LUsolve(target)]
 
 
 def leading_error(offsets: list[int], weights: list[Fraction], m: int) -> tuple[Fraction, int]:
@@ -62,88 +46,40 @@ def leading_error(offsets: list[int], weights: list[Fraction], m: int) -> tuple[
     Returns (c_p, p) where approximation is u^(m) + c_p * h^(p-m) * u^(p) + ...
     Order of accuracy = p - m.
     """
-    n = len(offsets)
-    # Check moments for p from m+1 upwards
-    p = m + 1
-    while p <= m + 20:
-        moment = Fraction(0, 1)
-        fact_p = Fraction(1, math_factorial(p))
-        for w, s in zip(weights, offsets):
-            moment += w * Fraction(s ** p) * fact_p
-
+    for p in range(m + 1, m + 21):
+        moment = sum(
+            (w * Fraction(s**p, math.factorial(p)) for w, s in zip(weights, offsets, strict=True)),
+            Fraction(0),
+        )
         if moment != 0:
             return moment, p
-        p += 1
-
-    # Fallback
-    return Fraction(0, 1), m + 1
+    raise ValueError("No leading truncation error term was found for this stencil.")
 
 
-# Named presets built from fd_weights
-def get_stencil_preset(name: str) -> tuple[list[int], list[Fraction], int, int]:
-    """Return (offsets, weights, derivative_order, order_of_accuracy) for preset names."""
-    if name == "forward_1":
-        offsets = [0, 1]
-        m = 1
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "backward_1":
-        offsets = [-1, 0]
-        m = 1
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "central_1":
-        offsets = [-1, 0, 1]
-        m = 1
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "central_2":
-        offsets = [-1, 0, 1]
-        m = 2
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "one_sided_forward_first":
-        offsets = [0, 1, 2]
-        m = 1
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "one_sided_backward_first":
-        offsets = [-2, -1, 0]
-        m = 1
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "forward_second_3pt":
-        offsets = [0, 1, 2]
-        m = 2
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "forward_second_4pt":
-        offsets = [0, 1, 2, 3]
-        m = 2
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "backward_second_3pt":
-        offsets = [-2, -1, 0]
-        m = 2
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    elif name == "backward_second_4pt":
-        offsets = [-3, -2, -1, 0]
-        m = 2
-        w = fd_weights(offsets, m)
-        _, p = leading_error(offsets, w, m)
-        return offsets, w, m, p - m
-    else:
+# name -> (offsets, derivative order)
+_PRESETS: dict[str, tuple[list[int], int]] = {
+    "forward_1": ([0, 1], 1),
+    "backward_1": ([-1, 0], 1),
+    "central_1": ([-1, 0, 1], 1),
+    "central_2": ([-1, 0, 1], 2),
+    "one_sided_forward_first": ([0, 1, 2], 1),
+    "one_sided_backward_first": ([-2, -1, 0], 1),
+    "forward_second_3pt": ([0, 1, 2], 2),
+    "forward_second_4pt": ([0, 1, 2, 3], 2),
+    "backward_second_3pt": ([-2, -1, 0], 2),
+    "backward_second_4pt": ([-3, -2, -1, 0], 2),
+}
+
+
+@lru_cache
+def get_stencil_preset(name: str) -> Stencil:
+    """Return the named stencil with exact weights and its order of accuracy."""
+    if name not in _PRESETS:
         raise ValueError(f"Unknown stencil preset: {name}")
+    offsets, m = _PRESETS[name]
+    weights = fd_weights(offsets, m)
+    _, p = leading_error(offsets, weights, m)
+    return Stencil(offsets, weights, m, p - m)
 
 
 def render_fraction_latex(f: Fraction) -> str:
@@ -151,38 +87,27 @@ def render_fraction_latex(f: Fraction) -> str:
     if f.denominator == 1:
         return str(f.numerator)
     sign = "-" if f.numerator < 0 else ""
-    num = abs(f.numerator)
-    den = f.denominator
-    return f"{sign}\\frac{{{num}}}{{{den}}}"
+    return f"{sign}\\frac{{{abs(f.numerator)}}}{{{f.denominator}}}"
 
 
-def stencil_formula_latex(offsets: list[int], weights: list[Fraction], derivative_order: int, var: str = "x") -> str:
-    """Render stencil formula in LaTeX using exact fractions and u_{i+s} notation."""
-    deriv_notation = "''" if derivative_order == 2 else ("'" if derivative_order == 1 else f"^{{({derivative_order})}}")
+def node_label(offset: int, var: str = "x") -> str:
+    """Grid subscript of a node ``offset`` steps along ``var``: i+1,j or i,j-1."""
+    shift = f"{offset:+d}" if offset else ""
+    return f"i{shift},j" if var == "x" else f"i,j{shift}"
+
+
+def stencil_formula_latex(stencil: Stencil, var: str = "x", step: str = "h") -> str:
+    """Render a stencil along ``var`` in LaTeX with exact weights."""
     terms: list[str] = []
-    for w, s in zip(weights, offsets):
+    for w, s in zip(stencil.weights, stencil.offsets, strict=True):
         if w == 0:
             continue
-        # Format weight
-        w_abs = abs(w)
-        w_str = "" if w_abs == 1 and len(offsets) > 1 else render_fraction_latex(w_abs)
-
-        # Sign
-        sign = "+" if w > 0 else "-"
-        if not terms:
-            sign = "-" if w < 0 else ""
-
-        # Offset index string
-        if s == 0:
-            sub = "i,j" if var in ("y", "t") else "i"
-        elif s > 0:
-            sub = f"i+{s},j" if var in ("y", "t") else f"i+{s}"
-        else:
-            sub = f"i{s},j" if var in ("y", "t") else f"i{s}" # e.g. i-1
-
-        term_str = f"{w_str}u_{{{sub}}}"
-        terms.append(f" {sign} {term_str}")
-
-    h_pow = f"h^{{{derivative_order}}}" if derivative_order > 1 else "h"
-    expr = "".join(terms)
-    return f"\\frac{{\\partial^{{{derivative_order}}} u}}{{\\partial {var}^{{{derivative_order}}}}} \\approx \\frac{{1}}{{{h_pow}}} \\left[{expr} \\right]"
+        coefficient = "" if abs(w) == 1 else render_fraction_latex(abs(w))
+        sign = "-" if w < 0 else ("+" if terms else "")
+        terms.append(f"{sign} {coefficient}u_{{{node_label(s, var)}}}")
+    m = stencil.derivative_order
+    power = f"^{{{m}}}" if m > 1 else ""
+    return (
+        f"\\frac{{\\partial{power} u}}{{\\partial {var}{power}}} \\approx "
+        f"\\frac{{1}}{{{step}{power}}} \\left[{' '.join(terms)}\\right]"
+    )

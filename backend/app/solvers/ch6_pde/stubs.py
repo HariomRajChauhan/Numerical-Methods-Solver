@@ -19,7 +19,7 @@ register_coming_soon(
     theory=(
         "The Laplace equation u_xx + u_yy = 0 governs steady-state problems. "
         "Discretising the second derivatives gives u(i,j) = (u(i-1,j) + u(i+1,j) + "
-        "u(i,j-1) + u(i,j+1))/4 at each interior node, solved iteratively "
+        "u(i,j-1) + u(i,j+1))/4 at each interior node of a square grid (h = k), solved iteratively "
         "(Gauss-Seidel/Liebmann) or directly."
     ),
     pseudocode=(
@@ -38,7 +38,7 @@ register_coming_soon(
     "Solve the non-homogeneous steady-state equation u_xx + u_yy = f on a grid.",
     theory=(
         "The Poisson equation adds a source term to Laplace's equation. Discretising "
-        "with the 5-point stencil gives u(i,j) = (sum of the four neighbours - "
+        "with the 5-point stencil on a square grid (h = k) gives u(i,j) = (sum of the four neighbours - "
         "h^2 f(i,j))/4, solved iteratively (Gauss-Seidel, SOR) or directly."
     ),
     pseudocode=(
@@ -81,10 +81,10 @@ register_coming_soon(
     ),
     pseudocode=(
         "CrankNicolson(alpha, u0, h, k, steps):\n"
-        "    r <- alpha*k/(2h^2)\n"
+        "    r <- alpha*k/h^2\n"
         "    each step solve the tridiagonal system:\n"
-        "        -r*u_new[i-1] + (1+2r)*u_new[i] - r*u_new[i+1]\n"
-        "            = r*u_old[i-1] + (1-2r)*u_old[i] + r*u_old[i+1]"
+        "        -(r/2)*u_new[i-1] + (1+r)*u_new[i] - (r/2)*u_new[i+1]\n"
+        "            = (r/2)*u_old[i-1] + (1-r)*u_old[i] + (r/2)*u_old[i+1]"
     ),
 )
 

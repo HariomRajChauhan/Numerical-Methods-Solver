@@ -1,18 +1,21 @@
-"""Shared building blocks and common parsing/validation logic for Chapter 6 PDE solvers.
+"""Shared building blocks for Chapter 6 PDE solvers.
 
-Provides exact rational parsing, safe SymPy expression parsing with variables (x, y, t, u, and derivatives),
-grid and point helpers, and stability number helpers.
+Exact rational parsing, safe parsing of PDE coefficients and safe parsing of a
+whole PDE equation. User text only ever reaches SymPy through
+:func:`app.core.parser.parse_expression`; never call ``sympy.parse_expr`` or
+``sympify`` on it directly, because both evaluate the text as Python.
 """
 
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
 
 import sympy as sp
 
-from app.core.errors import InvalidInputError
+from app.core.errors import ExpressionError, InvalidInputError
 from app.core.parser import parse_expression
 
 
@@ -25,155 +28,171 @@ def parse_rational(val: Any) -> Fraction:
         return val
     if isinstance(val, int):
         return Fraction(val, 1)
-    if isinstance(val, float):
-        return Fraction(val).limit_denominator(1_000_000)
-    if isinstance(val, str):
-        val = val.strip()
-        if "/" in val:
-            parts = val.split("/")
-            return Fraction(int(parts[0].strip()), int(parts[1].strip()))
-        try:
-            return Fraction(val)
-        except Exception as e:
-            raise InvalidInputError(f"Cannot parse '{val}' as an exact rational number: {e}")
+    try:
+        if isinstance(val, float):
+            return Fraction(val).limit_denominator(1_000_000)
+        if isinstance(val, str):
+            numerator, slash, denominator = val.partition("/")
+            if slash:
+                return Fraction(int(numerator.strip()), int(denominator.strip()))
+            return Fraction(val.strip())
+    except (ValueError, OverflowError, ZeroDivisionError) as exc:
+        raise InvalidInputError(f"Cannot parse '{val}' as an exact rational number.") from exc
     raise InvalidInputError(f"Invalid numeric input: {val}")
 
 
-def parse_pde_expression(expr_str: str) -> sp.Expr:
-    """Parse a PDE coefficient or expression safely using SymPy."""
-    if not isinstance(expr_str, str) or not expr_str.strip():
-        raise InvalidInputError("Expression cannot be empty.")
-    try:
-        return parse_expression(expr_str, variables=("x", "y", "t"))
-    except Exception as e:
-        raise InvalidInputError(f"Invalid mathematical expression '{expr_str}': {e}")
+def tidy(expr: sp.Expr) -> sp.Expr:
+    """``simplify`` for expressions small enough that it is sure to be quick.
 
-
-def extract_pde_coefficients(eq_str: str, second_variable: str = "y") -> dict[str, sp.Expr]:
-    """Parse a second-order PDE equation string and extract coefficients A, B, C, D, E, F, G.
-
-    Supported second-order derivative tokens: u_xx, u_xy, u_yx, u_yy, u_tt, u_xt, u_tx, u_{xx}, uxx, etc.
-    Equation can have '=' or be just an expression (assumed = 0).
+    SymPy's simplify can run for minutes on nested or high-degree input, and a
+    running solver thread cannot be stopped, so larger input is left as it is.
     """
-    if "=" in eq_str:
-        left_str, right_str = eq_str.split("=", 1)
-    else:
-        left_str, right_str = eq_str, "0"
+    degrees = [abs(power.exp) for power in expr.atoms(sp.Pow) if power.exp.is_Integer]
+    if sp.count_ops(expr) > 30 or max(degrees, default=0) > 8:
+        return expr
+    return sp.simplify(expr)
 
-    # Clean up tokens like u_{xx} -> u_xx, uxx -> u_xx etc.
-    cleaned_left = re.sub(r"u\s*_\s*\{\s*([a-zA-Z]+)\s*\}", r"u_\1", left_str)
-    cleaned_left = re.sub(r"\buxx\b", "u_xx", cleaned_left)
-    cleaned_left = re.sub(r"\buyy\b", "u_yy", cleaned_left)
-    cleaned_left = re.sub(r"\buxy\b", "u_xy", cleaned_left)
-    cleaned_left = re.sub(r"\butt\b", "u_tt", cleaned_left)
-    cleaned_left = re.sub(r"\but\b", "u_t", cleaned_left)
-    cleaned_left = re.sub(r"\bux\b", "u_x", cleaned_left)
-    cleaned_left = re.sub(r"\buy\b", "u_y", cleaned_left)
 
-    cleaned_right = re.sub(r"u\s*_\s*\{\s*([a-zA-Z]+)\s*\}", r"u_\1", right_str)
-    cleaned_right = re.sub(r"\buxx\b", "u_xx", cleaned_right)
-    cleaned_right = re.sub(r"\buyy\b", "u_yy", cleaned_right)
-    cleaned_right = re.sub(r"\buxy\b", "u_xy", cleaned_right)
-    cleaned_right = re.sub(r"\butt\b", "u_tt", cleaned_right)
-    cleaned_right = re.sub(r"\but\b", "u_t", cleaned_right)
-    cleaned_right = re.sub(r"\bux\b", "u_x", cleaned_right)
-    cleaned_right = re.sub(r"\buy\b", "u_y", cleaned_right)
+def table_num(value: float | None, decimals: int) -> str | None:
+    """Plain-text number for table cells (``format_num`` returns LaTeX)."""
+    if value is None:
+        return None
+    if value != 0 and (abs(value) < 1e-4 or abs(value) >= 10.0 ** (decimals + 4)):
+        return f"{value:.{max(decimals, 1)}e}"
+    return f"{value:.{decimals}f}"
 
-    # Define symbols including derivative symbols
-    x, y, t = sp.symbols('x y t')
-    u = sp.Symbol('u')
-    u_x = sp.Symbol('u_x')
-    u_y = sp.Symbol('u_y')
-    u_t = sp.Symbol('u_t')
-    u_xx = sp.Symbol('u_xx')
-    u_xy = sp.Symbol('u_xy')
-    u_yx = sp.Symbol('u_yx')
-    u_yy = sp.Symbol('u_yy')
-    u_tt = sp.Symbol('u_tt')
-    u_xt = sp.Symbol('u_xt')
-    u_tx = sp.Symbol('u_tx')
 
-    local_dict = {
-        "x": x, "y": y, "t": t, "u": u,
-        "u_x": u_x, "u_y": u_y, "u_t": u_t,
-        "u_xx": u_xx, "u_xy": u_xy, "u_yx": u_yx,
-        "u_yy": u_yy, "u_tt": u_tt, "u_xt": u_xt, "u_tx": u_tx,
-    }
+def _require_real(expr: sp.Expr, text: str) -> sp.Expr:
+    if expr.has(sp.I):
+        raise InvalidInputError(f"'{text}' is not real-valued.")
+    return expr
 
+
+def parse_pde_coefficient(text: str, label: str, second_variable: str = "y") -> sp.Expr:
+    """Parse one PDE coefficient, a function of x and the second variable."""
     try:
-        expr_l = sp.parse_expr(cleaned_left, local_dict=local_dict, transformations="all")
-        expr_r = sp.parse_expr(cleaned_right, local_dict=local_dict, transformations="all")
-        eq_expr = sp.simplify(expr_l - expr_r)
-    except Exception as e:
-        raise InvalidInputError(f"Could not parse equation '{eq_str}': {e}")
+        expr = parse_expression(text, variables=("x", second_variable))
+    except ExpressionError as exc:
+        raise InvalidInputError(f"Coefficient {label}: {exc.message}", hint=exc.hint) from exc
+    return _require_real(expr, text)
 
-    # Determine second derivative symbols based on second_variable
-    sec_var_sym = t if second_variable == "t" else y
-    term_xx = u_tt if second_variable == "t" else u_xx
-    term_yy = u_tt if second_variable == "t" else u_yy # wait, for t second variable, u_tt is yy position equivalent
-    # Standard general form: A u_xx + B u_xy + C u_yy (or u_tt) + D u_x + E u_y (or u_t) + F u + G = 0
-    # Let's map dynamically:
-    sym_xx = u_tt if second_variable == "t" else u_xx
-    sym_yy = u_tt if second_variable == "t" else u_yy # wait, wave equation has u_tt and u_xx. Heat has u_t and u_xx.
-    # Let's support both u_yy and u_tt as second spatial/temporal derivatives.
 
-    # We can extract coefficients by differentiating eq_expr with respect to second derivatives
-    # Check linearity in second derivatives
-    for s_sym in [u_xx, u_yy, u_tt, u_xy]:
-        if eq_expr.has(s_sym):
-            diff2 = sp.diff(eq_expr, s_sym, 2)
-            if diff2 != 0:
-                raise InvalidInputError(f"Equation is non-linear in second derivative {s_sym}.")
+# ---------------------------------------------------------------------------
+# Whole-equation parsing
+# ---------------------------------------------------------------------------
 
-    # A (coefficient of u_xx or u_tt depending on context)
-    # Let's check which second derivatives are present
-    A = sp.diff(eq_expr, u_xx) if second_variable != "t" else sp.diff(eq_expr, u_tt)
-    if A == 0 and second_variable == "t":
-        A = sp.diff(eq_expr, u_xx)
+# The safe parser rejects '_' and splits multi-letter names, so each derivative
+# is swapped for a single-letter placeholder before parsing. Text that already
+# contains a placeholder is rejected, so users can never address one directly.
+_U_XX, _U_XS, _U_SS, _U_X, _U_S = "ξ", "ζ", "η", "κ", "θ"
+_PLACEHOLDERS = (_U_XX, _U_XS, _U_SS, _U_X, _U_S)
 
-    B = sp.diff(eq_expr, u_xy)
-    if B == 0:
-        B = sp.diff(eq_expr, u_yx)
+# u_xx, u_{xx} and the bare form uxx.
+_DERIVATIVE_RE = re.compile(
+    r"u\s*_\s*(?:\{\s*(?P<braced>[A-Za-z]+)\s*\}|(?P<plain>[A-Za-z]+))(?![A-Za-z0-9])"
+    r"|(?<![A-Za-z])u(?P<bare>[xyt]{1,2})(?![A-Za-z0-9])"
+)
 
-    C = sp.diff(eq_expr, u_yy) if second_variable != "t" else sp.diff(eq_expr, u_tt)
-    if second_variable == "t" and C == 0:
-        # For wave equation u_tt = c^2 u_xx => u_tt - c^2 u_xx = 0
-        # Here u_tt coefficient is A (or C), u_xx coefficient is C (or A).
-        pass
+_EQUATION_HINT = "Example: u_xx + 2*u_xy + 3*u_yy = 0 (or u_tt = 4*u_xx with second variable t)."
 
-    # Let's make it robust:
-    # Standard form A u_xx + B u_xy + C u_yy + D u_x + E u_y + F u + G = 0
-    # If second_variable == "t", replace u_yy with u_tt or treat u_tt as C.
-    actual_C = sp.diff(eq_expr, u_yy)
-    actual_TT = sp.diff(eq_expr, u_tt)
-    if second_variable == "t" and actual_TT != 0 and actual_C == 0:
-        C = actual_TT
+
+@dataclass(frozen=True)
+class PdeCoefficients:
+    """Coefficients of A u_xx + B u_xs + C u_ss + D u_x + E u_s + F u + G = 0.
+
+    ``s`` is the second independent variable (y or t). ``linearity`` is
+    ``linear``, ``semilinear`` (only lower-order terms are nonlinear) or
+    ``quasilinear`` (A, B or C depend on u or its first derivatives). D, E, F
+    and G are ``None`` unless the equation is linear.
+    """
+
+    A: sp.Expr
+    B: sp.Expr
+    C: sp.Expr
+    D: sp.Expr | None
+    E: sp.Expr | None
+    F: sp.Expr | None
+    G: sp.Expr | None
+    linearity: str
+
+
+def _placeholder_for(suffix: str, second_variable: str) -> str:
+    """Map a derivative suffix such as ``xx`` or ``tx`` to its placeholder."""
+    name = f"u_{suffix}"
+    if len(suffix) > 2:
+        raise InvalidInputError(
+            f"{name} is of order {len(suffix)}; only second-order PDEs can be classified."
+        )
+    foreign = sorted(set(suffix) - {"x", second_variable})
+    if foreign:
+        other = "t" if second_variable == "y" else "y"
+        hint = (
+            f"Set the second independent variable to {other}."
+            if foreign == [other]
+            else _EQUATION_HINT
+        )
+        raise InvalidInputError(
+            f"{name} does not match the chosen variables x and {second_variable}.", hint=hint
+        )
+    if len(suffix) == 1:
+        return _U_X if suffix == "x" else _U_S
+    if suffix == "xx":
+        return _U_XX
+    return _U_SS if suffix == second_variable * 2 else _U_XS
+
+
+def extract_pde_coefficients(eq_str: str, second_variable: str = "y") -> PdeCoefficients:
+    """Safely parse a second-order PDE and extract its coefficients.
+
+    Derivatives may be written u_xx, u_{xx} or uxx (likewise u_xy/u_yx, u_tt,
+    u_x, ...). Text without '=' is read as ``expression = 0``.
+
+    Raises:
+        InvalidInputError: If the text is not a valid second-order PDE in x and
+            ``second_variable``, or is nonlinear in its second derivatives.
+    """
+    if any(char in eq_str for char in _PLACEHOLDERS):
+        raise InvalidInputError("The equation contains an unsupported symbol.", hint=_EQUATION_HINT)
+    left, equals, right = eq_str.partition("=")
+    if "=" in right:
+        raise InvalidInputError("The equation must contain a single '='.", hint=_EQUATION_HINT)
+
+    def swap(match: re.Match[str]) -> str:
+        suffix = match["braced"] or match["plain"] or match["bare"]
+        return f"({_placeholder_for(suffix, second_variable)})"
+
+    def parse_side(text: str) -> sp.Expr:
+        names = ("x", second_variable, "u", *_PLACEHOLDERS)
+        try:
+            expr = parse_expression(_DERIVATIVE_RE.sub(swap, text), variables=names)
+        except ExpressionError as exc:
+            # The parser's own hint would list the internal placeholders.
+            raise InvalidInputError(
+                f"Could not read the equation: {exc.message}", hint=_EQUATION_HINT
+            ) from exc
+        return _require_real(expr, text.strip())
+
+    equation = parse_side(left) - (parse_side(right) if equals else sp.Integer(0))
+
+    u, u_xx, u_xs, u_ss, u_x, u_s = sp.symbols(("u", *_PLACEHOLDERS))
+    second = (u_xx, u_xs, u_ss)
+    unknowns = {u, u_x, u_s}
+
+    a, b, c = (tidy(sp.diff(equation, symbol)) for symbol in second)
+    leading_symbols = a.free_symbols | b.free_symbols | c.free_symbols
+    if leading_symbols & set(second):
+        raise InvalidInputError(
+            "The equation is nonlinear in its second derivatives, so it cannot be classified "
+            "with B^2 - 4AC."
+        )
+
+    lower = equation.subs(dict.fromkeys(second, 0))
+    d, e, f = (tidy(sp.diff(lower, symbol)) for symbol in (u_x, u_s, u))
+    if leading_symbols & unknowns:
+        linearity = "quasilinear"
+    elif (d.free_symbols | e.free_symbols | f.free_symbols) & unknowns:
+        linearity = "semilinear"
     else:
-        C = actual_C
-
-    # First derivatives
-    first_var_y = u_t if second_variable == "t" else u_y
-    D = sp.diff(eq_expr, u_x)
-    E = sp.diff(eq_expr, first_var_y)
-
-    # Remaining terms independent of derivatives of order >= 1 (except u itself)
-    # Substitute all derivatives with 0 to find F*u + G
-    subs_dict = {u_xx: 0, u_xy: 0, u_yx: 0, u_yy: 0, u_tt: 0, u_xt: 0, u_tx: 0, u_x: 0, first_var_y: 0}
-    remainder = eq_expr.subs(subs_dict)
-
-    # F is coefficient of u, G is constant term (-remainder where u=0)
-    F = sp.diff(remainder, u)
-    G = remainder.subs(u, 0)
-
-    # Note: PDE is usually written with terms on left = 0 or equated.
-    # If eq_expr represents LHS - RHS = 0, coefficients are as extracted.
-    # Ensure standard sign convention (move everything to left so = 0).
-    return {
-        "A": sp.simplify(A),
-        "B": sp.simplify(B),
-        "C": sp.simplify(C),
-        "D": sp.simplify(D),
-        "E": sp.simplify(E),
-        "F": sp.simplify(F),
-        "G": sp.simplify(G),
-    }
+        g = tidy(lower.subs(dict.fromkeys(unknowns, 0)))
+        return PdeCoefficients(a, b, c, d, e, f, g, "linear")
+    return PdeCoefficients(a, b, c, None, None, None, None, linearity)

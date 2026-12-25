@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
 import sympy as sp
 
+from app.core.errors import InvalidInputError
 from app.core.models import (
     Chapter,
     DataTable,
@@ -21,6 +23,7 @@ from app.core.models import (
     SolveStatus,
     Step,
 )
+from app.core.parser import make_function
 from app.core.registry import register
 from app.solvers._common import (
     failed_response,
@@ -29,8 +32,11 @@ from app.solvers._common import (
     precision_field,
 )
 from app.solvers.ch6_pde._pde_common import (
+    PdeCoefficients,
     extract_pde_coefficients,
-    parse_pde_expression,
+    parse_pde_coefficient,
+    table_num,
+    tidy,
 )
 
 MODE_OPTIONS = [
@@ -46,6 +52,7 @@ VAR_OPTIONS = [
 META = MethodMeta(
     id="pde_classification",
     chapter=Chapter.CH6_PDE,
+    variables=["x", "y", "t"],
     name="Classification of PDEs",
     summary="Classify a second-order partial differential equation as elliptic, parabolic, or hyperbolic from its discriminant.",
     theory=(
@@ -96,7 +103,7 @@ META = MethodMeta(
             required=False,
             default="u_xx + 2*u_xy + 3*u_yy = 0",
             placeholder="y*u_xx + u_yy = 0",
-            help="Used in equation mode.",
+            help="Used in equation mode. Write derivatives as u_xx, u_xy, u_yy, u_x, u_y (or u_xt, u_tt, u_t).",
         ),
         InputField(
             key="A",
@@ -104,23 +111,23 @@ META = MethodMeta(
             type="text",
             required=False,
             default="1",
-            help="Coefficient of second derivative u_xx (or u_tt).",
+            help="Coefficient of u_xx.",
         ),
         InputField(
             key="B",
-            label="Coefficient B (u_xy)",
+            label="Coefficient B (u_xy or u_xt)",
             type="text",
             required=False,
             default="0",
-            help="Coefficient of mixed derivative u_xy.",
+            help="Coefficient of the mixed derivative.",
         ),
         InputField(
             key="C",
-            label="Coefficient C (u_yy)",
+            label="Coefficient C (u_yy or u_tt)",
             type="text",
             required=False,
             default="1",
-            help="Coefficient of second derivative u_yy.",
+            help="Coefficient of the second derivative in y or t; 0 for the heat equation.",
         ),
         InputField(
             key="second_variable",
@@ -146,13 +153,18 @@ META = MethodMeta(
         ),
         MethodExample(
             name="Heat Equation (Parabolic)",
-            description="u_t - alpha*u_xx = 0 -> A = alpha, B = 0, C = 0 -> Delta = 0 (Parabolic)",
+            description="u_xx - u_t = 0 -> A = 1, B = 0, C = 0 -> Delta = 0 (Parabolic)",
             inputs={"mode": "coefficients", "A": "1", "B": "0", "C": "0", "second_variable": "t"},
         ),
         MethodExample(
             name="Wave Equation (Hyperbolic)",
             description="u_tt - c^2*u_xx = 0 -> A = -1, B = 0, C = 1 (with c=1) -> Delta = 4 > 0 (Hyperbolic)",
             inputs={"mode": "coefficients", "A": "-1", "B": "0", "C": "1", "second_variable": "t"},
+        ),
+        MethodExample(
+            name="Wave Equation (typed as an equation)",
+            description="u_tt = 4*u_xx -> A = -4, B = 0, C = 1 -> Delta = 16 > 0 (Hyperbolic)",
+            inputs={"mode": "equation", "equation": "u_tt = 4*u_xx", "second_variable": "t"},
         ),
         MethodExample(
             name="Tricomi Equation (Mixed Type)",
@@ -171,253 +183,291 @@ META = MethodMeta(
 )
 
 
+_SCAN_POINTS = 41
+_MIXED = "mixed (variable type across domain)"
+_TYPES = ("elliptic", "parabolic", "hyperbolic")
+_TYPE_STYLE = {
+    "elliptic": ("Elliptic (Delta < 0)", "<", 5, "#3b82f6"),
+    "parabolic": ("Parabolic (Delta = 0)", "=", 6, "#10b981"),
+    "hyperbolic": ("Hyperbolic (Delta > 0)", ">", 5, "#ef4444"),
+}
+_RECOMMENDED = {
+    "elliptic": ["laplace", "poisson"],
+    "parabolic": ["heat_bendre_schmidt", "heat_crank_nicolson"],
+    "hyperbolic": ["wave"],
+    _MIXED: ["laplace", "heat_bendre_schmidt", "wave"],
+}
+_CANONICAL = {
+    "elliptic": "Canonical form: u_alpha_alpha + u_beta_beta = lower-order terms.",
+    "parabolic": "Canonical form: u_eta_eta = lower-order terms.",
+    "hyperbolic": "Canonical form: u_xi_xi - u_eta_eta = lower-order terms (wave-like).",
+    _MIXED: "The canonical form changes with the region; reduce each region separately.",
+}
+
+
+def _type_of(delta: float, scale: float) -> str:
+    """Classify by the sign of ``delta``; |delta| below round-off of ``scale`` is zero."""
+    if abs(delta) <= 1e-12 * scale:
+        return "parabolic"
+    return "elliptic" if delta < 0 else "hyperbolic"
+
+
+def _real_value(expr: sp.Expr, point: dict[sp.Symbol, float]) -> float | None:
+    """Value of ``expr`` at ``point``, or ``None`` where it is undefined or not real."""
+    try:
+        value = float(expr.subs(point).evalf())
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def _characteristics(
+    kind: str, coefficients: tuple[float | None, ...], second: str, decimals: int
+) -> str:
+    """Describe the characteristic curves, with numeric slopes for constant A, B, C."""
+    if kind == "elliptic":
+        return "No real characteristics (elliptic PDE)."
+    if kind == _MIXED:
+        return (
+            f"Real characteristics d{second}/dx = (B +- sqrt(Delta)) / (2A) exist only where "
+            "Delta >= 0."
+        )
+    families = "One real family" if kind == "parabolic" else "Two real families"
+    a, b, c = coefficients
+    if a is None or b is None or c is None:
+        root = "B / (2A)" if kind == "parabolic" else "(B +- sqrt(Delta)) / (2A)"
+        return f"{families} of characteristics: d{second}/dx = {root}, or x = constant where A = 0."
+    if a == 0:
+        slopes = ["x = constant"]
+        if kind == "hyperbolic":
+            slopes.append(f"d{second}/dx = {c / b:.{decimals}g}")
+    elif kind == "parabolic":
+        slopes = [f"d{second}/dx = {b / (2 * a):.{decimals}g}"]
+    else:
+        root_delta = math.sqrt(b * b - 4 * a * c)
+        slopes = [
+            f"d{second}/dx = {(b + sign * root_delta) / (2 * a):.{decimals}g}" for sign in (1, -1)
+        ]
+    return f"{families} of characteristics: {' and '.join(slopes)}."
+
+
+def _scan(
+    coeffs: PdeCoefficients, second: str, xs: np.ndarray, ys: np.ndarray
+) -> dict[str, tuple[list[float], list[float]]]:
+    """Classify every defined grid point; returns the (x, y) points of each type."""
+    grid_x, grid_y = np.meshgrid(xs, ys)
+    a, b, c = (
+        np.broadcast_to(
+            make_function(expr, ("x", second), strict=False)(grid_x, grid_y), grid_x.shape
+        )
+        for expr in (coeffs.A, coeffs.B, coeffs.C)
+    )
+    with np.errstate(invalid="ignore", over="ignore"):
+        delta = b * b - 4 * a * c
+        scale = b * b + np.abs(4 * a * c)
+    defined = np.isfinite(delta)
+    zero = 1e-12 * float(scale[defined].max()) if defined.any() else 0.0
+    masks = {
+        "elliptic": defined & (delta < -zero),
+        "parabolic": defined & (np.abs(delta) <= zero),
+        "hyperbolic": defined & (delta > zero),
+    }
+    return {
+        kind: (grid_x[mask].tolist(), grid_y[mask].tolist()) for kind, mask in masks.items()
+    }
+
+
 @register(META)
 def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
-    mode = inputs.get("mode", "coefficients")
-    second_var = inputs.get("second_variable", "y")
-    decimals = int(inputs.get("decimals", 4))
+    del limits
+    second = str(inputs["second_variable"])
+    decimals = int(inputs["decimal_precision"])
+    x0, y0 = float(inputs["x0"]), float(inputs["y0"])
+    xmin, xmax = float(inputs["xmin"]), float(inputs["xmax"])
+    ymin, ymax = float(inputs["ymin"]), float(inputs["ymax"])
+    if xmin >= xmax or ymin >= ymax:
+        raise InvalidInputError("Each domain minimum must be less than its maximum.")
 
-    x0 = inputs.get("x0")
-    y0 = inputs.get("y0")
-    xmin = inputs.get("xmin", -2.0)
-    xmax = inputs.get("xmax", 2.0)
-    ymin = inputs.get("ymin", -2.0)
-    ymax = inputs.get("ymax", 2.0)
-
-    try:
-        xmin = float(xmin) if xmin is not None else -2.0
-        xmax = float(xmax) if xmax is not None else 2.0
-        ymin = float(ymin) if ymin is not None else -2.0
-        ymax = float(ymax) if ymax is not None else 2.0
-        if xmin >= xmax:
-            return failed_response("pde_classification", "xmin must be less than xmax.")
-    except Exception:
-        return failed_response("pde_classification", "Non-numeric domain limits.")
-
-    # Extract coefficients A, B, C, D, E, F, G
-    if mode == "equation":
-        eq_str = inputs.get("equation", "").strip()
-        if not eq_str:
-            return failed_response("pde_classification", "Equation cannot be empty in equation mode.")
-        try:
-            coeffs = extract_pde_coefficients(eq_str, second_var)
-            A_expr, B_expr, C_expr = coeffs["A"], coeffs["B"], coeffs["C"]
-            D_expr, E_expr, F_expr, G_expr = coeffs["D"], coeffs["E"], coeffs["F"], coeffs["G"]
-        except Exception as e:
-            return failed_response("pde_classification", str(e))
+    if inputs["mode"] == "equation":
+        coeffs = extract_pde_coefficients(str(inputs["equation"]), second)
     else:
-        try:
-            A_str = str(inputs.get("A", "1"))
-            B_str = str(inputs.get("B", "0"))
-            C_str = str(inputs.get("C", "1"))
-            A_expr = parse_pde_expression(A_str)
-            B_expr = parse_pde_expression(B_str)
-            C_expr = parse_pde_expression(C_str)
-            D_expr = sp.Integer(0)
-            E_expr = sp.Integer(0)
-            F_expr = sp.Integer(0)
-            G_expr = sp.Integer(0)
-        except Exception as e:
-            return failed_response("pde_classification", f"Invalid coefficient expression: {e}")
+        a, b, c = (parse_pde_coefficient(str(inputs[key]), key, second) for key in "ABC")
+        coeffs = PdeCoefficients(a, b, c, None, None, None, None, "linear")
 
-    # Failure check: A = B = C = 0 (not second order)
-    if A_expr == 0 and B_expr == 0 and C_expr == 0:
+    if coeffs.A == 0 and coeffs.B == 0 and coeffs.C == 0:
         return failed_response(
-            "pde_classification",
-            "Coefficients A, B, and C are all zero. This is not a second-order PDE."
+            META.id,
+            "Coefficients A, B, and C are all zero. This is not a second-order PDE.",
+        )
+    if coeffs.linearity == "quasilinear":
+        return failed_response(
+            META.id,
+            "The coefficients of the second derivatives depend on u or its first derivatives "
+            "(quasilinear PDE), so the type depends on the solution itself and cannot be "
+            "decided from the equation alone.",
         )
 
-    # Discriminant Delta = B^2 - 4AC
-    Delta_expr = sp.simplify(B_expr**2 - 4 * A_expr * C_expr)
+    warnings: list[str] = []
+    delta_expr = tidy(coeffs.B**2 - 4 * coeffs.A * coeffs.C)
+    x_sym, second_sym = sp.symbols(("x", second))
+    point = {x_sym: x0, second_sym: y0}
 
-    # Determine if coefficients are constant
-    x, y, t = sp.symbols('x y t')
-    is_constant = not Delta_expr.has(x, y, t)
-
-    # Point evaluation if x0, y0 provided
-    point_type = None
-    delta_numeric = None
-    if x0 is not None and y0 is not None:
-        try:
-            x0_f = float(x0)
-            y0_f = float(y0)
-            eval_vars = {x: x0_f, y: y0_f, t: y0_f}
-            d_val = float(Delta_expr.subs(eval_vars).evalf())
-            delta_numeric = d_val
-            if abs(d_val) < 1e-12:
-                point_type = "parabolic"
-            elif d_val < 0:
-                point_type = "elliptic"
-            else:
-                point_type = "hyperbolic"
-        except Exception:
-            pass
-
-    # Global type if constant
-    if is_constant:
-        try:
-            d_const = float(Delta_expr.evalf())
-            if abs(d_const) < 1e-12:
-                pde_type = "parabolic"
-            elif d_const < 0:
-                pde_type = "elliptic"
-            else:
-                pde_type = "hyperbolic"
-        except Exception:
-            pde_type = "unknown"
+    # Type at the requested point.
+    at_point = tuple(_real_value(expr, point) for expr in (coeffs.A, coeffs.B, coeffs.C))
+    a0, b0, c0 = at_point
+    delta_at_point: float | None = None
+    point_type: str | None = None
+    if a0 is None or b0 is None or c0 is None:
+        warnings.append(f"The coefficients are undefined at (x, {second}) = ({x0:g}, {y0:g}).")
     else:
-        pde_type = "mixed (variable type across domain)"
+        delta_at_point = b0 * b0 - 4 * a0 * c0
+        point_type = _type_of(delta_at_point, b0 * b0 + abs(4 * a0 * c0))
 
-    # Domain scan for variable coefficients
-    regions_summary = []
-    traces = []
-    if not is_constant:
-        grid_n = 41
-        xs = np.linspace(xmin, xmax, grid_n)
-        ys_grid = np.linspace(ymin, ymax, grid_n)
-
-        ell_pts = []
-        par_pts = []
-        hyp_pts = []
-
-        for xv in xs:
-            for yv in ys_grid:
-                eval_vars = {x: xv, y: yv, t: yv}
-                try:
-                    val = float(Delta_expr.subs(eval_vars).evalf())
-                    if abs(val) < 1e-9:
-                        par_pts.append((xv, yv))
-                    elif val < 0:
-                        ell_pts.append((xv, yv))
-                    else:
-                        hyp_pts.append((xv, yv))
-                except Exception:
-                    pass
-
-        total_pts = max(1, len(ell_pts) + len(par_pts) + len(hyp_pts))
-        frac_ell = len(ell_pts) / total_pts
-        frac_par = len(par_pts) / total_pts
-        frac_hyp = len(hyp_pts) / total_pts
-
-        regions_summary = [
-            {"region": "Entire domain scan", "condition": "Delta(x, y) < 0", "type": "elliptic", "fraction": f"{frac_ell:.1%}"},
-            {"region": "Entire domain scan", "condition": "Delta(x, y) = 0", "type": "parabolic", "fraction": f"{frac_par:.1%}"},
-            {"region": "Entire domain scan", "condition": "Delta(x, y) > 0", "type": "hyperbolic", "fraction": f"{frac_hyp:.1%}"},
-        ]
-
-        if ell_pts:
-            ex, ey = zip(*ell_pts)
-            traces.append({"type": "scatter", "mode": "markers", "name": "Elliptic (Delta < 0)", "x": list(ex), "y": list(ey), "marker": {"size": 5, "color": "#3b82f6"}})
-        if par_pts:
-            px, py = zip(*par_pts)
-            traces.append({"type": "scatter", "mode": "markers", "name": "Parabolic (Delta = 0)", "x": list(px), "y": list(py), "marker": {"size": 6, "color": "#10b981"}})
-        if hyp_pts:
-            hx, hy = zip(*(hyp_pts))
-            traces.append({"type": "scatter", "mode": "markers", "name": "Hyperbolic (Delta > 0)", "x": list(hx), "y": list(hy), "marker": {"size": 5, "color": "#ef4444"}})
-    else:
-        # Constant coefficient plot: discriminant number line or region
-        d_val = float(Delta_expr.evalf())
+    # Type over the domain.
+    constant_coefficients = not (
+        coeffs.A.free_symbols | coeffs.B.free_symbols | coeffs.C.free_symbols
+    )
+    traces: list[dict[str, Any]] = []
+    region_rows: list[list[Any]] = []
+    if constant_coefficients:
+        if point_type is None or delta_at_point is None:
+            return failed_response(META.id, "The coefficients are not finite real numbers.")
+        pde_type = point_type
         traces.append({
             "type": "scatter",
             "mode": "markers",
-            "name": f"Discriminant Delta = {format_num(d_val, decimals)} ({pde_type.capitalize()})",
-            "x": [d_val],
+            "name": f"Delta = {delta_at_point:.{max(decimals, 1)}g} ({pde_type.capitalize()})",
+            "x": [delta_at_point],
             "y": [0.0],
             "marker": {"size": 14, "color": "#8b5cf6", "symbol": "diamond"},
         })
-
-    # Characteristics description
-    if pde_type == "elliptic" or (is_constant and float(Delta_expr.evalf()) < 0):
-        characteristics = "No real characteristics (elliptic PDE)."
-        canonical_form = "Canonical form: u_alpha_alpha + u_beta_beta = lower-order terms."
-    elif pde_type == "parabolic" or (is_constant and abs(float(Delta_expr.evalf())) < 1e-12):
-        characteristics = "One family of real characteristics."
-        canonical_form = "Canonical form: u_xi_xi = lower-order terms (or u_eta_eta)."
     else:
-        characteristics = "Two real families of characteristics: dy/dx = (B +- sqrt(Delta)) / (2A)."
-        canonical_form = "Canonical form: u_xi_xi - u_eta_eta = lower-order terms (wave-like)."
+        points = _scan(
+            coeffs,
+            second,
+            np.linspace(xmin, xmax, _SCAN_POINTS),
+            np.linspace(ymin, ymax, _SCAN_POINTS),
+        )
+        total = sum(len(xs) for xs, _ in points.values())
+        if total == 0:
+            return failed_response(
+                META.id, "The discriminant is undefined everywhere in the chosen domain."
+            )
+        if total < _SCAN_POINTS**2:
+            warnings.append("Points where the coefficients are undefined were left out of the scan.")
+        present = [kind for kind in _TYPES if points[kind][0]]
+        pde_type = present[0] if len(present) == 1 else _MIXED
+        for kind in _TYPES:
+            xs, ys = points[kind]
+            name, relation, size, color = _TYPE_STYLE[kind]
+            region_rows.append(
+                [f"Delta(x, {second}) {relation} 0", kind, f"{len(xs) / total:.1%}"]
+            )
+            if xs:
+                traces.append({
+                    "type": "scatter",
+                    "mode": "markers",
+                    "name": name,
+                    "x": xs,
+                    "y": ys,
+                    "marker": {"size": size, "color": color},
+                })
+        real_delta = delta_expr.subs(
+            {x_sym: sp.Symbol("x", real=True), second_sym: sp.Symbol(second, real=True)}
+        )
+        proven = real_delta.is_negative or real_delta.is_positive or real_delta.is_zero
+        if pde_type != _MIXED and not proven:
+            warnings.append(
+                f"The type was found by sampling {_SCAN_POINTS}x{_SCAN_POINTS} points, so "
+                f"'{pde_type}' applies to the chosen domain only."
+            )
 
-    # Recommended methods
-    rec_methods = []
-    if "elliptic" in pde_type or (is_constant and float(Delta_expr.evalf()) < 0):
-        rec_methods = ["laplace", "poisson"]
-    elif "parabolic" in pde_type or (is_constant and abs(float(Delta_expr.evalf())) < 1e-12):
-        rec_methods = ["heat_bendre_schmidt", "heat_crank_nicolson"]
-    elif "hyperbolic" in pde_type or (is_constant and float(Delta_expr.evalf()) > 0):
-        rec_methods = ["wave"]
-    else:
-        rec_methods = ["laplace", "heat_bendre_schmidt", "wave"]
+    names = {
+        "A": "A (u_xx)", "B": f"B (u_x{second})", "C": f"C (u_{second * 2})",
+        "D": "D (u_x)", "E": f"E (u_{second})", "F": "F (u)", "G": "G",
+    }
+    coefficient_rows: list[list[Any]] = []
+    for key, label in names.items():
+        expr = getattr(coeffs, key)
+        if expr is not None:
+            coefficient_rows.append([label, str(expr), table_num(_real_value(expr, point), decimals)])
+    coefficient_rows.append(["Delta (B^2 - 4AC)", str(delta_expr), table_num(delta_at_point, decimals)])
+    tables = [
+        DataTable(
+            title="PDE Coefficients and Discriminant",
+            columns=["Coefficient", "Expression", f"Value at ({x0:g}, {y0:g})"],
+            rows=coefficient_rows,
+        )
+    ]
+    if region_rows:
+        tables.append(
+            DataTable(
+                title="Variable Coefficient Region Scan",
+                columns=["Condition", "PDE Type", "Estimated Area Fraction"],
+                rows=region_rows,
+            )
+        )
 
-    # Properties
-    is_linear = (D_expr == 0 or D_expr.is_number) and (E_expr == 0 or E_expr.is_number) and (F_expr == 0 or F_expr.is_number)
-    is_homog = G_expr == 0
-    order_val = 2
-
+    s = second
+    delta_text = format_num(delta_at_point, decimals) if delta_at_point is not None else ""
     steps = [
         Step(
             title="1. Identify PDE Form and Coefficients",
-            latex=r"A u_{xx} + B u_{xy} + C u_{yy} + D u_x + E u_y + F u + G = 0",
+            latex=(
+                f"A u_{{xx}} + B u_{{x{s}}} + C u_{{{s}{s}}} + D u_x + E u_{s} + F u + G = 0,\\quad "
+                f"A = {sp.latex(coeffs.A)},\\; B = {sp.latex(coeffs.B)},\\; "
+                f"C = {sp.latex(coeffs.C)}"
+            ),
         ),
         Step(
             title="2. Compute Discriminant Delta = B^2 - 4AC",
-            latex=r"\Delta = (" + sp.latex(B_expr) + r")^2 - 4(" + sp.latex(A_expr) + r")(" + sp.latex(C_expr) + r") = " + sp.latex(Delta_expr),
+            latex=(
+                f"\\Delta = \\left({sp.latex(coeffs.B)}\\right)^2 - 4\\left({sp.latex(coeffs.A)}\\right)"
+                f"\\left({sp.latex(coeffs.C)}\\right) = {sp.latex(delta_expr)}"
+            ),
+            note=f"At ({x0:g}, {y0:g}) the equation is {point_type}." if point_type else "",
         ),
         Step(
             title="3. Classification and Characteristics",
-            latex=r"\text{Type}: \text{" + pde_type + r"}",
+            latex=(
+                rf"\Delta = {delta_text} \;\Rightarrow\; \text{{{pde_type}}}"
+                if constant_coefficients
+                else rf"\text{{Type: {pde_type}}}"
+            ),
         ),
     ]
 
-    coeff_table = DataTable(
-        title="PDE Coefficients and Discriminant",
-        columns=["Coefficient", "Expression", "Value at (x0, y0)"],
-        rows=[
-            ["A (u_xx / u_tt)", str(A_expr), str(A_expr.subs({x: x0 or 0, y: y0 or 0, t: y0 or 0}).evalf() if x0 is not None else "N/A")],
-            ["B (u_xy)", str(B_expr), str(B_expr.subs({x: x0 or 0, y: y0 or 0, t: y0 or 0}).evalf() if x0 is not None else "N/A")],
-            ["C (u_yy)", str(C_expr), str(C_expr.subs({x: x0 or 0, y: y0 or 0, t: y0 or 0}).evalf() if x0 is not None else "N/A")],
-            ["Delta (B^2 - 4AC)", str(Delta_expr), str(delta_numeric if delta_numeric is not None else "N/A")],
-        ],
-    )
-
-    tables = [coeff_table]
-    if regions_summary:
-        reg_table = DataTable(
-            title="Variable Coefficient Region Scan",
-            columns=["Region", "Condition", "PDE Type", "Estimated Area Fraction"],
-            rows=[[r["region"], r["condition"], r["type"], r["fraction"]] for r in regions_summary],
-        )
-        tables.append(reg_table)
-
-    plot_payload = PlotPayload(
-        traces=traces,
-        layout={
-            "title": f"PDE Classification: {pde_type.capitalize()}",
-            "xaxis": {"title": "x"},
-            "yaxis": {"title": second_var},
-        },
-    )
-
-    result_dict = {
-        "discriminant_expression": str(Delta_expr),
-        "discriminant_numeric": delta_numeric,
-        "classification": pde_type,
-        "point_classification": point_type,
-        "is_constant_coefficients": is_constant,
-        "characteristics": characteristics,
-        "canonical_form": canonical_form,
-        "recommended_methods": rec_methods,
-        "properties": {
-            "order": order_val,
-            "linearity": "linear" if is_linear else "quasilinear/nonlinear",
-            "homogeneous": is_homog,
-        },
-    }
-
     return SolveResponse(
-        method="pde_classification",
+        method=META.id,
         status=SolveStatus.CONVERGED,
-        result=result_dict,
+        result={
+            "classification": pde_type,
+            "discriminant_expression": str(delta_expr),
+            "discriminant_numeric": delta_at_point,
+            "point_classification": point_type,
+            "is_constant_coefficients": constant_coefficients,
+            "characteristics": _characteristics(
+                pde_type,
+                at_point if constant_coefficients else (None, None, None),
+                second,
+                max(decimals, 1),
+            ),
+            "canonical_form": _CANONICAL[pde_type],
+            "recommended_methods": _RECOMMENDED[pde_type],
+            "order": 2,
+            "linearity": coeffs.linearity,
+            # Unknown when only A, B, C were given or the PDE is not linear.
+            "homogeneous": None if coeffs.G is None else bool(coeffs.G == 0),
+        },
         steps=steps,
         tables=tables,
-        plot=plot_payload,
+        plot=PlotPayload(
+            traces=traces,
+            layout={
+                "title": f"PDE Classification: {pde_type.capitalize()}",
+                "xaxis": {"title": "Delta" if constant_coefficients else "x"},
+                "yaxis": {"title": "" if constant_coefficients else second},
+            },
+        ),
+        warnings=warnings,
     )
