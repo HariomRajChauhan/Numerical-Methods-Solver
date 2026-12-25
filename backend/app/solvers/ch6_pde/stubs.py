@@ -13,26 +13,6 @@ CHAPTER = Chapter.CH6_PDE
 
 register_coming_soon(
     CHAPTER,
-    "laplace",
-    "Laplace Equation",
-    "Solve the steady-state (Laplace) equation on a grid by finite differences.",
-    theory=(
-        "The Laplace equation u_xx + u_yy = 0 governs steady-state problems. "
-        "Discretising the second derivatives gives u(i,j) = (u(i-1,j) + u(i+1,j) + "
-        "u(i,j-1) + u(i,j+1))/4 at each interior node of a square grid (h = k), solved iteratively "
-        "(Gauss-Seidel/Liebmann) or directly."
-    ),
-    pseudocode=(
-        "Laplace(grid, boundary, tol, max_iter):\n"
-        "    initialise the interior to 0\n"
-        "    repeat:\n"
-        "        for each interior (i, j): u[i][j] <- average of its 4 neighbours\n"
-        "    until max change < tol"
-    ),
-)
-
-register_coming_soon(
-    CHAPTER,
     "poisson",
     "Poisson Equation",
     "Solve the non-homogeneous steady-state equation u_xx + u_yy = f on a grid.",

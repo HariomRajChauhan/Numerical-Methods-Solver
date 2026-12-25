@@ -144,6 +144,7 @@ IMPLEMENTED: dict[Chapter, list[str]] = {
     Chapter.CH6_PDE: [
         "pde_classification",
         "fd_approximations",
+        "laplace",
     ],
 }
 
@@ -220,10 +221,10 @@ def test_available_and_coming_soon_are_the_only_statuses(catalogue: dict) -> Non
 
 
 def test_stub_detail_endpoint_returns_meta(client: TestClient) -> None:
-    response = client.get("/api/methods/laplace")
+    response = client.get("/api/methods/wave")
     assert response.status_code == 200
     body = response.json()
-    assert body["id"] == "laplace"
+    assert body["id"] == "wave"
     assert body["status"] == MethodStatus.COMING_SOON
     assert body["chapter"] == Chapter.CH6_PDE
     assert body["chapter_title"] == "Partial Differential Equations"
