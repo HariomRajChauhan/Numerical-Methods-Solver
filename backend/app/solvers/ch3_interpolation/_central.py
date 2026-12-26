@@ -450,6 +450,19 @@ def target_evaluation_latex(
     return r"\\[1mm]".join([p_line, build, value_line, result_line])
 
 
+def limited_order_warning(max_order: int, size: int, order: int | None, *, bessel: bool) -> list[str]:
+    """Warn when the centre is so near an end that the table is mostly unused."""
+    middle = (size - 1) // 2
+    best = 2 * side_points(middle, size, bessel=bessel) + (1 if bessel else 0)
+    if order is not None or max_order >= best:
+        return []
+    return [
+        f"The centre is near an end of the table, so only differences up to order {max_order} "
+        f"could be used (order {best} is possible in the middle). The result may be "
+        "inaccurate; Newton's forward or backward formula uses every point here."
+    ]
+
+
 def stirling_region_warning(p: float) -> list[str]:
     if abs(p) > STIRLING_LIMIT:
         return [
@@ -480,6 +493,7 @@ __all__ = [
     "bessel_formula_latex",
     "bessel_region_warning",
     "center_field",
+    "limited_order_warning",
     "match_node",
     "order_field",
     "side_points",

@@ -158,11 +158,11 @@ class TestNewtonCotesCotesNumbers:
 
 
 class TestNewtonCotesEdges:
-    def test_swapped_limits(self) -> None:
+    def test_reversed_limits_change_the_sign(self) -> None:
         normal = run(function="sin(x)", a=0.0, b=PI)
-        swapped = run(function="sin(x)", a=PI, b=0.0)
-        assert swapped.result["value"] == pytest.approx(normal.result["value"], rel=1e-12)
-        assert any("swapped" in warning for warning in swapped.warnings)
+        backward = run(function="sin(x)", a=PI, b=0.0)
+        assert backward.result["value"] == pytest.approx(-normal.result["value"], rel=1e-12)
+        assert any("opposite sign" in warning for warning in backward.warnings)
 
     def test_equal_limits_give_zero(self) -> None:
         response = run(function="sin(x)", a=2.0, b=2.0, n=4, panels=1)

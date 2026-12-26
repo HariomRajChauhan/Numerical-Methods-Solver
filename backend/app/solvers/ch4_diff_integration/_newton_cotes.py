@@ -58,12 +58,14 @@ from app.solvers.ch4_diff_integration._quadrature import (
     _approximation_curve,
     _degenerate_response,
     _prepare,
+    bound_note,
     convergence_table,
-    first_nonfinite,
-    numeric_derivative_max,
-    polynomial_derivative_max,
+    error_bound,
+    integrand_problem,
+    missing_bound_step,
     quadrature_schema,
     reference_integral,
+    reversed_limits_notice,
     summary_table,
     symbolic_integral,
 )
@@ -352,25 +354,7 @@ def substituted_sum_latex(
 def _error_bound(prepared: Prepared, spec: PanelSpec) -> float | None:
     if not math.isfinite(spec.error_coefficient):
         return None
-    order = spec.derivative_order
-    derivative_max: float | None
-    if prepared.f is not None:
-        derivative_max = numeric_derivative_max(
-            prepared.f, prepared.a, prepared.b, order
-        )
-    else:
-        coefficients = np.polyfit(prepared.xs, prepared.ys, len(prepared.xs) - 1)
-        derivative_max = polynomial_derivative_max(
-            coefficients, prepared.a, prepared.b, order
-        )
-    if derivative_max is None:
-        return None
-    return (
-        spec.error_coefficient
-        * (prepared.b - prepared.a)
-        * prepared.h ** order
-        * derivative_max
-    )
+    return error_bound(prepared, spec.error_coefficient, spec.derivative_order)
 
 
 def _build_steps(
@@ -442,15 +426,14 @@ def _build_steps(
             Step(
                 title="Theoretical error bound",
                 latex=(
-                    rf"|E| \le {spec.error_coefficient_latex}\,(b-a)\,h^{{{spec.derivative_order}}}"
+                    rf"|E| \le {spec.error_coefficient_latex}\,|b-a|\,|h|^{{{spec.derivative_order}}}"
                     rf"\,M_{{{spec.derivative_order}}} \approx {format_num(bound, decimals)}"
                 ),
-                note=(
-                    rf"$M_{{{spec.derivative_order}}} = \max |f^{{({spec.derivative_order})}}|$ "
-                    "is estimated numerically, so the bound is itself an estimate."
-                ),
+                note=bound_note(spec.derivative_order, prepared),
             )
         )
+    elif math.isfinite(spec.error_coefficient):
+        steps.append(missing_bound_step(spec.derivative_order))
     steps.append(
         Step(
             title="Result",
@@ -748,9 +731,7 @@ def prepare_newton_cotes(
         raise InvalidInputError("A function expression is required for the function input type.")
     a = float(inputs.get("a", 0.0))
     b = float(inputs.get("b", 1.0))
-    if a > b:
-        a, b = b, a
-        notices.append("a and b were swapped so that a < b.")
+    notices.extend(reversed_limits_notice(a, b))
     expr = parse_expression(text, ("x",))
     f = make_function(expr, ("x",), strict=False)
 
@@ -956,28 +937,10 @@ def solve_classical(
     if prepared.n == 0:
         return _degenerate_response(method_id, prepared, notices, decimals)
 
-    singular_x = first_nonfinite(prepared)
-    if singular_x is not None:
-        assert prepared.f is not None
-        node = next(
-            (
-                float(value)
-                for value in prepared.xs
-                if not math.isfinite(float(prepared.f(float(value))))
-            ),
-            None,
-        )
-        if node is not None:
-            message = (
-                "The integrand is not finite at the node "
-                f"x = {format_num(node, decimals)}; the integral is singular there."
-            )
-        else:
-            message = (
-                "The integrand is not finite near "
-                f"x = {format_num(singular_x, decimals)}; it is singular on [a, b]."
-            )
-        return failed_response(method_id, message, warnings=notices)
+    problem, cautions = integrand_problem(prepared, decimals)
+    if problem is not None:
+        return failed_response(method_id, problem, warnings=notices)
+    notices.extend(cautions)
 
     failure = classical_constraint_failure(rule, prepared.n, method_id)
     if failure is not None:

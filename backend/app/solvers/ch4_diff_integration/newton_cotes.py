@@ -22,7 +22,7 @@ from app.core.models import (
     SolverLimits,
 )
 from app.core.registry import register
-from app.solvers._common import failed_response, format_num
+from app.solvers._common import failed_response
 from app.solvers.ch4_diff_integration._newton_cotes import (
     finalize_panel,
     fraction_latex,
@@ -33,38 +33,10 @@ from app.solvers.ch4_diff_integration._newton_cotes import (
 from app.solvers.ch4_diff_integration._quadrature import (
     QUAD_POINTS,
     _degenerate_response,
-    first_nonfinite,
+    integrand_problem,
 )
 
 NEGATIVE_WEIGHT_PANEL = 8
-
-
-def _failed_singular(method_id: str, prepared: Any, decimals: int, notices: list[str]) -> SolveResponse | None:
-    import math
-
-    singular_x = first_nonfinite(prepared)
-    if singular_x is None:
-        return None
-    assert prepared.f is not None
-    node = next(
-        (
-            float(value)
-            for value in prepared.xs
-            if not math.isfinite(float(prepared.f(float(value))))
-        ),
-        None,
-    )
-    if node is not None:
-        message = (
-            "The integrand is not finite at the node "
-            f"x = {format_num(node, decimals)}; the integral is singular there."
-        )
-    else:
-        message = (
-            "The integrand is not finite near "
-            f"x = {format_num(singular_x, decimals)}; it is singular on [a, b]."
-        )
-    return failed_response(method_id, message, warnings=notices)
 
 
 META = MethodMeta(
@@ -206,9 +178,10 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     if prepared.n == 0:
         return _degenerate_response(method_id, prepared, notices, decimals)
 
-    singular = _failed_singular(method_id, prepared, decimals, notices)
-    if singular is not None:
-        return singular
+    problem, cautions = integrand_problem(prepared, decimals)
+    if problem is not None:
+        return failed_response(method_id, problem, warnings=notices)
+    notices.extend(cautions)
 
     spec = newton_cotes_spec(panel)
     panels = prepared.n // panel

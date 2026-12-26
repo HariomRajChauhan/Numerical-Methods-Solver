@@ -31,7 +31,7 @@ from app.core.models import (
     SolveStatus,
     Step,
 )
-from app.core.parser import expr_to_latex, make_function, parse_expression
+from app.core.parser import differentiate, expr_to_latex, make_function, parse_expression
 from app.core.registry import register
 from app.solvers._common import (
     format_num,
@@ -186,7 +186,7 @@ def _suggest_rearrangements(
 ) -> tuple[list[list[Any]], str | None]:
     """Rank rearrangements g_c(x) = x + c·f(x) by ``|g'(x0)|``."""
     symbol = sp.Symbol("x")
-    df = make_function(sp.diff(f_expr, symbol), ("x",), strict=False)
+    df = make_function(differentiate(f_expr, symbol), ("x",), strict=False)
     try:
         fp0 = float(df(x0))
     except Exception:
@@ -232,7 +232,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
 
     g_expr = parse_expression(text, ("x",))
     symbol = sp.Symbol("x")
-    dg_expr = sp.diff(g_expr, symbol)
+    dg_expr = differentiate(g_expr, symbol)
     g = make_function(g_expr, ("x",), strict=True)
     g_plot = make_function(g_expr, ("x",), strict=False)
     dg = make_function(dg_expr, ("x",), strict=False)

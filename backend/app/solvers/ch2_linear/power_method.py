@@ -529,11 +529,15 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
             "cannot converge to it; the estimate keeps rotating instead."
         )
 
-    target_vector = eigenvectors[:, target_index]
-    component = float(
-        np.abs(np.vdot(target_vector, guess))
-        / (np.linalg.norm(target_vector) * np.linalg.norm(guess))
-    )
+    component = _target_component(eigenvectors, guess, target_index)
+    blank_start = not inputs.get("initial_vector")
+    if blank_start and not equal_magnitude and component < COMPONENT_EPS:
+        guess = _useful_unit_vector(eigenvectors, target_index)
+        component = _target_component(eigenvectors, guess, target_index)
+        warnings.append(
+            "The usual starting vector of ones has no component along the wanted "
+            f"eigenvector, so {[int(value) for value in guess]} was used instead."
+        )
 
     steps: list[Step] = [
         Step(
@@ -591,7 +595,8 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         )
 
     if not equal_magnitude and component < COMPONENT_EPS:
-        return _no_component_response(matrix, guess, target_vector, target_value)
+        suggestion = _useful_unit_vector(eigenvectors, target_index)
+        return _no_component_response(matrix, guess, suggestion, target_value)
 
     outcome = _run_iteration(
         matrix,
@@ -749,6 +754,25 @@ def _initial_vector(raw: list[float] | None, size: int) -> np.ndarray:
     return guess
 
 
+def _target_component(eigenvectors: np.ndarray, vector: np.ndarray, target: int) -> float:
+    """The share of ``vector`` along the target eigenvector, relative to its length.
+
+    This is the coefficient in the eigenvector expansion. An inner product gives
+    the same answer only for a symmetric matrix, whose eigenvectors are orthogonal.
+    """
+    coefficients = np.linalg.lstsq(eigenvectors, vector.astype(complex), rcond=None)[0]
+    return float(np.abs(coefficients[target]) / np.linalg.norm(vector))
+
+
+def _useful_unit_vector(eigenvectors: np.ndarray, target: int) -> np.ndarray:
+    """The unit vector with the largest share along the target eigenvector."""
+    units = np.eye(eigenvectors.shape[0])
+    shares = [_target_component(eigenvectors, unit, target) for unit in units]
+    largest = max(shares)
+    best = next(i for i, share in enumerate(shares) if share >= 0.5 * largest)
+    return np.asarray(units[best])
+
+
 def _ratio_value(
     magnitudes: np.ndarray,
     order_desc: np.ndarray,
@@ -795,14 +819,14 @@ def _singular_inverse_response(matrix: np.ndarray, warnings: list[str]) -> Solve
 def _no_component_response(
     matrix: np.ndarray,
     guess: np.ndarray,
-    target_vector: np.ndarray,
+    suggestion: np.ndarray,
     target_value: complex,
 ) -> SolveResponse:
     message = (
         "The initial vector has (numerically) no component along the eigenvector of "
         "the target eigenvalue, so the power method cannot build it up. Choose a "
         "different starting vector with a component along that eigenvector, for "
-        "example the vector of ones."
+        f"example {[int(value) for value in suggestion]}."
     )
     return failed_response(
         META.id,

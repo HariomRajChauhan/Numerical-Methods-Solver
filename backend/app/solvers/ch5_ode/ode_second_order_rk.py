@@ -23,7 +23,7 @@ from app.core.models import (
     SolverLimits,
     Step,
 )
-from app.core.parser import make_function, parse_expression
+from app.core.parser import differentiate, make_function, parse_expression
 from app.core.registry import register
 from app.solvers._common import (
     format_num,
@@ -37,6 +37,7 @@ from app.solvers.ch5_ode._system import (
     solve_system,
     system_schema,
 )
+from app.solvers.ch5_ode._targets import check_targets
 
 
 def _second_order_schema() -> list[InputField]:
@@ -183,14 +184,15 @@ def _build_system(inputs: dict[str, Any]) -> SystemIVP:
     if y_exact:
         exact_expr = parse_expression(str(y_exact), ("x",))
         exact_func = make_function(exact_expr, ("x",), strict=False)
-        dz_expr = sp.diff(exact_expr, sp.Symbol("x"))
+        dz_expr = differentiate(exact_expr, sp.Symbol("x"))
         dz_func = make_function(dz_expr, ("x",), strict=False)
     else:
         dz_func = None
 
     targets = [] if inputs.get("targets") is None else [float(v) for v in inputs["targets"]]
-
     x0, x_end, h, n, notices = resolve_grid(inputs)
+    if n:
+        check_targets(targets, x0, x_end)
     return SystemIVP(
         funcs=[z_component, f],
         exprs=[sp.Symbol("z"), parsed],

@@ -35,7 +35,8 @@ from app.core.models import (
 )
 from app.core.parser import expr_to_latex, make_function, parse_expression
 from app.core.registry import register
-from app.solvers._common import line_trace, marker_trace, sample_curve
+from app.solvers._common import failed_response, line_trace, marker_trace, sample_curve
+from app.solvers.ch1_nonlinear._bracket import discontinuity_message, find_discontinuity
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -258,7 +259,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
             warnings=warnings,
         )
 
-    if fa * fb > 0:
+    if (fa > 0) == (fb > 0):
         raise InvalidInputError(
             "There is no sign change on [a, b]: f(a) and f(b) have the same sign.",
             hint=(
@@ -305,7 +306,11 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         last_error = abs(c - prev)
         rows.append([k, a, b, c, fa, fb, fc, last_error])
 
-        if fa * fc < 0:
+        if fc == 0.0:
+            decision = r"f(c_k) = 0 \;\Rightarrow\; c_k \text{ is the root}"
+            note = "c is exactly the root, so the search stops."
+            new_a, new_b, new_fa, new_fb = c, b, fc, fb
+        elif (fa < 0) != (fc < 0):
             decision = r"f(a_k)\,f(c_k) < 0 \;\Rightarrow\; \text{root in } [a_k,\, c_k]"
             note = "Root is in the left half, so b ← c."
             new_a, new_b, new_fa, new_fb = a, c, fa, fc
@@ -339,6 +344,39 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         a, b, fa, fb = new_a, new_b, new_fa, new_fb
         prev = c
 
+    if not converged:
+        root = (a + b) / 2
+        iterations_used = max_iterations
+    jump = (
+        None
+        if converged and f(root) == 0.0
+        else find_discontinuity(f, left_bracket, right_bracket, max(abs(f(a0)), abs(f(b0))))
+    )
+    if jump is not None:
+        return failed_response(
+            META.id,
+            discontinuity_message(jump),
+            steps=[
+                *steps,
+                Step(
+                    title="Not a root",
+                    latex=(
+                        f"f({_num(left_bracket)}) = {_num(f(left_bracket))},\\quad "
+                        f"f({_num(right_bracket)}) = {_num(f(right_bracket))}"
+                    ),
+                    note="The two values do not approach zero as the interval shrinks.",
+                ),
+            ],
+            result={
+                "discontinuity_at": jump,
+                "iterations": iterations_used,
+                "final_interval": [left_bracket, right_bracket],
+            },
+            tables=[DataTable(title="Bisection iterations", columns=columns, rows=rows)],
+            plot=_build_plot(f_plot, expression, a0, b0, None),
+            warnings=warnings,
+        )
+
     if converged:
         status = SolveStatus.CONVERGED
         steps.append(
@@ -354,8 +392,6 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         )
     else:
         status = SolveStatus.MAX_ITER
-        root = (a + b) / 2
-        iterations_used = max_iterations
         warnings.append(
             f"The tolerance was not reached within {max_iterations} iterations; "
             "returning the latest midpoint."
@@ -411,7 +447,7 @@ def _build_plot(
     expression: Any,
     a: float,
     b: float,
-    root: float,
+    root: float | None,
 ) -> PlotPayload:
     """Curve of f(x) over the bracket plus the computed root marker."""
     span = b - a
@@ -419,8 +455,9 @@ def _build_plot(
     xs, ys = sample_curve(f_plot, a - margin, b + margin, points=400)
     traces = [
         line_trace(xs, ys, name=f"f(x) = {expr_to_latex(expression)}"),
-        marker_trace(root, _marker_y(f_plot, root), "root"),
     ]
+    if root is not None:
+        traces.append(marker_trace(root, _marker_y(f_plot, root), "root"))
     layout: dict[str, Any] = {
         "title": {"text": f"Bisection on [{_num(a)}, {_num(b)}]"},
         "xaxis": {"title": {"text": "x"}, "zeroline": True},

@@ -47,9 +47,11 @@ from app.solvers._common import (
 )
 from app.solvers.ch4_diff_integration._quadrature import (
     Prepared,
-    first_nonfinite,
-    numeric_derivative_max,
+    derivative_max,
+    integrand_problem,
+    missing_bound_step,
     reference_integral,
+    reversed_limits_notice,
     summary_table,
     symbolic_integral,
 )
@@ -222,10 +224,7 @@ def _prepare_function(
         raise InvalidInputError("A function expression is required.")
     a = float(inputs.get("a", 0.0))
     b = float(inputs.get("b", 1.0))
-    notices: list[str] = []
-    if a > b:
-        a, b = b, a
-        notices.append("a and b were swapped so that a < b.")
+    notices = reversed_limits_notice(a, b)
     expr = parse_expression(text, ("x",))
     f = make_function(expr, ("x",), strict=False)
     return Prepared(
@@ -295,13 +294,13 @@ def _node_table(
     )
 
 
-def _error_bound(f: Any, a: float, b: float, n: int, m: int) -> float | None:
-    width = (b - a) / m
+def _error_bound(expr: Any, a: float, b: float, n: int, m: int) -> float | None:
+    width = abs(b - a) / m
     coefficient = math.factorial(n) ** 4 / ((2 * n + 1) * math.factorial(2 * n) ** 3)
-    derivative_max = numeric_derivative_max(f, a, b, 2 * n)
-    if derivative_max is None:
+    largest = derivative_max(expr, a, b, 2 * n)
+    if largest is None:
         return None
-    return (b - a) * width ** (2 * n) * coefficient * derivative_max
+    return abs(b - a) * width ** (2 * n) * coefficient * largest
 
 
 def _simpson13(f: Any, a: float, b: float, intervals: int) -> float:
@@ -433,10 +432,13 @@ def _build_steps(
                     rf" \approx {format_num(bound, decimals)}"
                 ),
                 note=(
-                    rf"$f^{{({2 * n})}}$ is estimated numerically, so the bound is an estimate."
+                    rf"Uses the largest sampled value of $|f^{{({2 * n})}}|$ on the interval"
+                    + (rf"; with m = {m} panels the bound is divided by $m^{{{2 * n}}}$." if m > 1 else ".")
                 ),
             )
         )
+    else:
+        steps.append(missing_bound_step(2 * n))
     steps.append(
         Step(
             title="Result",
@@ -529,14 +531,10 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
             or ["The interval is degenerate (a = b), so the integral is exactly 0."],
         )
 
-    singular_x = first_nonfinite(prepared)
-    if singular_x is not None:
-        return failed_response(
-            method_id,
-            "The integrand is not finite near "
-            f"x = {format_num(singular_x, decimals)}; it is singular on [a, b].",
-            warnings=notices,
-        )
+    problem, cautions = integrand_problem(prepared, decimals)
+    if problem is not None:
+        return failed_response(method_id, problem, warnings=notices)
+    notices.extend(cautions)
 
     nodes = GAUSS_RULES[n]
     node_x: list[float] = []
@@ -574,7 +572,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         if target != 0.0:
             rel_error = abs(abs_error / target) * 100.0
 
-    bound = _error_bound(prepared.f, prepared.a, prepared.b, n, m)
+    bound = _error_bound(prepared.expr, prepared.a, prepared.b, n, m)
 
     tables = [
         _node_table(prepared.f, prepared.a, prepared.b, nodes, m, decimals),

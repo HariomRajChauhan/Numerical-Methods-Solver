@@ -17,6 +17,7 @@ import sympy as sp
 
 from app.core.errors import InvalidInputError
 from app.core.models import SolveStatus
+from app.core.parser import differentiate
 from app.solvers.ch5_ode._bvp import (
     BVP,
     DIRICHLET,
@@ -132,7 +133,7 @@ def _make_system(bvp: BVP, slope: float, *, augmented: bool) -> SystemIVP:
 
     return SystemIVP(
         funcs=[_z_component, f_component, _sensitivity_v, sensitivity_w],
-        exprs=[sp.Symbol("z"), bvp.expr, sp.Symbol("z"), sp.diff(bvp.expr, sp.Symbol("z"))],
+        exprs=[sp.Symbol("z"), bvp.expr, sp.Symbol("z"), differentiate(bvp.expr, sp.Symbol("z"))],
         var_names=["y", "z", "u", "v"],
         x_name="x",
         x0=bvp.a,

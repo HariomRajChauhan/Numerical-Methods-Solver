@@ -291,6 +291,22 @@ def gauss_seidel_spectral_radius(matrix: np.ndarray) -> float:
 # ---------------------------------------------------------------------------
 
 
+def spectral_radius_warnings(name: str, radius: float, matrix: np.ndarray) -> list[str]:
+    """Explain a spectral radius of 1 or more, with singular systems told apart."""
+    if int(np.linalg.matrix_rank(matrix)) < matrix.shape[0]:
+        return [
+            "A is singular, so the system has either no solution or infinitely many. If "
+            "the iteration settles, the result is only one of the solutions and depends "
+            "on the initial guess."
+        ]
+    if radius < 1.0:
+        return []
+    return [
+        f"The spectral radius of the {name} iteration matrix is {radius:.6g} >= 1, so the "
+        "iteration will not converge to the solution."
+    ]
+
+
 def iteration_table(
     names: list[str],
     guess: np.ndarray,

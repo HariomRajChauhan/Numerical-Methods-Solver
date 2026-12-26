@@ -18,7 +18,7 @@ import sympy as sp
 
 from app.core.errors import InvalidInputError
 from app.core.models import PlotPayload
-from app.core.parser import expr_to_latex, make_function, parse_expression
+from app.core.parser import differentiate, expr_to_latex, make_function, parse_expression
 from app.solvers._common import format_num
 
 MAX_VARIABLES = 6
@@ -179,7 +179,7 @@ def jacobian_matrix(expressions: Sequence[sp.Expr], variables: Sequence[str]) ->
     """Symbolic Jacobian ``J[i, j] = d f_i / d x_j``."""
     symbols = [sp.Symbol(name) for name in variables]
     return sp.Matrix(
-        [[sp.diff(expression, symbol) for symbol in symbols] for expression in expressions]
+        [[differentiate(expression, symbol) for symbol in symbols] for expression in expressions]
     )
 
 

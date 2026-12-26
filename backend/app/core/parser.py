@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 import sympy as sp
-from scipy.special import gamma
+from scipy.special import gamma, polygamma
 from sympy.core.function import AppliedUndef
 from sympy.parsing.sympy_parser import (
     convert_xor,
@@ -127,6 +127,7 @@ _FUNCTION_NAMES: tuple[str, ...] = (
 # Aliases students expect: e/pi constants, ln = natural log, log10.
 _CONSTANT_NAMES: dict[str, str] = {"pi": "pi", "E": "E", "e": "E"}
 _EXTRA_FUNCTIONS: dict[str, Callable[..., Any]] = {
+    "abs": sp.Abs,
     "ln": sp.log,
     "log10": lambda arg: sp.log(arg, 10),
 }
@@ -344,6 +345,36 @@ def _guard_numeric_explosion(text: str) -> None:
         )
 
 
+def _multiply_before_brackets(text: str, variables: Sequence[str]) -> str:
+    """Read ``x(x - 1)`` as ``x*(x - 1)``; the parser would call ``x`` as a function."""
+    names = sorted({*variables, *_CONSTANT_NAMES}, key=len, reverse=True)
+    pattern = rf"(?<![A-Za-z_])({'|'.join(map(re.escape, names))})\s*\("
+    return re.sub(pattern, r"\1*(", text)
+
+
+def _misspelled_call(text: str, variables: Sequence[str]) -> ExpressionError | None:
+    """A specific message for ``sinx`` and ``xsin(x)``, else ``None``."""
+    known = {*_LOCAL_DICT, *variables}
+    functions = sorted(set(_LOCAL_DICT) - set(_CONSTANT_NAMES), key=len, reverse=True)
+    for word in re.findall(r"[A-Za-z]+\d*", text):
+        if word in known:
+            continue
+        for name in functions:
+            if word.startswith(name):
+                rest = word[len(name) :]
+                return ExpressionError(
+                    f"Could not read '{word}'.",
+                    hint=f"Functions need brackets: write {name}({rest}) instead of {word}.",
+                )
+            if word.endswith(name):
+                rest = word[: -len(name)]
+                return ExpressionError(
+                    f"Could not read '{word}'.",
+                    hint=f"Use * for products: write {rest}*{name}(...) instead of {word}(...).",
+                )
+    return None
+
+
 def parse_expression(text: str, variables: Sequence[str] = ("x",)) -> sp.Expr:
     """Safely parse ``text`` into a SymPy expression.
 
@@ -359,6 +390,7 @@ def parse_expression(text: str, variables: Sequence[str] = ("x",)) -> sp.Expr:
     """
     text = _normalize(text)
     _check_raw_text(text)
+    text = _multiply_before_brackets(text, variables)
     _guard_numeric_explosion(text)
     try:
         # The two halves of SymPy's parse_expr, with powers guarded in between.
@@ -385,6 +417,9 @@ def parse_expression(text: str, variables: Sequence[str] = ("x",)) -> sp.Expr:
     allowed_symbols = {sp.Symbol(name) for name in variables}
     unknown = sorted(str(symbol) for symbol in expr.free_symbols - allowed_symbols)
     if unknown:
+        misspelled = _misspelled_call(text, variables)
+        if misspelled is not None:
+            raise misspelled
         raise ExpressionError(
             f"Unknown symbol(s): {', '.join(unknown)}.",
             hint=f"This method expects a function of {', '.join(variables)}.",
@@ -404,6 +439,45 @@ def expr_to_latex(expr: sp.Expr) -> str:
     return str(sp.latex(expr))
 
 
+_PIECEWISE_CONSTANT = (sp.sign, sp.floor, sp.ceiling)
+
+
+def is_smooth(expr: sp.Expr) -> bool:
+    """Whether ``expr`` is free of functions with corners or jumps."""
+    return not expr.has(sp.Abs, sp.Min, sp.Max, *_PIECEWISE_CONSTANT)
+
+
+def _abs_as_sign(argument: sp.Expr) -> sp.Expr:
+    return sp.sign(argument) * argument
+
+
+def differentiate(expr: sp.Expr, symbol: sp.Symbol, times: int = 1) -> sp.Expr:
+    """``d^times expr / d symbol^times`` in a form that can always be evaluated.
+
+    SymPy leaves the derivatives of ``Abs``, ``sign``, ``floor`` and ``ceiling``
+    unevaluated for a general symbol. Here ``|u|`` becomes ``sign(u) u`` and the
+    step functions are constants, which is the ordinary derivative everywhere
+    except at the corner or jump itself.
+    """
+    if is_smooth(expr):
+        return sp.diff(expr, symbol, times)
+
+    def fold(pick: int) -> Callable[..., sp.Expr]:
+        def combine(*args: sp.Expr) -> sp.Expr:
+            total = args[0]
+            for item in args[1:]:
+                total = (total + item + pick * _abs_as_sign(total - item)) / 2
+            return total
+
+        return combine
+
+    rewritten = expr.replace(sp.Max, fold(1)).replace(sp.Min, fold(-1))
+    rewritten = rewritten.replace(sp.Abs, _abs_as_sign)
+    constants = {atom: sp.Dummy() for atom in rewritten.atoms(*_PIECEWISE_CONSTANT)}
+    derivative = sp.diff(rewritten.xreplace(constants), symbol, times)
+    return derivative.xreplace({dummy: atom for atom, dummy in constants.items()})
+
+
 def parse_function(
     text: str,
     variables: Sequence[str] = ("x",),
@@ -416,6 +490,18 @@ def parse_function(
 
 def _numeric_factorial(value: Any) -> Any:
     return gamma(np.asarray(value, dtype=float) + 1.0)
+
+
+# Functions NumPy lacks. The last two appear in the derivative of factorial(x).
+_NUMERIC_FUNCTIONS: dict[str, Callable[..., Any]] = {
+    "factorial": _numeric_factorial,
+    "gamma": gamma,
+    "polygamma": polygamma,
+}
+
+
+def _point_text(variables: Sequence[str], args: Sequence[Any]) -> str:
+    return ", ".join(f"{name}={arg!r}" for name, arg in zip(variables, args, strict=True))
 
 
 def _to_real(value: Any) -> Any:
@@ -448,8 +534,13 @@ def make_function(
         A callable mirroring ``variables``' arity; scalar in → float out,
         array in → ``numpy.ndarray`` out.
     """
-    raw = sp.lambdify(variables, expr, modules=[{"factorial": _numeric_factorial}, "numpy"])
-    latex = expr_to_latex(expr)
+    try:
+        raw = sp.lambdify(variables, expr, modules=[_NUMERIC_FUNCTIONS, "numpy"])
+    except NotImplementedError as exc:
+        raise ExpressionError(
+            "This expression, or a derivative the method needs, cannot be evaluated numerically.",
+            hint="Use a method that needs no derivative, or a simpler expression.",
+        ) from exc
 
     def wrapped(*args: Any) -> Any:
         if len(args) != len(variables):
@@ -460,15 +551,13 @@ def make_function(
             except (ArithmeticError, ValueError, TypeError) as exc:
                 if strict:
                     raise EvaluationError(
-                        f"The expression is undefined at the given point (f = {latex}).",
+                        f"The expression is undefined at {_point_text(variables, args)}.",
                         hint="Check the domain — e.g. no division by zero, no log of a negative number.",
                     ) from exc
                 value = np.nan
         array = _to_real(value)
         if strict and not np.all(np.isfinite(array)):
-            point = ", ".join(
-                f"{name}={arg!r}" for name, arg in zip(variables, args, strict=True)
-            )
+            point = _point_text(variables, args)
             raise EvaluationError(
                 f"The expression is undefined at {point} (result is not a finite number).",
                 hint="Check the domain — e.g. division by zero or a root of a negative number.",

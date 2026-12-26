@@ -21,6 +21,8 @@ INCONCLUSIVE = "inconclusive"
 
 # Tolerance for deciding a second derivative is (numerically) zero.
 SECOND_DERIVATIVE_EPS = 1e-9
+# Roots of the slope closer than this are one repeated root.
+_ROOT_EPS = 1e-6
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,22 @@ def interpolation_polynomial(ys: np.ndarray) -> np.ndarray:
     return coefficients
 
 
+def _real_roots(roots: np.ndarray) -> list[tuple[float, bool]]:
+    """``(value, repeated)`` for each distinct real root, in ascending order.
+
+    A double root is computed as two values about ``1e-8`` apart, possibly with
+    tiny imaginary parts, so close values are merged into one.
+    """
+    real = sorted(float(root.real) for root in roots if abs(root.imag) <= _ROOT_EPS)
+    merged: list[tuple[float, bool]] = []
+    for value in real:
+        if merged and value - merged[-1][0] <= _ROOT_EPS:
+            merged[-1] = ((merged[-1][0] + value) / 2.0, True)
+        else:
+            merged.append((value, False))
+    return merged
+
+
 def find_extrema(
     xs: np.ndarray, ys: np.ndarray
 ) -> tuple[list[Extremum], np.ndarray, np.ndarray]:
@@ -63,16 +81,14 @@ def find_extrema(
 
     extrema: list[Extremum] = []
     if slope.size > 1:
-        roots = np.roots(slope[::-1])
-        for root in roots:
-            if abs(root.imag) > 1e-9:
-                continue
-            p = float(root.real)
+        for p, repeated in _real_roots(np.roots(slope[::-1])):
             if p < -1e-7 or p > (count - 1) + 1e-7:
                 continue
             value = float(np.polynomial.polynomial.polyval(p, coefficients))
             second = float(np.polynomial.polynomial.polyval(p, curvature))
-            if second > SECOND_DERIVATIVE_EPS:
+            if repeated:
+                kind = INCONCLUSIVE
+            elif second > SECOND_DERIVATIVE_EPS:
                 kind = MINIMUM
             elif second < -SECOND_DERIVATIVE_EPS:
                 kind = MAXIMUM

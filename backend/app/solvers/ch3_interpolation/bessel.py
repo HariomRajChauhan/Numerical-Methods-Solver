@@ -33,6 +33,7 @@ from app.solvers.ch3_interpolation._central import (
     bessel_formula_latex,
     bessel_region_warning,
     center_field,
+    limited_order_warning,
     order_field,
     side_points,
     target_evaluation_latex,
@@ -174,6 +175,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     warnings.extend(extrapolation_warnings(targets, xs))
     first_p = (targets[0] - base) / step if step else 0.0
     warnings.extend(bessel_region_warning(first_p))
+    warnings.extend(limited_order_warning(2 * side + 1, size, order, bessel=True))
 
     steps: list[Step] = [
         Step(

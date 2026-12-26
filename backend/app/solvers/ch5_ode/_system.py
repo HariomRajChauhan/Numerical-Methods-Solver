@@ -43,6 +43,7 @@ from app.solvers.ch5_ode._ivp import (
     DIVERGENCE_BOUND,
     MAX_STEPS,
 )
+from app.solvers.ch5_ode._targets import check_targets
 
 ExactFunction = Callable[[float], float]
 Component = Callable[..., float]
@@ -255,6 +256,9 @@ def prepare_system(
     decimals = int(inputs.get("decimal_precision", 6))
     exact_funcs = _exact_functions(inputs.get("exact_solutions"), x_name, var_names, decimals)
     targets = [] if inputs.get("targets") is None else [float(v) for v in inputs["targets"]]
+
+    if n:
+        check_targets(targets, x0, x_end)
 
     return SystemIVP(
         funcs=funcs,
@@ -1062,8 +1066,9 @@ def divergence_system_response(
         tables=[solution_table_system(ivp, steps)],
         plot=system_plot(ivp, steps, title="Diverged solution"),
         warnings=[
-            f"The solution diverged at step {step_index} "
-            f"(x = {format_num(bad, ivp.decimals)}). Reduce the step size h.",
+            f"The solution diverged at step {step_index} (x = {bad:.6g}). Try a smaller h; "
+            "if it still diverges there, the equations may be undefined at that point or the "
+            "true solution may itself become infinite.",
             *ivp.notices,
         ],
     )

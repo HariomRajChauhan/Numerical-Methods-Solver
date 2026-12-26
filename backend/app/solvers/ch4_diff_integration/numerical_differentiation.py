@@ -330,6 +330,16 @@ def _table_branch(
     warnings = [*dataset.notices, *extrapolation_warnings([target], xs)]
     if family == FORWARD:
         warnings.extend(forward_region_warning(result.p, len(xs)))
+    if family == CENTRAL:
+        used = len(result.differences) - 1
+        # From order 4 on, the terms a longer table would add are negligible.
+        best = min(4, 2 * ((len(xs) - 1) // 2))
+        if used < best or abs(result.p) > 0.5 + 1e-9:
+            warnings.append(
+                "The target is near an end of the table, where the central formula has few "
+                f"differences to work with (up to order {used}). The forward or backward "
+                "formula is usually more accurate here."
+            )
     if family == BACKWARD and result.p < -(len(xs) - 1) / 2.0:
         warnings.append(
             "The target lies towards the start of the table; Newton's forward "

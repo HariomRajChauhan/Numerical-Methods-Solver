@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from typing import Any
 
@@ -23,6 +24,22 @@ def to_builtin(obj: Any) -> Any:
     if isinstance(obj, np.generic):
         return obj.item()
     return obj
+
+
+_LATEX_POWER = re.compile(r"(\d)\s*\\times\s*10\^\{(-?\d+)\}")
+
+
+def plain_text(value: Any) -> Any:
+    """Rewrite LaTeX numbers (``1.5\\times 10^{-8}``) as ``1.5e-8`` in plain text.
+
+    Warnings and table cells are shown as text, not typeset. Values that are not
+    strings are returned unchanged.
+    """
+    if not isinstance(value, str) or "\\" not in value:
+        return value
+    text = _LATEX_POWER.sub(r"\1e\2", value)
+    text = text.replace(r"\text{n/a}", "n/a")
+    return text.replace(r"+\infty", "inf").replace(r"-\infty", "-inf")
 
 
 def split_points(points: Sequence[Sequence[float]]) -> tuple[list[float], list[float]]:

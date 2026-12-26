@@ -87,14 +87,14 @@ class TestTrapezoidalValues:
 
 
 class TestTrapezoidalEdges:
-    def test_swapped_limits(self) -> None:
+    def test_reversed_limits_change_the_sign(self) -> None:
         normal = run(n=4)
-        swapped = run(a=PI, b=0.0, n=4)
-        assert swapped.status == SolveStatus.CONVERGED
-        assert swapped.result["a"] == pytest.approx(0.0)
-        assert swapped.result["b"] == pytest.approx(PI)
-        assert swapped.result["value"] == pytest.approx(normal.result["value"], rel=1e-12)
-        assert any("swapped" in warning for warning in swapped.warnings)
+        backward = run(a=PI, b=0.0, n=4)
+        assert backward.status == SolveStatus.CONVERGED
+        assert backward.result["a"] == pytest.approx(PI)
+        assert backward.result["b"] == pytest.approx(0.0)
+        assert backward.result["value"] == pytest.approx(-normal.result["value"], rel=1e-12)
+        assert any("opposite sign" in warning for warning in backward.warnings)
 
     def test_equal_limits_give_zero(self) -> None:
         response = run(a=1.5, b=1.5, n=10)

@@ -47,6 +47,7 @@ from app.solvers.ch2_linear._iterative import (
     iteration_table,
     jacobi_spectral_radius,
     jacobi_sweep,
+    spectral_radius_warnings,
     stop_criterion_field,
     zero_diagonal_indices,
 )
@@ -222,11 +223,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
 
     warnings = condition_warnings(matrix) + dominance_warnings(matrix)
     radius = jacobi_spectral_radius(matrix)
-    if radius >= 1.0:
-        warnings.append(
-            f"The spectral radius of the Jacobi iteration matrix is "
-            f"{radius:.6g} >= 1, so the iteration will not converge to the solution."
-        )
+    warnings.extend(spectral_radius_warnings("Jacobi", radius, matrix))
 
     outcome = iterate(jacobi_sweep, matrix, rhs, guess, tolerance, criterion, max_iterations)
 

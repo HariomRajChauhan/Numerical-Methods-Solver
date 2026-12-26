@@ -3,19 +3,24 @@
 from __future__ import annotations
 
 import inspect
+import logging
+import math
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
 from typing import Annotated, Any
 
+import numpy as np
 from fastapi import APIRouter, Body, Request
 
 from app.core import registry
 from app.core.config import get_settings
-from app.core.errors import MethodUnavailableError, SolverTimeoutError
-from app.core.models import SolveResponse, SolverLimits
+from app.core.errors import EvaluationError, MethodUnavailableError, SolverTimeoutError
+from app.core.models import SolveResponse, SolverLimits, SolveStatus
 from app.core.rate_limit import limiter, solve_rate_limit
-from app.core.utils import to_builtin
+from app.core.utils import plain_text, to_builtin
 from app.core.validation import validate_inputs
+
+logger = logging.getLogger("nms.solve")
 
 router = APIRouter(tags=["solve"])
 
@@ -33,15 +38,43 @@ def _limits() -> SolverLimits:
     )
 
 
+def _out_of_range() -> EvaluationError:
+    return EvaluationError(
+        "The numbers in this problem are too large or too small to compute with.",
+        hint="Rescale the problem, for example by using different units.",
+    )
+
+
+def _headline_is_finite(response: SolveResponse) -> bool:
+    """Whether the first result value, shown as the answer, is a usable number."""
+    value = next(iter(response.result.values()), None)
+    return not isinstance(value, (float, np.floating)) or math.isfinite(value)
+
+
+def _as_plain_text(response: SolveResponse) -> None:
+    """Remove LaTeX from the parts of the response that are shown as text."""
+    response.warnings = [plain_text(warning) for warning in response.warnings]
+    for table in response.tables:
+        table.rows = [[plain_text(cell) for cell in row] for row in table.rows]
+
+
 def _run_solver(
     entry: registry.MethodEntry,
     inputs: dict[str, Any],
     limits: SolverLimits,
 ) -> SolveResponse:
     assert entry.solver is not None
-    response = entry.solver(inputs, limits)
+    try:
+        response = entry.solver(inputs, limits)
+    except (OverflowError, ZeroDivisionError, FloatingPointError, np.linalg.LinAlgError) as exc:
+        # Logged because a solver bug can also end here, not only extreme input.
+        logger.warning("Arithmetic failure in %s", entry.meta.id, exc_info=True)
+        raise _out_of_range() from exc
     if not isinstance(response, SolveResponse):
         response = SolveResponse.model_validate(response)
+    if response.status == SolveStatus.CONVERGED and not _headline_is_finite(response):
+        raise _out_of_range()
+    _as_plain_text(response)
     if not response.pseudocode:
         response.pseudocode = entry.meta.pseudocode
     if not response.python_source:

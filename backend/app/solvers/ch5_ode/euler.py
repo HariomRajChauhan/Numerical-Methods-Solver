@@ -86,6 +86,11 @@ def _working_steps(ivp: IVP, steps: list[IVPStep]) -> list[Step]:
 
 
 def _instability_warning(ivp: IVP, steps: list[IVPStep]) -> list[str]:
+    """Warn when a decaying solution is amplified, i.e. ``h df/dy < -2``.
+
+    For ``h df/dy > 0`` the true solution grows too, so a factor above 1 is
+    correct behaviour and not an instability.
+    """
     if ivp.dfdy is None:
         return []
     worst = 0.0
@@ -95,7 +100,7 @@ def _instability_warning(ivp: IVP, steps: list[IVPStep]) -> list[str]:
             value = float(ivp.dfdy(step.x, step.y))
         except Exception:
             continue
-        if math.isnan(value) or math.isinf(value):
+        if not math.isfinite(value) or ivp.h * value >= 0.0:
             continue
         factor = abs(1.0 + ivp.h * value)
         if factor > worst:
@@ -104,8 +109,8 @@ def _instability_warning(ivp: IVP, steps: list[IVPStep]) -> list[str]:
     if worst > 1.0:
         return [
             "Euler's method is unstable for this step: "
-            f"|1 + h·(∂f/∂y)| = {format_num(worst, 4)} > 1 near x = "
-            f"{format_num(worst_x, ivp.decimals)}. Expect growing oscillations — reduce h."
+            f"|1 + h·(∂f/∂y)| = {worst:.4g} > 1 near x = "
+            f"{worst_x:.6g}. Expect growing oscillations — reduce h."
         ]
     return []
 

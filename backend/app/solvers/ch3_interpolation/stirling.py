@@ -28,6 +28,7 @@ from app.core.registry import register
 from app.solvers._common import failed_response, format_num, precision_field
 from app.solvers.ch3_interpolation._central import (
     center_field,
+    limited_order_warning,
     order_field,
     side_points,
     stirling_center,
@@ -172,6 +173,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     warnings = [*dataset.notices, *extrapolation_warnings(targets, xs)]
     first_p = (targets[0] - base) / step if step else 0.0
     warnings.extend(stirling_region_warning(first_p))
+    warnings.extend(limited_order_warning(2 * side, size, order, bessel=False))
 
     steps: list[Step] = [
         Step(

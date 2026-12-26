@@ -20,7 +20,7 @@ import sympy as sp
 
 from app.core.errors import InvalidInputError
 from app.core.models import DataTable, InputField, PlotPayload, SelectOption
-from app.core.parser import expr_to_latex, make_function, parse_expression
+from app.core.parser import differentiate, expr_to_latex, make_function, parse_expression
 from app.solvers._common import (
     boolean_field,
     format_num,
@@ -31,6 +31,7 @@ from app.solvers._common import (
 )
 from app.solvers.ch3_interpolation._interp import targets_field
 from app.solvers.ch5_ode._ivp import MAX_SYMBOLIC_OPS, Study
+from app.solvers.ch5_ode._targets import check_targets
 
 OdeFunction = Callable[[float, float, float], float]
 ExactFunction = Callable[[float], float]
@@ -321,7 +322,7 @@ def _optional(value: Any, label: str) -> float | None:
 def _derivative(expr: sp.Expr, symbol: sp.Symbol) -> OdeFunction | None:
     """Lambdify ``df/dsymbol``, returning ``None`` if SymPy cannot differentiate."""
     try:
-        derivative = sp.diff(expr, symbol)
+        derivative = differentiate(expr, symbol)
         return make_function(derivative, ("x", "y", "z"), strict=False)
     except Exception:  # pragma: no cover - exotic expressions only
         return None
@@ -459,6 +460,7 @@ def prepare_bvp(inputs: dict[str, Any]) -> BVP:
     targets = [
         _finite(value, "targets") for value in (inputs.get("targets") or [])
     ]
+    check_targets(targets, a, b)
     s1 = _optional(inputs.get("s1"), "s1")
     s2 = _optional(inputs.get("s2"), "s2")
     if s1 is not None and s2 is not None and s1 == s2:

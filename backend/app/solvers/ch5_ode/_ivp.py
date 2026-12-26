@@ -28,7 +28,7 @@ from app.core.models import (
     SolveStatus,
     Step,
 )
-from app.core.parser import make_function, parse_expression
+from app.core.parser import differentiate, make_function, parse_expression
 from app.solvers._common import (
     boolean_field,
     failed_response,
@@ -38,6 +38,7 @@ from app.solvers._common import (
     precision_field,
 )
 from app.solvers.ch3_interpolation._interp import targets_field
+from app.solvers.ch5_ode._targets import check_targets
 
 # Safety budget shared by every Chapter 5 IVP method.
 MAX_STEPS: int = 10_000
@@ -202,7 +203,7 @@ def prepare_ivp(inputs: dict[str, Any], method_id: str) -> IVP | SolveResponse:
 
     dfdy: OdeFunction | None = None
     try:
-        dfdy_expr = sp.diff(expr, sp.Symbol("y"))
+        dfdy_expr = differentiate(expr, sp.Symbol("y"))
         dfdy = make_function(dfdy_expr, ("x", "y"), strict=False)
     except Exception:  # pragma: no cover - numeric-only fallback
         dfdy = None
@@ -221,6 +222,7 @@ def prepare_ivp(inputs: dict[str, Any], method_id: str) -> IVP | SolveResponse:
             f, expr, x0, y0, x_end, 0.0, 0, decimals, exact, exact_expr, targets, dfdy, notices
         )
 
+    check_targets(targets, x0, x_end)
     direction = 1.0 if x_end > x0 else -1.0
     step_mode = str(inputs.get("step_mode", "step"))
     if step_mode == "steps":
@@ -721,6 +723,14 @@ def degenerate_response(method_id: str, ivp: IVP) -> SolveResponse:
     )
 
 
+def _undefined_at(ivp: IVP, x: float, y: float) -> bool:
+    """Whether the slope ``f(x, y)`` does not exist at the last good point."""
+    try:
+        return not math.isfinite(float(ivp.f(x, y)))
+    except Exception:
+        return True
+
+
 def divergence_response(
     method_id: str,
     ivp: IVP,
@@ -728,14 +738,33 @@ def divergence_response(
     step_index: int,
 ) -> SolveResponse:
     bad = ivp.x0 + step_index * ivp.h
-    message = (
-        f"The solution diverged at step {step_index} "
-        f"(x = {format_num(bad, ivp.decimals)}): |y| left the finite range of the "
-        "method. The step size is too large for this problem — reduce h."
-    )
+    last = steps[-1]
+    undefined = _undefined_at(ivp, last.x, last.y)
+    if undefined:
+        message = (
+            f"f(x, y) is not defined at x = {last.x:.6g}, y = {last.y:.6g}, so step "
+            f"{step_index} cannot be taken. Check the initial point and the domain of f."
+        )
+        step = Step(
+            title="f(x, y) is undefined",
+            latex=rf"f({format_num(last.x, ivp.decimals)},\, {format_num(last.y, ivp.decimals)})"
+            r"\ \text{is undefined}",
+            note="The slope is needed at this point to take the next step.",
+        )
+    else:
+        message = (
+            f"The solution diverged at step {step_index} "
+            f"(x = {bad:.6g}): |y| left the finite range of the method. Try a smaller h; "
+            "if it still diverges there, the true solution may itself become infinite."
+        )
+        step = Step(
+            title="Divergence",
+            latex=rf"y \to \pm\infty \ \text{{near}}\ x = {format_num(bad, ivp.decimals)}",
+            note="The numerical solution left the finite range of the method.",
+        )
     return SolveResponse(
         method=method_id,
-        status=SolveStatus.DIVERGED,
+        status=SolveStatus.FAILED if undefined else SolveStatus.DIVERGED,
         result={
             "x0": ivp.x0,
             "y0": ivp.y0,
@@ -744,13 +773,7 @@ def divergence_response(
             "diverged_at_x": bad,
             "steps_completed": len(steps) - 1,
         },
-        steps=[
-            Step(
-                title="Divergence",
-                latex=rf"y \to \pm\infty \ \text{{near}}\ x = {format_num(bad, ivp.decimals)}",
-                note="The numerical solution left the finite range of the method.",
-            )
-        ],
+        steps=[step],
         tables=[solution_table(steps, ivp.decimals)],
         plot=ivp_plot(ivp, steps, title="Diverged solution"),
         warnings=[message, *ivp.notices],

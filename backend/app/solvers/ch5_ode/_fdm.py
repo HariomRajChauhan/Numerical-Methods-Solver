@@ -525,11 +525,17 @@ def _sweep_rows(
 def coefficient_rows(
     bvp: BVP, xs: list[float], ys: list[float], h: float
 ) -> list[tuple[int, float, float, float, float]]:
-    """The ``(lower, diagonal, upper, right)`` coefficients for each unknown row."""
-    if bvp.linearity is not None:
-        lower, diag, upper, rhs = _linear_system(bvp, xs, h)
-    else:
-        lower, diag, upper, rhs, _ = _newton_system(bvp, xs, ys, h)
+    """The ``(lower, diagonal, upper, right)`` coefficients for each unknown row.
+
+    Empty when they cannot be evaluated; the failed run already says why.
+    """
+    try:
+        if bvp.linearity is not None:
+            lower, diag, upper, rhs = _linear_system(bvp, xs, h)
+        else:
+            lower, diag, upper, rhs, _ = _newton_system(bvp, xs, ys, h)
+    except _FDMFailure:
+        return []
     return [
         (row + 1, lower[row], diag[row], upper[row], rhs[row])
         for row in range(len(diag))

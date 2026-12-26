@@ -75,11 +75,11 @@ class TestSimpson13Edges:
         response = run(n=1)
         assert response.status == SolveStatus.FAILED
 
-    def test_swapped_limits(self) -> None:
+    def test_reversed_limits_change_the_sign(self) -> None:
         normal = run(n=4)
-        swapped = run(a=PI, b=0.0, n=4)
-        assert swapped.result["value"] == pytest.approx(normal.result["value"], rel=1e-12)
-        assert any("swapped" in warning for warning in swapped.warnings)
+        backward = run(a=PI, b=0.0, n=4)
+        assert backward.result["value"] == pytest.approx(-normal.result["value"], rel=1e-12)
+        assert any("opposite sign" in warning for warning in backward.warnings)
 
     def test_equal_limits_give_zero(self) -> None:
         response = run(a=2.0, b=2.0, n=4)

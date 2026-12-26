@@ -2,7 +2,7 @@
 
 Private module (leading underscore) so the auto-loader skips it. It holds the
 composite-weight builders, node evaluation, the SymPy exact value, the
-numerical error-bound estimate, the drawing of trapezoids / quadratic / cubic
+theoretical error bound, the drawing of trapezoids / quadratic / cubic
 pieces and the optional convergence study shared by the trapezoidal, Simpson
 1/3 and Simpson 3/8 solvers.
 """
@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+import sympy as sp
 
 from app.core.errors import InvalidInputError
 from app.core.models import (
@@ -29,7 +30,7 @@ from app.core.models import (
     SolveStatus,
     Step,
 )
-from app.core.parser import make_function, parse_expression
+from app.core.parser import is_smooth, make_function, parse_expression
 from app.solvers._common import (
     boolean_field,
     failed_response,
@@ -129,6 +130,15 @@ SIMPSON38_RULE = Rule(
 )
 
 
+# Limits for the symbolic error bound and for the search between the nodes.
+_MAX_DERIVATIVE_OPS = 4000
+_DERIVATIVE_SAMPLES = 2001
+_SCAN_POINTS = 1025
+_MAX_PEAKS = 20
+# |f| ~ 1/distance^q has a divergent integral for q >= 1 (0.95 allows for rounding).
+_DIVERGENT_RATE = 0.95
+
+
 # ---------------------------------------------------------------------------
 # Weights
 # ---------------------------------------------------------------------------
@@ -167,8 +177,6 @@ def factor(rule: Rule, h: float) -> float:
 
 def symbolic_integral(expr: Any, a: float, b: float) -> float | None:
     """Exact definite integral via SymPy, or ``None`` when it is not available."""
-    import sympy as sp
-
     x = sp.Symbol("x")
     try:
         result = sp.integrate(expr, (x, sp.Float(a), sp.Float(b)))
@@ -195,33 +203,51 @@ def reference_integral(f: Evaluator, a: float, b: float) -> float | None:
     return value if math.isfinite(value) else None
 
 
-def numeric_derivative_max(
-    f: Evaluator,
-    a: float,
-    b: float,
-    order: int,
-    *,
-    samples: int = 501,
-) -> float | None:
-    """Estimate ``max |f^(order)|`` on ``[a, b]`` by finite differences."""
-    grid = np.linspace(a, b, samples)
-    values = np.array([float(f(x)) for x in grid], dtype=float)
-    if not np.all(np.isfinite(values)):
+def derivative_max(expr: Any, a: float, b: float, order: int) -> float | None:
+    """``max |f^(order)|`` on ``[a, b]`` from the symbolic derivative.
+
+    Differentiating samples numerically amplifies round-off by ``1/dx^order``,
+    which used to give bounds millions of times too large. ``None`` means there
+    is no finite maximum (a corner, or an unbounded derivative) or that the
+    derivative is too large to build.
+    """
+    if not is_smooth(expr):
         return None
-    derivative = values
-    for _ in range(order):
-        derivative = np.gradient(derivative, grid)
-    maximum = float(np.max(np.abs(derivative)))
+    symbol = sp.Symbol("x")
+    try:
+        for _ in range(order):
+            expr = sp.diff(expr, symbol)
+            if sp.count_ops(expr) > _MAX_DERIVATIVE_OPS:
+                return None
+        derivative = make_function(expr, ("x",), strict=False)
+        values = np.asarray(derivative(np.linspace(a, b, _DERIVATIVE_SAMPLES)), dtype=float)
+    except Exception:  # SymPy can fail on unusual expressions; the bound is optional.
+        return None
+    maximum = float(np.max(np.abs(values)))
     return maximum if math.isfinite(maximum) else None
 
 
-def polynomial_derivative_max(
-    coefficients: np.ndarray, a: float, b: float, order: int
-) -> float:
-    """``max |f^(order)|`` for a fitted polynomial on ``[a, b]``."""
-    derivative = np.polyder(coefficients, order)
-    grid = np.linspace(a, b, 501)
-    return float(np.max(np.abs(np.polyval(derivative, grid))))
+def table_derivative_max(ys: np.ndarray, h: float, order: int) -> float | None:
+    """``max |f^(order)|`` estimated as ``max |Delta^order y| / h^order``.
+
+    ``None`` when the table has too few points for a difference of that order.
+    """
+    if len(ys) <= order:
+        return None
+    return float(np.max(np.abs(np.diff(ys, order)))) / abs(h) ** order
+
+
+def missing_bound_step(order: int) -> Step:
+    """Says why no error bound is shown, instead of leaving it out silently."""
+    return Step(
+        title="Theoretical error bound",
+        latex=rf"M_{{{order}}} = \max |f^{{({order})}}|\ \text{{is not available}}",
+        note=(
+            f"The bound needs a finite derivative of order {order} on the whole interval. "
+            "It does not exist where f has a corner or a vertical tangent, and a short "
+            "table does not have enough points to estimate it."
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -505,6 +531,16 @@ class Prepared:
     notices: list[str] = field(default_factory=list)
 
 
+def reversed_limits_notice(a: float, b: float) -> list[str]:
+    """A note for ``a > b``; the integral then has the opposite sign."""
+    if a <= b:
+        return []
+    return [
+        "The lower limit is greater than the upper limit, so h is negative and the "
+        "integral has the opposite sign to the one taken from b to a."
+    ]
+
+
 def _prepare(
     inputs: dict[str, Any], decimals: int, method_id: str
 ) -> Prepared | SolveResponse:
@@ -531,9 +567,7 @@ def _prepare(
         raise InvalidInputError("A function expression is required for the function input type.")
     a = float(inputs.get("a", 0.0))
     b = float(inputs.get("b", 1.0))
-    if a > b:
-        a, b = b, a
-        notices.append("a and b were swapped so that a < b.")
+    notices.extend(reversed_limits_notice(a, b))
     expr = parse_expression(text, ("x",))
     f = make_function(expr, ("x",), strict=False)
 
@@ -550,11 +584,12 @@ def _prepare(
                 "The step size h must be positive.",
                 hint="Use a step such as 0.1 that divides [a, b].",
             )
-        n = max(1, round((b - a) / h_input))
-        if not math.isclose(n * h_input, b - a, rel_tol=1e-9, abs_tol=1e-12):
+        width = abs(b - a)
+        n = max(1, round(width / h_input))
+        if not math.isclose(n * h_input, width, rel_tol=1e-9, abs_tol=1e-12):
             notices.append(
                 f"The step h = {h_input:g} does not divide [a, b] exactly; "
-                f"n = {n} was used with h = {(b - a) / n:g}."
+                f"n = {n} was used with h = {width / n:g}."
             )
     else:
         n = int(inputs.get("n", 1))
@@ -608,6 +643,85 @@ def first_nonfinite(
     return None
 
 
+def _growth_rate(f: Evaluator, x: float, span: float) -> float:
+    """The power ``q`` in ``|f| ~ 1/|distance|^q`` next to ``x``; 0 if bounded."""
+    near, far = 1e-9 * span, 1e-8 * span
+    rate = 0.0
+    for side in (-1.0, 1.0):
+        close, away = abs(float(f(x + side * near))), abs(float(f(x + side * far)))
+        if math.isnan(close) or math.isnan(away) or away == 0.0:
+            continue
+        if math.isinf(close) or math.isinf(away):
+            return math.inf
+        if close > 0.0:
+            rate = max(rate, math.log10(close / away))
+    return rate
+
+
+def find_blow_up(f: Evaluator, a: float, b: float) -> tuple[float, float] | None:
+    """Look between the nodes for a point where ``|f|`` grows without limit.
+
+    Every peak of ``|f|`` on a fine grid is magnified. At a real peak the values
+    level off; next to a vertical asymptote they keep growing like
+    ``1/distance^q``. Returns ``(x, q)``, or ``None``.
+    """
+    low, high = min(a, b), max(a, b)
+    span = high - low
+    if 1e-9 * span <= 1e3 * np.finfo(float).eps * max(abs(low), abs(high)):
+        return None  # too narrow to magnify in double precision
+    grid = np.linspace(low, high, _SCAN_POINTS)
+    sizes = np.array([abs(float(f(float(x)))) for x in grid])
+    sizes[~np.isfinite(sizes)] = np.inf
+    typical = float(np.median(sizes))
+    peaks = [
+        i
+        for i in range(1, len(grid) - 1)
+        if sizes[i] >= sizes[i - 1] and sizes[i] >= sizes[i + 1] and sizes[i] > typical
+    ]
+    peaks.sort(key=lambda i: -sizes[i])
+    for index in peaks[:_MAX_PEAKS]:
+        left, right = float(grid[index - 1]), float(grid[index + 1])
+        x = float(grid[index])
+        while right - left > 1e-11 * span:
+            points = np.linspace(left, right, 21)
+            values = np.array([abs(float(f(float(point)))) for point in points])
+            values[np.isnan(values)] = np.inf
+            x = float(points[int(np.argmax(values))])
+            step = (right - left) / 20.0
+            left, right = max(low, x - step), min(high, x + step)
+        rate = _growth_rate(f, x, span)
+        largest = max(abs(float(f(x + side * 1e-9 * span))) for side in (-1.0, 1.0))
+        if rate > 0.1 and not largest <= 1e3 * typical:
+            return (0.0 if abs(x) < 1e-10 * span else x), rate
+    return None
+
+
+def integrand_problem(prepared: Prepared, decimals: int) -> tuple[str | None, list[str]]:
+    """``(reason the integral cannot be computed, warnings)`` for the integrand."""
+    if prepared.f is None:
+        return None, []
+    for value in prepared.xs:
+        if not math.isfinite(float(prepared.f(float(value)))):
+            return (
+                "The integrand is not finite at the node "
+                f"x = {format_num(float(value), decimals)}; the integral is singular there."
+            ), []
+    singular_x = first_nonfinite(prepared)
+    if singular_x is not None:
+        return (
+            "The integrand is not finite near "
+            f"x = {format_num(singular_x, decimals)}; it is singular on [a, b]."
+        ), []
+    blow_up = find_blow_up(prepared.f, prepared.a, prepared.b)
+    if blow_up is None:
+        return None, []
+    x, rate = blow_up
+    where = f"The integrand grows without limit near x = {x:.6g}, between the nodes"
+    if rate >= _DIVERGENT_RATE:
+        return f"{where}, so the integral does not converge and the rule cannot be used.", []
+    return None, [f"{where}. The integral converges, but this rule is inaccurate there."]
+
+
 # ---------------------------------------------------------------------------
 # Grouped sums, error bound, steps and the public entry point
 # ---------------------------------------------------------------------------
@@ -625,25 +739,30 @@ def composite_value(f: Evaluator, a: float, b: float, n: int, rule: Rule) -> flo
 
 
 def _error_bound(prepared: Prepared, rule: Rule) -> float | None:
-    """Estimate ``(b-a) h^p / coeff * max|f^(p)|`` (``M`` sampled numerically)."""
-    derivative_max: float | None
-    if prepared.f is not None:
-        derivative_max = numeric_derivative_max(
-            prepared.f, prepared.a, prepared.b, rule.derivative_order
-        )
+    """``|b-a| h^p / coeff * max|f^(p)|``."""
+    return error_bound(prepared, rule.error_coefficient, rule.derivative_order)
+
+
+def error_bound(prepared: Prepared, coefficient: float, order: int) -> float | None:
+    """The composite-rule bound ``coefficient |b-a| h^order max|f^(order)|``."""
+    if prepared.expr is not None:
+        largest = derivative_max(prepared.expr, prepared.a, prepared.b, order)
     else:
-        coefficients = np.polyfit(prepared.xs, prepared.ys, len(prepared.xs) - 1)
-        derivative_max = polynomial_derivative_max(
-            coefficients, prepared.a, prepared.b, rule.derivative_order
-        )
-    if derivative_max is None:
+        largest = table_derivative_max(prepared.ys, prepared.h, order)
+    if largest is None:
         return None
-    return (
-        rule.error_coefficient
-        * (prepared.b - prepared.a)
-        * prepared.h ** rule.derivative_order
-        * derivative_max
+    return coefficient * abs(prepared.b - prepared.a) * abs(prepared.h) ** order * largest
+
+
+def bound_note(order: int, prepared: Prepared) -> str:
+    """How ``M`` was found for the error bound."""
+    source = (
+        f"is estimated from the differences of order {order} of the table, so the bound "
+        "is itself an estimate."
+        if prepared.expr is None
+        else "is the largest sampled value of the exact derivative on the interval."
     )
+    return rf"$M_{{{order}}} = \max |f^{{({order})}}|$ {source}"
 
 
 def _grouped_inner(rule: Rule, ys: np.ndarray, decimals: int) -> str:
@@ -739,16 +858,14 @@ def _build_steps(
             Step(
                 title="Theoretical error bound",
                 latex=(
-                    rf"|E| \le {rule.error_coefficient_latex}\,(b-a)\,h^{{{rule.derivative_order}}}"
+                    rf"|E| \le {rule.error_coefficient_latex}\,|b-a|\,|h|^{{{rule.derivative_order}}}"
                     rf"\,M_{{{rule.derivative_order}}} \approx {format_num(bound, decimals)}"
                 ),
-                note=(
-                    rf"$M_{{{rule.derivative_order}}} = \max |f^{{({rule.derivative_order})}}|$ "
-                    "is estimated numerically from samples of the integrand, so the bound "
-                    "is itself an estimate."
-                ),
+                note=bound_note(rule.derivative_order, prepared),
             )
         )
+    else:
+        steps.append(missing_bound_step(rule.derivative_order))
     steps.append(
         Step(
             title="Result",
@@ -814,25 +931,10 @@ def solve_quadrature(
     if prepared.n == 0:
         return _degenerate_response(method_id, prepared, notices, decimals)
 
-    singular_x = first_nonfinite(prepared)
-    if singular_x is not None:
-        assert prepared.f is not None  # guaranteed by first_nonfinite
-        node = None
-        for value in prepared.xs:
-            if not math.isfinite(float(prepared.f(float(value)))):
-                node = float(value)
-                break
-        if node is not None:
-            message = (
-                "The integrand is not finite at the node "
-                f"x = {format_num(node, decimals)}; the integral is singular there."
-            )
-        else:
-            message = (
-                "The integrand is not finite near "
-                f"x = {format_num(singular_x, decimals)}; it is singular on [a, b]."
-            )
-        return failed_response(method_id, message, warnings=notices)
+    problem, cautions = integrand_problem(prepared, decimals)
+    if problem is not None:
+        return failed_response(method_id, problem, warnings=notices)
+    notices.extend(cautions)
 
     failure = constraint_failure(rule, prepared.n, method_id)
     if failure is not None:

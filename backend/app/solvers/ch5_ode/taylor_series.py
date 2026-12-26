@@ -25,7 +25,7 @@ from app.core.models import (
     SolveStatus,
     Step,
 )
-from app.core.parser import make_function
+from app.core.parser import differentiate, make_function
 from app.core.registry import register
 from app.solvers._common import failed_response, format_num
 from app.solvers.ch5_ode._ivp import (
@@ -72,7 +72,7 @@ def _derivatives(f: sp.Expr, order: int) -> list[sp.Expr]:
     derivatives = [f]
     current = f
     for _ in range(2, order + 1):
-        current = sp.diff(current, x) + sp.diff(current, y) * f
+        current = differentiate(current, x) + differentiate(current, y) * f
         derivatives.append(sp.expand(current))
     return derivatives
 

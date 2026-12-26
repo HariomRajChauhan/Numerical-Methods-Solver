@@ -43,8 +43,9 @@ from app.solvers._common import (
 )
 from app.solvers.ch4_diff_integration._quadrature import (
     Prepared,
-    first_nonfinite,
+    integrand_problem,
     reference_integral,
+    reversed_limits_notice,
     summary_table,
     symbolic_integral,
 )
@@ -162,10 +163,7 @@ def _prepare_function(
         raise InvalidInputError("A function expression is required.")
     a = float(inputs.get("a", 0.0))
     b = float(inputs.get("b", 1.0))
-    notices: list[str] = []
-    if a > b:
-        a, b = b, a
-        notices.append("a and b were swapped so that a < b.")
+    notices = reversed_limits_notice(a, b)
     expr = parse_expression(text, ("x",))
     f = make_function(expr, ("x",), strict=False)
     return Prepared(
@@ -496,14 +494,10 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
             or ["The interval is degenerate (a = b), so the integral is exactly 0."],
         )
 
-    singular_x = first_nonfinite(prepared)
-    if singular_x is not None:
-        return failed_response(
-            method_id,
-            "The integrand is not finite near "
-            f"x = {format_num(singular_x, decimals)}; it is singular on [a, b].",
-            warnings=notices,
-        )
+    problem, cautions = integrand_problem(prepared, decimals)
+    if problem is not None:
+        return failed_response(method_id, problem, warnings=notices)
+    notices.extend(cautions)
 
     rows, table, converged_level = _trapezoid_rows(
         prepared.f, prepared.a, prepared.b, max_levels, tolerance
@@ -528,7 +522,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     if converged_level is None:
         status = SolveStatus.MAX_ITER
         notices.append(
-            f"The tolerance {format_num(tolerance, decimals)} was not reached within "
+            f"The tolerance {tolerance:g} was not reached within "
             f"{max_levels} levels; the best value from level {max_levels} is reported."
         )
     else:

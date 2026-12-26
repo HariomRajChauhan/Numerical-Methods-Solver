@@ -15,6 +15,7 @@ import numpy as np
 
 from app.core.models import (
     Chapter,
+    DataTable,
     ErrorInfo,
     InputField,
     MethodMeta,
@@ -384,6 +385,7 @@ def failed_response(
     *,
     steps: list[Step] | None = None,
     result: dict[str, Any] | None = None,
+    tables: list[DataTable] | None = None,
     plot: PlotPayload | None = None,
     errors: ErrorInfo | None = None,
     warnings: list[str] | None = None,
@@ -399,6 +401,7 @@ def failed_response(
         status=SolveStatus.FAILED,
         result=result or {},
         steps=steps or [],
+        tables=tables or [],
         plot=plot or PlotPayload(),
         errors=errors or ErrorInfo(),
         warnings=[message, *(warnings or [])],

@@ -43,6 +43,7 @@ from app.solvers._common import (
     stop_reached,
     tolerance_field,
 )
+from app.solvers.ch1_nonlinear._bracket import discontinuity_message, find_discontinuity
 
 _MAX_SECANT_LINES = 6
 _STALL_LIMIT = 25
@@ -290,7 +291,11 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
         rows.append([k, a, b, c, fa, fb, fc, last_error])
         secant_data.append((a, fa, b, fb, c))
 
-        if fa * fc < 0:
+        if fc == 0.0:
+            decision = r"f(c_k) = 0 \;\Rightarrow\; c_k \text{ is the root}"
+            note = "c is exactly the root, so the search stops."
+            new_b, new_fb = b, fb
+        elif fa * fc < 0:
             decision = r"f(a_k)\,f(c_k) < 0 \;\Rightarrow\; \text{root in } [a_k,\,c_k]"
             note = "Root is in the left part, so b <- c."
             new_b, new_fb = c, fc
@@ -329,6 +334,38 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
 
         a, fa, b, fb = new_a, new_fa, new_b, new_fb
         prev = c
+
+    jump = (
+        None
+        if converged and f(root) == 0.0
+        else find_discontinuity(f, left_bracket, right_bracket, max(abs(f(a0)), abs(f(b0))))
+    )
+    if jump is not None:
+        return failed_response(
+            META.id,
+            discontinuity_message(jump),
+            steps=[
+                *steps,
+                Step(
+                    title="Not a root",
+                    latex=(
+                        f"f({format_num(left_bracket, decimals)}) = "
+                        f"{format_num(f(left_bracket), decimals)},\\quad "
+                        f"f({format_num(right_bracket, decimals)}) = "
+                        f"{format_num(f(right_bracket), decimals)}"
+                    ),
+                    note="f changes sign on this interval without being zero.",
+                ),
+            ],
+            result={
+                "discontinuity_at": jump,
+                "iterations": iterations_used if converged else max_iterations,
+                "final_interval": [left_bracket, right_bracket],
+            },
+            tables=[DataTable(title="False position iterations", columns=columns, rows=rows)],
+            plot=_build_plot(f_plot, expression, a0, b0, None, secant_data, decimals),
+            warnings=warnings,
+        )
 
     if not converged and (a_stall >= _STALL_LIMIT or b_stall >= _STALL_LIMIT):
         warnings.append(
@@ -404,7 +441,7 @@ def _build_plot(
     expression: Any,
     a: float,
     b: float,
-    root: float,
+    root: float | None,
     secant_data: list[tuple[float, float, float, float, float]],
     decimals: int,
 ) -> PlotPayload:
@@ -425,7 +462,8 @@ def _build_plot(
                 "iterates",
             )
         )
-    traces.append(marker_trace(root, _marker_y(f_plot, root), "root"))
+    if root is not None:
+        traces.append(marker_trace(root, _marker_y(f_plot, root), "root"))
     layout: dict[str, Any] = {
         "title": {"text": f"False position on [{format_num(a, decimals)}, {format_num(b, decimals)}]"},
         "xaxis": {"title": {"text": "x"}, "zeroline": True},

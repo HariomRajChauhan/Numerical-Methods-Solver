@@ -30,7 +30,7 @@ from app.core.models import (
     SolveStatus,
     Step,
 )
-from app.core.parser import expr_to_latex, make_function, parse_expression
+from app.core.parser import differentiate, expr_to_latex, make_function, parse_expression
 from app.core.registry import register
 from app.solvers._common import (
     estimate_order,
@@ -203,7 +203,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
     if manual:
         dexpr = parse_expression(str(derivative_text), ("x",))
     else:
-        dexpr = sp.diff(expression, symbol)
+        dexpr = differentiate(expression, symbol)
 
     f = make_function(expression, ("x",), strict=True)
     df = make_function(dexpr, ("x",), strict=True)

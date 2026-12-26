@@ -18,6 +18,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+import sympy as sp
+
 from app.core.errors import InvalidInputError, NMSBaseError
 from app.core.models import (
     Chapter,
@@ -32,7 +34,7 @@ from app.core.models import (
     SolveStatus,
     Step,
 )
-from app.core.parser import expr_to_latex, make_function, parse_expression
+from app.core.parser import differentiate, expr_to_latex, make_function, parse_expression
 from app.core.registry import register
 from app.solvers._common import (
     boolean_field,
@@ -68,6 +70,7 @@ _RUNNERS: dict[str, Callable[[dict[str, Any], SolverLimits], SolveResponse]] = {
     "newton_raphson": _newton_solve,
     "fixed_point": _fixed_point_solve,
 }
+_POLISH_STEPS = 20
 # Column index of the "next iterate" in each method's first data table.
 _ITERATE_INDEX: dict[str, int] = {
     "bisection": 3,
@@ -420,6 +423,30 @@ def _reference_root(outcomes: list[_Outcome], fallback: float) -> float:
     return best.root if best.root is not None else fallback
 
 
+def _polish_root(expression: sp.Expr, start: float) -> float:
+    """Sharpen the reference root to working precision with a few Newton steps.
+
+    Measuring errors against the best *computed* root made that method's own
+    error exactly 0. ``start`` is returned when the steps do not stay close to it.
+    """
+    f = make_function(expression, ("x",), strict=False)
+    try:
+        slope = make_function(differentiate(expression, sp.Symbol("x")), ("x",), strict=False)
+    except NMSBaseError:
+        return start
+    x, size = start, _safe_value(f, start)
+    for _ in range(_POLISH_STEPS):
+        gradient = _safe_value(slope, x)
+        if not size or not gradient:
+            break
+        candidate = x - size / gradient
+        value = _safe_value(f, candidate)
+        if value is None or abs(value) >= abs(size):
+            break
+        x, size = candidate, value
+    return x if abs(x - start) <= 1e-2 * max(1.0, abs(start)) else start
+
+
 def _build_plot(outcomes: list[_Outcome], reference: float) -> PlotPayload:
     """Semilog error-versus-iteration plot, one line per method."""
     traces: list[dict[str, Any]] = []
@@ -508,7 +535,7 @@ def solve(inputs: dict[str, Any], limits: SolverLimits) -> SolveResponse:
             value = _safe_value(f_plot, outcome.root)
             outcome.residual = abs(value) if value is not None else None
 
-    reference = _reference_root(outcomes, x0)
+    reference = _polish_root(expression, _reference_root(outcomes, x0))
     for outcome in outcomes:
         if outcome.root is not None:
             outcome.error = abs(outcome.root - reference)
