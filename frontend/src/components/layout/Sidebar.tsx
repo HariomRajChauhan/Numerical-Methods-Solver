@@ -292,9 +292,11 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                   style={{ width: `${percent}%` }}
                 />
               </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-[color:var(--color-ink-muted)]">
-                {total - available} syllabus method{total - available === 1 ? "" : "s"} coming soon
-              </p>
+              {total > available && (
+                <p className="mt-2 text-[11px] leading-relaxed text-[color:var(--color-ink-muted)]">
+                  {total - available} syllabus method{total - available === 1 ? "" : "s"} coming soon
+                </p>
+              )}
             </div>
           </div>
 

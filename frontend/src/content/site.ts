@@ -183,7 +183,7 @@ export const site = {
         {
           heading: "Availability of methods",
           paragraphs: [
-            "Some catalogue entries are marked coming soon. Their theory and pseudocode can be read, but solving them is unavailable and the API returns method_unavailable.",
+            "Every method in the catalogue can currently be solved. If a method is later added or withdrawn and is marked coming soon, its theory and pseudocode can still be read, but it cannot be solved until it is available.",
           ],
         },
         {

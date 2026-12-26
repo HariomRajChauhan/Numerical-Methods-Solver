@@ -204,10 +204,6 @@ export function AboutPage() {
               <Icon name="check" size={14} className="mt-0.5 shrink-0 text-emerald-500" />
               Report downloads re-run the solver, so the numbers always match the screen.
             </li>
-            <li className="flex gap-2">
-              <Icon name="check" size={14} className="mt-0.5 shrink-0 text-emerald-500" />
-              Coming-soon chapters already include readable theory and pseudocode for revision.
-            </li>
           </ul>
         </section>
       </div>
