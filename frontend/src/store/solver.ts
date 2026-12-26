@@ -46,6 +46,8 @@ interface SolverState {
   status: "idle" | "loading" | "error" | "done";
   response?: SolveResponse;
   error?: ApiError;
+  /** The inputs that produced `response`; the form may have changed since. */
+  solvedInputs?: Record<string, unknown>;
   /** Prepare the form for a method (defaults + example loading). */
   initialize: (meta: MethodMeta) => void;
   setInput: (key: string, value: unknown) => void;
@@ -53,6 +55,13 @@ interface SolverState {
   run: (meta: MethodMeta) => Promise<void>;
   clearResult: () => void;
 }
+
+/**
+ * Identifies the newest solve. Switching method, loading an example or clearing
+ * the result starts a new number, so a late answer can never appear under a
+ * problem it does not belong to.
+ */
+let currentRun = 0;
 
 export const useSolverStore = create<SolverState>()((set, get) => ({
   methodId: "",
@@ -63,6 +72,7 @@ export const useSolverStore = create<SolverState>()((set, get) => ({
 
   initialize: (meta) => {
     if (get().methodId === meta.id && get().status !== "idle") return;
+    currentRun += 1;
     set({
       methodId: meta.id,
       inputs: defaultInputs(meta),
@@ -75,20 +85,25 @@ export const useSolverStore = create<SolverState>()((set, get) => ({
   setInput: (key, value) =>
     set((state) => ({ inputs: { ...state.inputs, [key]: value } })),
 
-  loadExample: (inputs, meta) =>
+  loadExample: (inputs, meta) => {
+    currentRun += 1;
     set({
       methodId: meta.id,
       inputs: { ...defaultInputs(meta), ...inputs },
       status: "idle",
       response: undefined,
       error: undefined,
-    }),
+    });
+  },
 
   run: async (meta) => {
+    currentRun += 1;
+    const run = currentRun;
     // Shared links auto-run on page load, possibly before a sleeping Render
     // instance is ready. Wait on the shared readiness cycle rather than sending
     // solve requests that would fail during the cold start.
     const ready = await waitForBackendReady();
+    if (run !== currentRun) return;
     if (!ready) {
       set({
         status: "error",
@@ -100,9 +115,12 @@ export const useSolverStore = create<SolverState>()((set, get) => ({
 
     set({ status: "loading", error: undefined, response: undefined });
     try {
-      const response = await api.solve(meta.id, get().inputs);
-      set({ status: "done", response, error: undefined });
+      const { inputs } = get();
+      const response = await api.solve(meta.id, inputs);
+      if (run !== currentRun) return;
+      set({ status: "done", response, solvedInputs: inputs, error: undefined });
     } catch (error) {
+      if (run !== currentRun) return;
       set({
         status: "error",
         error: error instanceof ApiError ? error : new ApiError("Solving failed unexpectedly."),
@@ -111,5 +129,8 @@ export const useSolverStore = create<SolverState>()((set, get) => ({
     }
   },
 
-  clearResult: () => set({ status: "idle", response: undefined, error: undefined }),
+  clearResult: () => {
+    currentRun += 1;
+    set({ status: "idle", response: undefined, error: undefined });
+  },
 }));

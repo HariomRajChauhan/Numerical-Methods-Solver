@@ -145,7 +145,7 @@
   --color-accent: #4F46E5;
   --color-accent-hover: #4338CA;
   --color-accent-soft: #EEF0FF;
-  --color-success: #15803D;
+  --color-success: #166534;
   --color-warning: #B45309;
   --color-error: #B91C1C;
   --color-info: #1D4ED8;
@@ -225,6 +225,9 @@
   --color-accent: #8B8CF8;
   --color-accent-hover: #A5A6FA;
   --color-accent-soft: #1E2142;
+  /* Filled buttons carry white text, which needs a darker fill than accent text does. */
+  --color-accent-solid: #5B5CE2;
+  --color-accent-solid-hover: #4F46E5;
   --color-success: #4ADE80;
   --color-warning: #FBBF24;
   --color-error: #F87171;

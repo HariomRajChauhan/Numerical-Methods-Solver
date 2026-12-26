@@ -192,7 +192,7 @@ export function ChapterPage() {
               Choose a method
             </h2>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             {available} available
             {comingSoon > 0 && ` · ${comingSoon} coming soon`}
           </p>

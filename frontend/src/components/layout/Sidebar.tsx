@@ -95,7 +95,8 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
         target?.tagName === "SELECT" ||
         target?.isContentEditable === true;
       if (typing) return;
-      if (event.key.toLowerCase() === "f") {
+      // Ctrl+F / ⌘F must stay the browser's own "find in page".
+      if (event.key.toLowerCase() === "f" && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
         setFocusMode(!focusMode);
       } else if (event.key === "Escape") {
@@ -191,9 +192,18 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
     }
   }
 
+  // The desktop placeholders keep the sidebar's own width and visibility; without
+  // them they would sit beside the page on a phone and squeeze it.
+  const placeholderClass = isDrawer ? "" : `shrink-0 ${className ?? ""}`;
+  const placeholderStyle: CSSProperties | undefined = isDrawer ? undefined : { width };
+
+  if ((status === "loading" || status === "idle" || status === "error") && isHidden) {
+    return <SidebarOpenHandle />;
+  }
+
   if (status === "loading" || status === "idle") {
     return (
-      <div className="space-y-4 px-4 py-5">
+      <div className={`space-y-4 px-4 py-5 ${placeholderClass}`} style={placeholderStyle}>
         <div className="h-8 w-3/4 skeleton-shimmer rounded-control bg-line" />
         <div className="h-3 w-full skeleton-shimmer rounded-control bg-line" />
       </div>
@@ -202,7 +212,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
 
   if (status === "error") {
     return (
-      <div className="p-3">
+      <div className={`p-3 ${placeholderClass}`} style={placeholderStyle}>
         <ErrorState
           compact
           title="Navigation unavailable"
@@ -305,22 +315,26 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
             <button
               type="button"
               onClick={() => {
-                const event = new KeyboardEvent("keydown", {
-                  key: "k",
-                  ctrlKey: true,
-                  metaKey: true,
-                  bubbles: true,
-                  cancelable: true,
-                });
-                window.dispatchEvent(event);
+                if (isDrawer) onNavigate?.();
+                // After the drawer has closed and returned focus to its trigger.
+                window.setTimeout(() => {
+                  document.dispatchEvent(
+                    new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }),
+                  );
+                }, 0);
               }}
-              aria-label="Search methods (Ctrl+K / ⌘K)"
+              aria-keyshortcuts="Control+K"
               title="Search methods — Ctrl+K / ⌘K"
               className="flex w-full min-w-0 items-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2.5 text-sm text-left text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
             >
               <Icon name="search" size={16} className="text-[color:var(--color-ink-muted)]" />
-              <span className="flex-1 truncate">Search</span>
-              <kbd className="shrink-0 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] px-1 font-mono text-[10px] text-[color:var(--color-ink-muted)]">
+              <span className="flex-1 truncate">
+                Search <span className="sr-only">methods</span>
+              </span>
+              <kbd
+                aria-hidden="true"
+                className="shrink-0 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] px-1 font-mono text-[10px] text-[color:var(--color-ink-muted)]"
+              >
                 Ctrl+K
               </kbd>
             </button>
@@ -390,7 +404,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                           <span className="min-w-0 flex-1 truncate">{method.name}</span>
                           {isFavorite(id) && (
                             <Icon
-                              name="cap"
+                              name="star"
                               size={11}
                               className="shrink-0 text-amber-500"
                             />
@@ -412,30 +426,24 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                     const method = methods.find((m) => m.id === id);
                     if (!method) return null;
                     return (
-                      <li key={id}>
+                      <li key={id} className="flex items-center gap-1">
                         <NavLink
                           to={`/methods/${method.id}`}
-                          onClick={() => {
-                            toggleFavorite(id);
-                            onNavigate?.();
-                          }}
-                          className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[11px] transition text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white`}
+                          onClick={onNavigate}
+                          className="min-w-0 flex-1 truncate rounded-lg px-2.5 py-1.5 text-[11px] text-slate-600 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white"
                           title={method.name}
                         >
-                          <span className="min-w-0 flex-1 truncate">{method.name}</span>
-                          <button
-                            type="button"
-                            onClick={(event) => {
-                              event.preventDefault();
-                              event.stopPropagation();
-                              toggleFavorite(id);
-                            }}
-                            aria-label={`Remove ${method.name} from favorites`}
-                            className="shrink-0 rounded p-1 text-amber-500 hover:bg-amber-50/50"
-                          >
-                            <Icon name="cap" size={11} className="text-amber-500" />
-                          </button>
+                          {method.name}
                         </NavLink>
+                        <button
+                          type="button"
+                          onClick={() => toggleFavorite(id)}
+                          aria-label={`Remove ${method.name} from favorites`}
+                          title="Remove from favorites"
+                          className="shrink-0 rounded p-1 text-slate-500 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white"
+                        >
+                          <Icon name="close" size={11} />
+                        </button>
                       </li>
                     );
                   })}

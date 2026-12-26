@@ -33,7 +33,8 @@ export function useSidebarShortcuts({
       }
 
       // F: toggle focus mode (ignored when typing)
-      if (event.key.toLowerCase() === "f") {
+      // Ctrl+F / ⌘F must stay the browser's own "find in page".
+      if (event.key.toLowerCase() === "f" && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
         onFocusToggle();
         return;

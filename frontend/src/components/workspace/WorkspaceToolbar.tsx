@@ -16,6 +16,7 @@ interface WorkspaceToolbarProps {
   methodId: string;
   methodName: string;
   shareUrl: string;
+  /** The inputs behind the displayed result, used by the exports. */
   inputs: Record<string, unknown>;
   examples: MethodExample[];
   hasResult: boolean;

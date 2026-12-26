@@ -1,6 +1,8 @@
 import type { SolveResponse } from "../types/api";
 import { formatResultValue } from "../utils/format";
 import { ui } from "../utils/ui";
+import { MathText } from "./MathText";
+import { isTabular, ResultValue } from "./ResultValue";
 import { SolveStatusBadge } from "./StatusBadge";
 import { Icon } from "./ui/Icon";
 
@@ -42,7 +44,9 @@ export function ResultPanel({ response, precision = 6 }: ResultPanelProps) {
           {response.warnings.map((warning) => (
             <li key={warning} className="flex items-start gap-2">
               <Icon name="alert" size={15} className="mt-0.5 shrink-0" />
-              <span>{warning}</span>
+              <span>
+                <MathText text={warning} />
+              </span>
             </li>
           ))}
         </ul>
@@ -60,9 +64,9 @@ export function ResultPanel({ response, precision = 6 }: ResultPanelProps) {
             </p>
             <SolveStatusBadge status={response.status} />
           </div>
-          <p className="relative mt-2 break-all font-mono text-2xl font-semibold tracking-tight tabular-nums text-ink sm:text-3xl">
-            {formatResultValue(primary[1], precision)}
-          </p>
+          <div className="relative mt-2 break-all font-mono text-2xl font-semibold tracking-tight tabular-nums text-ink sm:text-3xl">
+            <ResultValue value={primary[1]} precision={precision} />
+          </div>
         </section>
       ) : (
         <section className={`flex flex-wrap items-center justify-between gap-2 p-4 ${ui.card}`}>
@@ -78,13 +82,15 @@ export function ResultPanel({ response, precision = 6 }: ResultPanelProps) {
             {rest.map(([key, value]) => (
               <div
                 key={key}
-                className="rounded-control border border-line bg-surface-muted px-3 py-2.5"
+                className={`rounded-control border border-line bg-surface-muted px-3 py-2.5 ${
+                  isTabular(value) ? "sm:col-span-full" : ""
+                }`}
               >
                 <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">
                   {humanize(key)}
                 </dt>
                 <dd className="mt-0.5 break-all font-mono text-sm font-medium tabular-nums text-ink">
-                  {formatResultValue(value, precision)}
+                  <ResultValue value={value} precision={precision} />
                 </dd>
               </div>
             ))}

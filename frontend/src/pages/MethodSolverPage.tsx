@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 
 import { ApiError } from "../api/client";
@@ -30,11 +31,13 @@ import { WorkspaceToolbar } from "../components/workspace/WorkspaceToolbar";
 import { useMethodMeta } from "../hooks/useMethodMeta";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { retryBackendConnection, useBackendConnectionStore } from "../store/connection";
+import { useSidebarStore } from "../store/sidebar";
 import { useSolverStore } from "../store/solver";
 import { toast } from "../store/toast";
 import type { SolveResponse } from "../types/api";
 import { chapterVisual } from "../utils/chapters";
 import { downloadText } from "../utils/download";
+import { plainText } from "../utils/format";
 import { buildShareUrl, readShareState } from "../utils/shareState";
 import { ui } from "../utils/ui";
 import { NotFoundPage } from "./NotFoundPage";
@@ -100,6 +103,7 @@ export function MethodSolverPage() {
   const appliedLocationRef = useRef<string | null>(null);
 
   const inputs = useSolverStore((state) => state.inputs);
+  const solvedInputs = useSolverStore((state) => state.solvedInputs);
   const status = useSolverStore((state) => state.status);
   const response = useSolverStore((state) => state.response);
   const solveError = useSolverStore((state) => state.error);
@@ -109,6 +113,8 @@ export function MethodSolverPage() {
   const loadExample = useSolverStore((state) => state.loadExample);
   const run = useSolverStore((state) => state.run);
   const clearResult = useSolverStore((state) => state.clearResult);
+  const favorite = useSidebarStore((state) => state.favorites.includes(methodId ?? ""));
+  const toggleFavorite = useSidebarStore((state) => state.toggleFavorite);
 
   useEffect(() => {
     if (!meta) return;
@@ -281,7 +287,7 @@ export function MethodSolverPage() {
       toast({
         tone: result.response.status === "failed" ? "error" : "info",
         title: `${method.name}: ${UNSOLVED_TITLES[result.response.status]}`,
-        message: result.response.warnings[0] ?? "See the results for details.",
+        message: plainText(result.response.warnings[0] ?? "See the results for details."),
         duration: 5200,
       });
     } else if (result.status === "done" && result.response) {
@@ -368,14 +374,25 @@ export function MethodSolverPage() {
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">{meta.summary}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setActiveTab("theory")}
-          className={`${ui.btn} hidden shrink-0 sm:inline-flex`}
-        >
-          <Icon name="book" size={15} />
-          Read theory
-        </button>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => toggleFavorite(meta.id)}
+            aria-pressed={favorite}
+            className={ui.btn}
+          >
+            <Icon name="star" size={15} className={favorite ? "fill-current text-warning" : ""} />
+            Favorite
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("theory")}
+            className={`${ui.btn} hidden sm:inline-flex`}
+          >
+            <Icon name="book" size={15} />
+            Read theory
+          </button>
+        </div>
       </header>
 
       <WorkspaceToolbar
@@ -386,7 +403,7 @@ export function MethodSolverPage() {
         methodId={meta.id}
         methodName={meta.name}
         shareUrl={shareUrl}
-        inputs={inputs}
+        inputs={solvedInputs ?? inputs}
         examples={meta.examples}
         hasResult={Boolean(response)}
         inputsCollapsed={inputsCollapsed}
@@ -401,81 +418,81 @@ export function MethodSolverPage() {
         ref={workspaceRef}
         className="method-workspace flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-0"
       >
-        {!inputsCollapsed && (
-          <aside
-            id="workspace-inputs"
-            aria-label="Inputs"
-            style={{ "--workspace-input-width": `${inputWidth}%` } as CSSProperties}
-            className="no-print min-w-0 space-y-3 lg:sticky lg:top-[7.75rem] lg:max-h-[calc(100dvh-9rem)] lg:w-[var(--workspace-input-width)] lg:shrink-0 lg:self-start lg:overflow-y-auto lg:pr-1 lg:scroll-slim"
-          >
-            <div className="space-y-3">
-              <section className={`overflow-hidden ${ui.card}`}>
-                <div className="flex items-center gap-2.5 border-b border-line px-5 py-4">
-                  <span className={`${ui.iconBox} h-8 w-8`}>
-                    <Icon name="play" size={15} />
-                  </span>
-                  <div>
-                    <h2 className="text-sm font-semibold text-ink">Problem setup</h2>
-                    <p className="text-2xs text-ink-muted">Enter the inputs, then press Solve.</p>
-                  </div>
+        {/* Hidden rather than removed, so the toolbar's Solve still has a form. */}
+        <aside
+          id="workspace-inputs"
+          aria-label="Inputs"
+          style={{ "--workspace-input-width": `${inputWidth}%` } as CSSProperties}
+          className={`${inputsCollapsed ? "hidden" : ""} no-print min-w-0 space-y-3 lg:sticky lg:top-[7.75rem] lg:max-h-[calc(100dvh-9rem)] lg:w-[var(--workspace-input-width)] lg:shrink-0 lg:self-start lg:overflow-y-auto lg:pr-1 lg:scroll-slim`}
+        >
+          <div className="space-y-3">
+            <section className={`overflow-hidden ${ui.card}`}>
+              <div className="flex items-center gap-2.5 border-b border-line px-5 py-4">
+                <span className={`${ui.iconBox} h-8 w-8`}>
+                  <Icon name="play" size={15} />
+                </span>
+                <div>
+                  <h2 className="text-sm font-semibold text-ink">Problem setup</h2>
+                  <p className="text-2xs text-ink-muted">Enter the inputs, then press Solve.</p>
                 </div>
+              </div>
 
-                <div className="p-5">
-                  {meta.status === "coming_soon" ? (
-                    <div className="space-y-4">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-panel bg-warning-soft text-warning ring-1 ring-inset ring-warning/20">
-                        <Icon name="clock" size={20} />
-                      </span>
-                      <div>
-                        <h3 className="text-sm font-semibold text-ink">Coming soon</h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                          This method is part of the syllabus and will be added in an upcoming
-                          chapter release. Its theory, formulas and pseudocode are already
-                          available in the tabs.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("theory")}
-                        className={ui.btn}
-                      >
-                        <Icon name="book" size={15} />
-                        Read the theory
-                        <Icon name="arrowRight" size={14} />
-                      </button>
+              <div className="p-5">
+                {meta.status === "coming_soon" ? (
+                  <div className="space-y-4">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-panel bg-warning-soft text-warning ring-1 ring-inset ring-warning/20">
+                      <Icon name="clock" size={20} />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-semibold text-ink">Coming soon</h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                        This method is part of the syllabus and will be added in an upcoming
+                        chapter release. Its theory, formulas and pseudocode are already
+                        available in the tabs.
+                      </p>
                     </div>
-                  ) : (
-                    <MethodForm
-                      meta={meta}
-                      inputs={inputs}
-                      status={status}
-                      error={solveError}
-                      formId="method-form"
-                      showSubmit={false}
-                      onChange={setInput}
-                      onSubmit={() => void handleSolve()}
-                      onClear={clearResult}
-                      onLoadExample={(exampleInputs) => loadExample(exampleInputs, meta)}
-                    />
-                  )}
-                </div>
-              </section>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("theory")}
+                      className={ui.btn}
+                    >
+                      <Icon name="book" size={15} />
+                      Read the theory
+                      <Icon name="arrowRight" size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <MethodForm
+                    meta={meta}
+                    inputs={inputs}
+                    status={status}
+                    error={solveError}
+                    formId="method-form"
+                    showSubmit={false}
+                    onChange={setInput}
+                    onSubmit={() => void handleSolve()}
+                    onClear={clearResult}
+                    onInvalid={() => flushSync(() => setInputsCollapsed(false))}
+                    onLoadExample={(exampleInputs) => loadExample(exampleInputs, meta)}
+                  />
+                )}
+              </div>
+            </section>
 
-              {meta.status === "available" && (
-                <div className="hidden items-start gap-2.5 rounded-panel border border-line bg-surface-muted p-3.5 text-2xs leading-relaxed text-ink-muted lg:flex">
-                  <Icon name="info" size={14} className="mt-0.5 shrink-0 text-accent-text" />
-                  <p>
-                    Use the on-screen keypad for powers, roots and functions. Press{" "}
-                    <kbd className="rounded border border-line bg-surface px-1 font-mono text-[10px] text-ink-muted">
-                      Ctrl/⌘ + ↵
-                    </kbd>{" "}
-                    to solve from anywhere in the form.
-                  </p>
-                </div>
-              )}
-            </div>
-          </aside>
-        )}
+            {meta.status === "available" && (
+              <div className="hidden items-start gap-2.5 rounded-panel border border-line bg-surface-muted p-3.5 text-2xs leading-relaxed text-ink-muted lg:flex">
+                <Icon name="info" size={14} className="mt-0.5 shrink-0 text-accent-text" />
+                <p>
+                  Use the on-screen keypad for powers, roots and functions. Press{" "}
+                  <kbd className="rounded border border-line bg-surface px-1 font-mono text-[10px] text-ink-muted">
+                    Ctrl/⌘ + ↵
+                  </kbd>{" "}
+                  to solve from anywhere in the form.
+                </p>
+              </div>
+            )}
+          </div>
+        </aside>
 
         {!inputsCollapsed && (
           <ResizeDivider

@@ -203,7 +203,7 @@ function ChapterCatalogue() {
           </h2>
         </div>
         {!loading && (
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
             {total} methods across {chapters.length} chapters
           </p>
         )}

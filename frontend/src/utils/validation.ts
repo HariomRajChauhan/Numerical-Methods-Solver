@@ -1,4 +1,5 @@
 import type { FieldType, InputField, MethodMeta } from "../types/api";
+import { listText } from "./listText";
 
 const NUMERIC_TYPES = new Set<FieldType>([
   "number",
@@ -21,7 +22,7 @@ function asNumber(value: unknown): number {
 }
 
 function parseNumberList(value: unknown): number[] | null {
-  const parts = String(value ?? "")
+  const parts = listText(value)
     .split(/[,\s;]+/)
     .map((part) => part.trim())
     .filter(Boolean);
@@ -31,7 +32,7 @@ function parseNumberList(value: unknown): number[] | null {
 }
 
 function parsePointList(value: unknown): [number, number][] | null {
-  const chunks = String(value ?? "")
+  const chunks = listText(value)
     .split(/[;\n]+/)
     .map((chunk) => chunk.trim())
     .filter(Boolean);

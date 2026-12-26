@@ -64,7 +64,8 @@ export function AppLayout() {
         target?.tagName === "SELECT" ||
         target?.isContentEditable === true;
       if (typing) return;
-      if (event.key.toLowerCase() === "f" || event.key === "Escape") {
+      const plainKey = !event.ctrlKey && !event.metaKey && !event.altKey;
+      if ((plainKey && event.key.toLowerCase() === "f") || event.key === "Escape") {
         event.preventDefault();
         setFocusMode(false);
       }
@@ -170,96 +171,81 @@ export function AppLayout() {
         />
       )}
 
-      {!focusMode ? (
-        <div className="mx-auto flex w-full max-w-[1680px]">
-          {/* Desktop sidebar — three states (managed internally by Sidebar) */}
-          <Sidebar
-            className="hidden lg:block"
-            onNavigate={() => setDrawer(false)}
-          />
+      {/* One tree for both modes: moving the Outlet would remount the page and
+          throw away whatever the student has typed. */}
+      <div className={focusMode ? "w-full" : "mx-auto flex w-full max-w-[1680px]"}>
+        {/* Desktop sidebar — three states (managed internally by Sidebar) */}
+        {!focusMode && (
+          <Sidebar className="hidden lg:block" onNavigate={() => setDrawer(false)} />
+        )}
 
-          {drawerOpen && (
-            <>
-              <div
-                role="presentation"
-                onClick={() => setDrawer(false)}
-                className="no-print fixed inset-x-0 bottom-0 top-16 z-30 bg-slate-950/40 backdrop-blur-sm lg:hidden"
-              />
-              <div
-                ref={drawerRef}
-                id="mobile-navigation"
-                role="dialog"
-                aria-modal="true"
-                aria-label="Navigation menu"
-                className="no-print fixed bottom-0 left-0 top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[86vw] flex-col overflow-hidden border-r border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xl animate-slide-in lg:hidden"
-                style={{
-                  height: "100dvh",
-                  paddingTop: "env(safe-area-inset-top)",
-                  paddingBottom: "env(safe-area-inset-bottom)",
-                }}
-              >
-                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[color:var(--color-border)] px-4 py-3">
-                  <div className="min-w-0">
-                    <p className={ui.sectionLabel}>Navigation</p>
-                    <p className="truncate text-sm font-semibold text-[color:var(--color-ink)]">
-                      Numerical Methods Solver
-                    </p>
-                  </div>
-                  <button
-                    ref={drawerCloseRef}
-                    type="button"
-                    onClick={() => setDrawer(false)}
-                    aria-label="Close navigation menu"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-[color:var(--color-ink-muted)] transition hover:bg-[color:var(--color-surface-2)] hover:text-[color:var(--color-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
-                  >
-                    <Icon name="close" size={18} />
-                  </button>
-                </div>
-                <div className="min-h-0 flex-1 overflow-hidden">
-                  <Sidebar
-                    variant="drawer"
-                    onNavigate={() => setDrawer(false)}
-                  />
-                </div>
-              </div>
-            </>
-          )}
-
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="min-w-0 flex-1 px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
-          >
-            <Suspense
-              fallback={
-                <div className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-[1760px] space-y-5 px-6 py-2">
-                  <LoadingSkeleton lines={2} />
-                  <LoadingSkeleton lines={6} />
-                </div>
-              }
+        {!focusMode && drawerOpen && (
+          <>
+            <div
+              role="presentation"
+              onClick={() => setDrawer(false)}
+              className="no-print fixed inset-x-0 bottom-0 top-16 z-30 bg-slate-950/40 backdrop-blur-sm lg:hidden"
+            />
+            <div
+              ref={drawerRef}
+              id="mobile-navigation"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation menu"
+              className="no-print fixed bottom-0 left-0 top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[86vw] flex-col overflow-hidden border-r border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xl animate-slide-in lg:hidden"
+              style={{
+                height: "100dvh",
+                paddingTop: "env(safe-area-inset-top)",
+                paddingBottom: "env(safe-area-inset-bottom)",
+              }}
             >
-              <Outlet />
-            </Suspense>
-          </main>
-        </div>
-      ) : (
-        // Focus mode: full viewport workspace, no header or sidebar.
+              <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[color:var(--color-border)] px-4 py-3">
+                <div className="min-w-0">
+                  <p className={ui.sectionLabel}>Navigation</p>
+                  <p className="truncate text-sm font-semibold text-[color:var(--color-ink)]">
+                    Numerical Methods Solver
+                  </p>
+                </div>
+                <button
+                  ref={drawerCloseRef}
+                  type="button"
+                  onClick={() => setDrawer(false)}
+                  aria-label="Close navigation menu"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-[color:var(--color-ink-muted)] transition hover:bg-[color:var(--color-surface-2)] hover:text-[color:var(--color-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+                >
+                  <Icon name="close" size={18} />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-hidden">
+                <Sidebar
+                  variant="drawer"
+                  onNavigate={() => setDrawer(false)}
+                />
+              </div>
+            </div>
+          </>
+        )}
+
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-h-dvh w-full px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8"
+          className={`px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8 ${
+            focusMode ? "min-h-dvh w-full" : "min-w-0 flex-1"
+          }`}
         >
-          <button
-            type="button"
-            onClick={() => setFocusMode(false)}
-            aria-label="Exit focus mode"
-            className="fixed right-4 top-4 z-[100] rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-xl ring-2 ring-indigo-500 transition hover:bg-slate-50 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
-          >
-            Exit focus (F or Esc)
-          </button>
+          {focusMode && (
+            <button
+              type="button"
+              onClick={() => setFocusMode(false)}
+              aria-label="Exit focus mode"
+              className="fixed right-4 top-4 z-[100] rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-xl ring-2 ring-indigo-500 transition hover:bg-slate-50 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+            >
+              Exit focus (F or Esc)
+            </button>
+          )}
           <Suspense
             fallback={
-              <div className="mx-auto min-h-dvh w-full max-w-[1760px] space-y-5 px-6 py-2">
+              <div className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-[1760px] space-y-5 px-6 py-2">
                 <LoadingSkeleton lines={2} />
                 <LoadingSkeleton lines={6} />
               </div>
@@ -268,7 +254,7 @@ export function AppLayout() {
             <Outlet />
           </Suspense>
         </main>
-      )}
+      </div>
 
       {!focusMode && <Footer onOpenShortcuts={() => setShortcutsOpen(true)} />}
 

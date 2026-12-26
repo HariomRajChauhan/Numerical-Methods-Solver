@@ -7,6 +7,7 @@ import { ui } from "../utils/ui";
 import { CopyButton } from "./CopyButton";
 import { IterationPlayer } from "./IterationPlayer";
 import { LatexView } from "./LatexView";
+import { MathText } from "./MathText";
 import { EmptyState } from "./ui/EmptyState";
 import { Icon } from "./ui/Icon";
 
@@ -151,7 +152,7 @@ export function StepsPanel({ steps }: StepsPanelProps) {
                   title={`Link to step ${number}`}
                   className={`absolute left-0 top-1 flex h-9 w-9 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] ${
                     active
-                      ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent)] text-white"
+                      ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent-solid)] text-white"
                       : "border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-accent)] hover:bg-[color:var(--color-accent-soft)]"
                   }`}
                 >
@@ -169,7 +170,9 @@ export function StepsPanel({ steps }: StepsPanelProps) {
                   }`}
                 >
                   <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-[color:var(--color-text)] transition duration-150 hover:bg-[color:var(--color-surface-2)]">
-                    <span className="min-w-0 flex-1">{step.title}</span>
+                    <span className="min-w-0 flex-1">
+                      <MathText text={step.title} />
+                    </span>
                     {active && (
                       <span className="shrink-0 rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-accent)]">
                         current
@@ -216,7 +219,7 @@ export function StepsPanel({ steps }: StepsPanelProps) {
                       </div>
                     )}
                     {step.note && (
-                      <p className="text-xs leading-relaxed text-[color:var(--color-text-muted)]">{step.note}</p>
+                      <p className="text-xs leading-relaxed text-[color:var(--color-text-muted)]"><MathText text={step.note} /></p>
                     )}
                   </div>
                 </details>

@@ -13,11 +13,21 @@ export function formatNumber(value: number, precision = 6): string {
   return fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
 }
 
+/** Solver text shown without KaTeX: `2.3\times 10^{-7}` becomes `2.3e-7`, `l_{11}` becomes `l11`. */
+export function plainText(text: string): string {
+  return text
+    .replace(/\\text\{--\}/g, "—")
+    .replace(/\\text\{([^}]*)\}/g, "$1")
+    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2")
+    .replace(/(\d)\s*\\times\s*10\^\{(-?\d+)\}/g, "$1e$2")
+    .replace(/([A-Za-z])_\{(\w+)\}/g, "$1$2");
+}
+
 export function formatCell(value: unknown, precision = 6): string {
   if (value === null || value === undefined) return "—";
   if (typeof value === "number") return formatNumber(value, precision);
   if (typeof value === "boolean") return value ? "true" : "false";
-  if (typeof value === "string") return value;
+  if (typeof value === "string") return plainText(value);
   return JSON.stringify(value);
 }
 
@@ -25,11 +35,13 @@ export function formatResultValue(value: unknown, precision = 6): string {
   if (value === null || value === undefined) return "—";
   if (typeof value === "number") return formatNumber(value, precision);
   if (Array.isArray(value)) {
-    return value.every((item) => item === null || item === undefined || typeof item !== "object")
-      ? `[${value.map((item) => formatCell(item, precision)).join(", ")}]`
-      : JSON.stringify(value);
+    return `[${value.map((item) => formatResultValue(item, precision)).join(", ")}]`;
   }
-  if (typeof value === "object") return JSON.stringify(value);
+  if (typeof value === "object") {
+    return Object.entries(value)
+      .map(([key, item]) => `${key} = ${formatResultValue(item, precision)}`)
+      .join(", ");
+  }
   return formatCell(value, precision);
 }
 

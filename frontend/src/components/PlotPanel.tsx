@@ -2,7 +2,7 @@ import { lazy, Suspense, useMemo } from "react";
 import type { Config, Data, Layout } from "plotly.js";
 
 import { buildPlotLayout, themePlotTraces } from "../design/plotTheme";
-import { resolveDark, useThemeStore } from "../store/theme";
+import { useResolvedTheme } from "../hooks/useResolvedTheme";
 import type { PlotPayload } from "../types/api";
 import { ui } from "../utils/ui";
 import { LoadingSkeleton } from "./LoadingSkeleton";
@@ -30,14 +30,17 @@ const PLOT_CONFIG: Partial<Config> = {
 
 /** Interactive Plotly graph with a shared theme, accessible palette and PNG export. */
 export function PlotPanel({ plot, title, height = 420 }: PlotPanelProps) {
-  const mode = useThemeStore((state) => state.mode);
-  const dark = resolveDark(mode);
+  const theme = useResolvedTheme();
 
-  const traces = useMemo(() => themePlotTraces(plot.traces, dark), [plot.traces, dark]);
-  const layout = useMemo(
-    () => buildPlotLayout(plot, dark, height) as Partial<Layout>,
-    [plot, dark, height],
-  );
+  // Both builders read the colour tokens of the active theme from the page, so
+  // they depend on the theme itself: light and paper differ but are both "not dark".
+  const { traces, layout } = useMemo(() => {
+    const dark = theme === "dark";
+    return {
+      traces: themePlotTraces(plot.traces, dark),
+      layout: buildPlotLayout(plot, dark, height) as Partial<Layout>,
+    };
+  }, [plot, theme, height]);
 
   if (plot.traces.length === 0) {
     return (

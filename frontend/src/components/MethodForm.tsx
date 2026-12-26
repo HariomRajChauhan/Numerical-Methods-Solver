@@ -21,6 +21,8 @@ interface MethodFormProps {
   onSubmit: () => void;
   onClear: () => void;
   onLoadExample: (inputs: MethodExample["inputs"]) => void;
+  /** Called when validation fails, before the first bad field gets focus. */
+  onInvalid?: () => void;
   /** Let a sticky workspace toolbar own the primary action. */
   showSubmit?: boolean;
   /** Lets a toolbar submit button target this form with the `form` attribute. */
@@ -114,6 +116,7 @@ export function MethodForm({
   onSubmit,
   onClear,
   onLoadExample,
+  onInvalid,
   showSubmit = true,
   formId = "method-form",
 }: MethodFormProps) {
@@ -151,6 +154,7 @@ export function MethodForm({
     const next = validateInputs(meta, inputs);
     setFieldErrors(next);
     if (Object.keys(next).length > 0) {
+      onInvalid?.();
       const firstKey = meta.input_schema.find((field) => next[field.key])?.key;
       if (!firstKey) return;
       const field = document.getElementById(`field-${firstKey}`);

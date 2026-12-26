@@ -1,6 +1,7 @@
 import { useRef } from "react";
 
 import type { InputField } from "../../types/api";
+import { listText } from "../../utils/listText";
 import { ui } from "../../utils/ui";
 import { Icon } from "../ui/Icon";
 import { FieldWrapper } from "./FieldWrapper";
@@ -35,7 +36,7 @@ function parsePoints(text: string): [number, number][] {
 /** Comma / whitespace separated numbers, or "x,y" point pairs. */
 export function ListField({ field, value, onChange, error }: ListFieldProps) {
   const isPoints = field.type === "data_points";
-  const text = String(value ?? "");
+  const text = listText(value);
   const preview = isPoints ? parsePoints(text) : parseNumbers(text);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -89,7 +90,7 @@ export function ListField({ field, value, onChange, error }: ListFieldProps) {
       <div className="mt-1">
         <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
       </div>
-      {keypad.show && <NumericKeypad onAction={keypad.handleAction} />}
+      {keypad.show && <NumericKeypad list={isPoints ? "points" : "vector"} onAction={keypad.handleAction} />}
     </FieldWrapper>
   );
 }
