@@ -3,7 +3,9 @@ import type { ChapterId } from "../types/api";
 
 export interface ChapterVisual {
   icon: IconName;
-  /** Gradient used by the chapter mark. */
+  /** The kind of problem the chapter solves, in LaTeX. */
+  problem: string;
+  /** Fill of the chapter progress bar. */
   gradient: string;
   /** Soft tinted surface for icons and badges. */
   tint: string;
@@ -13,59 +15,59 @@ export interface ChapterVisual {
   border: string;
 }
 
-const FALLBACK: ChapterVisual = {
-  icon: "book",
-  gradient: "from-indigo-500 to-violet-500",
-  tint: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300",
-  accent: "text-indigo-700 dark:text-indigo-300",
-  border: "border-indigo-200/70 dark:border-indigo-400/20",
-};
-
-/** Icons and accent colours for every syllabus chapter (stable across the app). */
+/** Icons, colours and typical problem for every syllabus chapter (stable across the app). */
 export const CHAPTER_VISUALS: Record<ChapterId, ChapterVisual> = {
   ch1_nonlinear: {
     icon: "target",
-    gradient: "from-indigo-500 to-violet-500",
-    tint: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300",
-    accent: "text-indigo-700 dark:text-indigo-300",
-    border: "border-indigo-200/70 dark:border-indigo-400/20",
+    problem: "f(x) = 0",
+    gradient: "from-[var(--ch1)] to-[var(--ch1)]",
+    tint: "bg-[color-mix(in_oklab,var(--ch1)_12%,transparent)] text-[color:var(--ch1)]",
+    accent: "text-[color:var(--ch1)]",
+    border: "border-[color-mix(in_oklab,var(--ch1)_35%,transparent)]",
   },
   ch2_linear: {
     icon: "grid",
-    gradient: "from-sky-500 to-cyan-500",
-    tint: "bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300",
-    accent: "text-sky-700 dark:text-sky-300",
-    border: "border-sky-200/70 dark:border-sky-400/20",
+    problem: "A\\mathbf{x} = \\mathbf{b}",
+    gradient: "from-[var(--ch2)] to-[var(--ch2)]",
+    tint: "bg-[color-mix(in_oklab,var(--ch2)_12%,transparent)] text-[color:var(--ch2)]",
+    accent: "text-[color:var(--ch2)]",
+    border: "border-[color-mix(in_oklab,var(--ch2)_35%,transparent)]",
   },
   ch3_interpolation: {
     icon: "chart",
-    gradient: "from-emerald-500 to-teal-500",
-    tint: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
-    accent: "text-emerald-700 dark:text-emerald-300",
-    border: "border-emerald-200/70 dark:border-emerald-400/20",
+    problem: "y \\text{ at a given } x",
+    gradient: "from-[var(--ch3)] to-[var(--ch3)]",
+    tint: "bg-[color-mix(in_oklab,var(--ch3)_12%,transparent)] text-[color:var(--ch3)]",
+    accent: "text-[color:var(--ch3)]",
+    border: "border-[color-mix(in_oklab,var(--ch3)_35%,transparent)]",
   },
   ch4_diff_integration: {
     icon: "integral",
-    gradient: "from-amber-500 to-orange-500",
-    tint: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
-    accent: "text-amber-700 dark:text-amber-300",
-    border: "border-amber-200/70 dark:border-amber-400/20",
+    problem: "\\int_a^b f(x)\\,dx",
+    gradient: "from-[var(--ch4)] to-[var(--ch4)]",
+    tint: "bg-[color-mix(in_oklab,var(--ch4)_12%,transparent)] text-[color:var(--ch4)]",
+    accent: "text-[color:var(--ch4)]",
+    border: "border-[color-mix(in_oklab,var(--ch4)_35%,transparent)]",
   },
   ch5_ode: {
     icon: "wave",
-    gradient: "from-rose-500 to-pink-500",
-    tint: "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300",
-    accent: "text-rose-700 dark:text-rose-300",
-    border: "border-rose-200/70 dark:border-rose-400/20",
+    problem: "y' = f(x,\\, y)",
+    gradient: "from-[var(--ch5)] to-[var(--ch5)]",
+    tint: "bg-[color-mix(in_oklab,var(--ch5)_12%,transparent)] text-[color:var(--ch5)]",
+    accent: "text-[color:var(--ch5)]",
+    border: "border-[color-mix(in_oklab,var(--ch5)_35%,transparent)]",
   },
   ch6_pde: {
     icon: "layers",
-    gradient: "from-fuchsia-500 to-purple-500",
-    tint: "bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/10 dark:text-fuchsia-300",
-    accent: "text-fuchsia-700 dark:text-fuchsia-300",
-    border: "border-fuchsia-200/70 dark:border-fuchsia-400/20",
+    problem: "u_{xx} + u_{yy} = 0",
+    gradient: "from-[var(--ch6)] to-[var(--ch6)]",
+    tint: "bg-[color-mix(in_oklab,var(--ch6)_12%,transparent)] text-[color:var(--ch6)]",
+    accent: "text-[color:var(--ch6)]",
+    border: "border-[color-mix(in_oklab,var(--ch6)_35%,transparent)]",
   },
 };
+
+const FALLBACK: ChapterVisual = { ...CHAPTER_VISUALS.ch1_nonlinear, icon: "book" };
 
 export function chapterVisual(chapterId: string | undefined): ChapterVisual {
   if (!chapterId) return FALLBACK;

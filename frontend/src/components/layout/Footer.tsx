@@ -27,8 +27,8 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
   const chapters = useCatalogStore((state) => state.chapters);
 
   return (
-    <footer className="site-footer no-print border-t border-line bg-surface/55 backdrop-blur-sm">
-      <div className="mx-auto max-w-[1680px] px-5 py-9 sm:px-6 lg:px-8">
+    <footer className="site-footer no-print border-t border-line bg-surface">
+      <div className="px-[var(--page-pad)] py-9">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_1fr_1fr]">
           <div className="max-w-sm">
             <Link
@@ -37,7 +37,7 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
               className="inline-flex items-center gap-2.5"
             >
               <BrandMark className="h-8 w-8" iconSize={16} />
-              <span className="text-sm font-semibold tracking-tight text-ink">
+              <span className="text-sm font-semibold text-ink">
                 Numerical Methods Solver
               </span>
             </Link>
@@ -63,7 +63,7 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
           </div>
 
           <nav aria-label="Product">
-            <h2 className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+            <h2 className="text-2xs font-semibold text-ink-muted">
               Product
             </h2>
             <ul className="mt-3 space-y-2">
@@ -84,7 +84,7 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
                   className="inline-flex items-center gap-1.5 text-xs text-ink-muted transition hover:text-accent-text"
                 >
                   Keyboard shortcuts
-                  <kbd className="rounded border border-line bg-surface-muted px-1 font-mono text-[10px]">
+                  <kbd className="rounded border border-line bg-surface-muted px-1 font-mono text-2xs">
                     ?
                   </kbd>
                 </button>
@@ -93,7 +93,7 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
           </nav>
 
           <nav aria-label="Syllabus">
-            <h2 className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+            <h2 className="text-2xs font-semibold text-ink-muted">
               Syllabus
             </h2>
             <ul className="mt-3 min-h-44 space-y-2">
@@ -115,7 +115,7 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
           </nav>
 
           <nav aria-label="Legal">
-            <h2 className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+            <h2 className="text-2xs font-semibold text-ink-muted">
               Legal
             </h2>
             <ul className="mt-3 space-y-2">
@@ -133,7 +133,7 @@ export function Footer({ onOpenShortcuts }: FooterProps) {
           </nav>
 
           <div>
-            <h2 className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+            <h2 className="text-2xs font-semibold text-ink-muted">
               Built for
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-ink-muted">

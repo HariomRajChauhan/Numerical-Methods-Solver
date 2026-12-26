@@ -53,6 +53,8 @@ export function readSavedSidebarWidth(): number {
 
 interface SidebarState {
   mode: SidebarMode;
+  /** The student opened or closed the sidebar, so the page must not decide for them. */
+  chosen: boolean;
   width: number;
   autoCollapse: boolean;
   pinned: boolean;
@@ -78,6 +80,7 @@ export const useSidebarStore = create<SidebarState>()(
     (set, get) => ({
       mode: typeof window === "undefined" ? "expanded" : readSavedSidebarMode(),
       width: typeof window === "undefined" ? 280 : readSavedSidebarWidth(),
+      chosen: false,
       autoCollapse: false,
       pinned: true,
       recent: [],
@@ -87,9 +90,9 @@ export const useSidebarStore = create<SidebarState>()(
       setMode: (mode) => {
         const m = sanitizeMode(mode);
         if (m === "expanded") {
-          set({ mode: m, width: sanitizeWidth(get().width) });
+          set({ mode: m, chosen: true, width: sanitizeWidth(get().width) });
         } else {
-          set({ mode: m });
+          set({ mode: m, chosen: true });
         }
       },
 
@@ -97,7 +100,7 @@ export const useSidebarStore = create<SidebarState>()(
         const current = sanitizeMode(get().mode);
         const idx = MODE_ORDER.indexOf(current);
         const next = MODE_ORDER[(idx + 1) % MODE_ORDER.length];
-        set({ mode: next, pinned: true });
+        set({ mode: next, chosen: true, pinned: true });
         if (next === "expanded") {
           set({ width: sanitizeWidth(get().width) });
         }
@@ -134,6 +137,14 @@ export const useSidebarStore = create<SidebarState>()(
 
       isRecent: (id) => get().recent.includes(id),
     }),
-    { name: STORAGE_KEY }
+    {
+      name: STORAGE_KEY,
+      merge: (saved, current) => {
+        const state = saved as Partial<SidebarState> | undefined;
+        // Settings saved before `chosen` existed: only a student could have hidden it.
+        const chosen = state?.chosen ?? state?.mode === "hidden";
+        return { ...current, ...state, chosen };
+      },
+    }
   )
 );

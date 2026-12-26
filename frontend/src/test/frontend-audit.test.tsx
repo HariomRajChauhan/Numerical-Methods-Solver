@@ -103,7 +103,7 @@ beforeEach(() => {
     ],
     methods: [FIRST, SECOND],
   });
-  useSidebarStore.setState({ mode: "expanded", recent: [], favorites: [], focusMode: false });
+  useSidebarStore.setState({ mode: "expanded", chosen: true, recent: [], favorites: [], focusMode: false });
   useSolverStore.setState({
     methodId: "",
     inputs: {},
@@ -214,7 +214,10 @@ describe("late answers", () => {
 /** Open the first method and wait until its default inputs are loaded. */
 async function openMethod(): Promise<HTMLElement> {
   renderApp();
-  await waitFor(() => expect(screen.getByLabelText(/Lower bound/)).toHaveValue(1));
+  // The first test also loads the page's code, which can take over a second on a busy machine.
+  await waitFor(() => expect(screen.getByLabelText(/Lower bound/)).toHaveValue(1), {
+    timeout: 5000,
+  });
   return screen.getByLabelText(/Lower bound/);
 }
 
@@ -224,7 +227,12 @@ describe("workspace", () => {
     const report = vi.spyOn(api, "exportReport").mockRejectedValue(new Error("stop here"));
     const input = await openMethod();
     fireEvent.submit(input.closest("form") as HTMLFormElement);
-    const button = await screen.findByRole("button", { name: "Download CSV report" });
+    const button = await screen.findByRole(
+      "button",
+      { name: "Download CSV report" },
+      // The whole page renders here, which can take over a second on a busy machine.
+      { timeout: 5000 },
+    );
     fireEvent.change(input, { target: { value: "7" } });
     fireEvent.click(button);
     await waitFor(() => expect(report).toHaveBeenCalledWith("first", { a: 1 }, "csv"));

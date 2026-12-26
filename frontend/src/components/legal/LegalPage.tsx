@@ -26,7 +26,7 @@ export function LegalPage({ title, intro, children }: LegalPageProps) {
         <p className="mt-1 text-xs text-[color:var(--color-ink-muted)]">
           Last updated: <time dateTime={site.buildDate}>{site.buildDate}</time>
         </p>
-        <h1 className="font-serif-heading mt-2 text-3xl font-bold tracking-tight text-[color:var(--color-ink)] sm:text-4xl">
+        <h1 className="font-serif-heading mt-2 text-3xl font-bold text-[color:var(--color-ink)] sm:text-4xl">
           {title}
         </h1>
         {intro && <p className="prose mt-3 text-sm leading-relaxed text-[color:var(--color-ink-muted)]">{intro}</p>}
@@ -55,7 +55,7 @@ export function LegalSections({ sections }: LegalSectionsProps) {
         <section key={section.heading} className={`p-5 sm:p-6 ${ui.card}`} aria-labelledby={`legal-${slug(section.heading)}`}>
           <h2
             id={`legal-${slug(section.heading)}`}
-            className="font-serif-heading text-lg font-semibold tracking-tight text-[color:var(--color-ink)]"
+            className="font-serif-heading text-lg font-semibold text-[color:var(--color-ink)]"
           >
             {section.heading}
           </h2>

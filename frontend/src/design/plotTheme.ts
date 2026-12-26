@@ -298,7 +298,7 @@ export function buildPlotLayout(
     plot_bgcolor: "rgba(0,0,0,0)",
     colorway: colorwayFor(dark),
     font: {
-      family: "'Inter', ui-sans-serif, system-ui, sans-serif",
+      family: "'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif",
       size: 12,
       color: theme.font,
     },
@@ -321,7 +321,7 @@ export function buildPlotLayout(
       bgcolor: theme.hover,
       bordercolor: theme.grid,
       font: {
-        family: "'Inter', ui-sans-serif, system-ui, sans-serif",
+        family: "'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif",
         color: theme.font,
         size: 12,
       },

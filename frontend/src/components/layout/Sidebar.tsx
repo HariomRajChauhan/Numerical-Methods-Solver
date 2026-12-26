@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type CSSProperties } from "react";
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type CSSProperties } from "react";
 import { NavLink, useParams } from "react-router-dom";
 
 import { useCatalogStore } from "../../store/catalog";
+import { useSidebarMode } from "../../hooks/useSidebarMode";
 import { useSidebarStore } from "../../store/sidebar";
 import { ui } from "../../utils/ui";
 import { EmptyState } from "../ui/EmptyState";
 import { ErrorState } from "../ui/ErrorState";
 import { Icon } from "../ui/Icon";
 import { SidebarChapter } from "./SidebarChapter";
+import { DisplayControls } from "./DisplayControls";
 import { SidebarOpenHandle } from "./SidebarOpenHandle";
-import { ThemeToggle } from "./ThemeToggle";
 
 interface SidebarProps {
   /** Called after navigation on mobile (to close the drawer). */
@@ -30,13 +31,12 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
   const { chapterId, methodId } = useParams<{ chapterId?: string; methodId?: string }>();
   const isDrawer = variant === "drawer";
 
-  const mode = useSidebarStore((state) => state.mode);
+  const { mode, toggle } = useSidebarMode();
   const width = useSidebarStore((state) => state.width);
   const recent = useSidebarStore((state) => state.recent);
   const favorites = useSidebarStore((state) => state.favorites);
   const focusMode = useSidebarStore((state) => state.focusMode);
   const setMode = useSidebarStore((state) => state.setMode);
-  const cycle = useSidebarStore((state) => state.cycle);
   const addRecent = useSidebarStore((state) => state.addRecent);
   const toggleFavorite = useSidebarStore((state) => state.toggleFavorite);
   const isFavorite = useSidebarStore((state) => state.isFavorite);
@@ -48,7 +48,6 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
   const status = useCatalogStore((state) => state.status);
   const error = useCatalogStore((state) => state.error);
   const load = useCatalogStore((state) => state.load);
-  const [isDragging] = useState(false);
 
   const navRef = useRef<HTMLElement | null>(null);
   const autoScrollKey = useRef<string | null>(null);
@@ -77,12 +76,12 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
       if (typing) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "b") {
         event.preventDefault();
-        cycle();
+        toggle();
       }
     }
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [cycle, isDrawer]);
+  }, [toggle, isDrawer]);
 
   // F toggles focus mode; Escape exits it.
   useEffect(() => {
@@ -195,7 +194,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
   // The desktop placeholders keep the sidebar's own width and visibility; without
   // them they would sit beside the page on a phone and squeeze it.
   const placeholderClass = isDrawer ? "" : `shrink-0 ${className ?? ""}`;
-  const placeholderStyle: CSSProperties | undefined = isDrawer ? undefined : { width };
+  const placeholderStyle: CSSProperties | undefined = isDrawer ? undefined : { width: `${width / 16}rem` };
 
   if ((status === "loading" || status === "idle" || status === "error") && isHidden) {
     return <SidebarOpenHandle />;
@@ -224,21 +223,21 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
     );
   }
 
-  const available = methods.filter((method) => method.status === "available").length;
-  const total = methods.length;
-  const percent = total === 0 ? 0 : Math.round((available / total) * 100);
-
   const sidebarClasses = isDrawer
     ? "site-sidebar no-print flex h-full w-full flex-col overflow-hidden bg-[color:var(--color-surface)]"
     : `
     site-sidebar no-print sticky flex shrink-0 flex-col overflow-hidden
-    bg-[color:var(--color-surface)]/40 backdrop-blur-sm
-    ${isDragging ? "" : "transition-[width] duration-150 ease-out"}
-    shadow-[inset_-1px_0_0_0_rgb(226_232_240/0.7)] dark:shadow-[inset_-1px_0_0_0_rgb(255_255_255/0.06)]
+    bg-[color:var(--color-surface)]
+    border-r border-line
     ${className ?? ""}
   `;
 
-  const sidebarWidth = isDrawer ? "100%" : isHidden ? 0 : Math.min(420, Math.max(240, width));
+  // The saved width is the width at the normal text size, so it grows with the text.
+  const sidebarWidth = isDrawer
+    ? "100%"
+    : isHidden
+      ? 0
+      : `${Math.min(420, Math.max(240, width)) / 16}rem`;
 
   const sidebarStyle: CSSProperties = isDrawer
     ? {
@@ -252,9 +251,9 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
         minWidth: sidebarWidth,
         maxWidth: sidebarWidth,
         position: "sticky",
-        top: "var(--header-height)",
-        height: "calc(100dvh - var(--header-height))",
-        zIndex: 40,
+        top: "var(--sticky-top)",
+        height: "calc(100dvh - var(--sticky-top))",
+        zIndex: 20,
         left: 0,
       };
 
@@ -281,35 +280,6 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
           style={contentWidth}
           inert={isHidden ? true : undefined}
         >
-          {/* Fixed part: course progress */}
-          <div className="shrink-0 px-3 pt-3">
-            <div
-              className="w-full rounded-2xl border border-[color:var(--color-accent-soft-line)] bg-[color:var(--color-accent-soft)] p-3"
-              style={{ minWidth: 0 }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className={ui.sectionLabel}>Course progress</p>
-                <span className="rounded-full bg-[color:var(--color-surface)] px-2 py-0.5 text-[10px] font-semibold text-[color:var(--color-accent)] ring-1 ring-inset ring-[color:var(--color-accent-soft-line)]">
-                  {percent}%
-                </span>
-              </div>
-              <p className="mt-1.5 text-sm font-semibold text-[color:var(--color-ink)]">
-                {available} of {total} methods ready
-              </p>
-              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[color:var(--color-border)]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-[width] duration-500"
-                  style={{ width: `${percent}%` }}
-                />
-              </div>
-              {total > available && (
-                <p className="mt-2 text-[11px] leading-relaxed text-[color:var(--color-ink-muted)]">
-                  {total - available} syllabus method{total - available === 1 ? "" : "s"} coming soon
-                </p>
-              )}
-            </div>
-          </div>
-
           {/* Fixed part: search field (opens Ctrl-K palette) */}
           <div className="shrink-0 px-3 pt-4" style={{ minWidth: 0 }}>
             <button
@@ -333,7 +303,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
               </span>
               <kbd
                 aria-hidden="true"
-                className="shrink-0 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] px-1 font-mono text-[10px] text-[color:var(--color-ink-muted)]"
+                className="shrink-0 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] px-1 font-mono text-2xs text-[color:var(--color-ink-muted)]"
               >
                 Ctrl+K
               </kbd>
@@ -398,7 +368,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                             addRecent(id);
                             onNavigate?.();
                           }}
-                          className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] transition text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white`}
+                          className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-2xs transition text-ink-muted hover:bg-surface-2 hover:text-ink `}
                           title={method.name}
                         >
                           <span className="min-w-0 flex-1 truncate">{method.name}</span>
@@ -406,7 +376,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                             <Icon
                               name="star"
                               size={11}
-                              className="shrink-0 text-amber-500"
+                              className="shrink-0 text-warning"
                             />
                           )}
                         </NavLink>
@@ -430,7 +400,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                         <NavLink
                           to={`/methods/${method.id}`}
                           onClick={onNavigate}
-                          className="min-w-0 flex-1 truncate rounded-lg px-2.5 py-1.5 text-[11px] text-slate-600 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white"
+                          className="min-w-0 flex-1 truncate rounded-lg px-2.5 py-1.5 text-2xs text-ink-muted transition hover:bg-surface-2 hover:text-ink"
                           title={method.name}
                         >
                           {method.name}
@@ -440,7 +410,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                           onClick={() => toggleFavorite(id)}
                           aria-label={`Remove ${method.name} from favorites`}
                           title="Remove from favorites"
-                          className="shrink-0 rounded p-1 text-slate-500 transition hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white"
+                          className="shrink-0 rounded p-1 text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
                         >
                           <Icon name="close" size={11} />
                         </button>
@@ -452,17 +422,19 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
             )}
           </nav>
 
-          {/* Fixed part: footer with theme control */}
-          <div className="shrink-0 space-y-1 border-t border-slate-200/80 px-3 py-2 dark:border-white/[0.06]">
-            <div className="px-2 pb-1">
-              <ThemeToggle />
-            </div>
+          {/* Fixed part: display choices, which the drawer holds for phones */}
+          <div className="shrink-0 space-y-1 border-t border-line px-3 py-2">
+            {isDrawer && (
+              <div className="px-2 py-2">
+                <DisplayControls />
+              </div>
+            )}
             {!isDrawer && (
               <button
                 type="button"
                 onClick={() => setMode("hidden")}
                 aria-label="Hide sidebar"
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink"
               >
                 <Icon name="chevronLeft" size={14} />
                 Hide sidebar
@@ -471,7 +443,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
             <NavLink
               to="/about"
               onClick={onNavigate}
-              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.04] dark:hover:text-white"
+              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink"
             >
               <Icon name="info" size={14} />
               About

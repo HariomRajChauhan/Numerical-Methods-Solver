@@ -1,0 +1,840 @@
+/**
+ * The paper look and the layouts of the method page. See design.md, sections 4, 7 and 8.
+ *
+ * The workspace is laid out by its own width, because the sidebar can be open or
+ * closed: phone < 40rem, tablet < 56rem, laptop < 88rem, desktop < 118rem, then wide.
+ */
+:root {
+  --header-height: 4rem;
+  /* Space that a TV may cut off at the edges of the picture. */
+  --safe: 0rem;
+  --page-pad: 1rem;
+  /* Where sticky parts stop below the top of the window. */
+  --sticky-top: var(--header-height);
+}
+
+html[data-size="tv"] {
+  --safe: 3rem;
+  --sticky-top: var(--safe);
+}
+
+/* A phone held sideways and a TV keep the screen for the solution. */
+html[data-size="tv"] .site-header {
+  position: relative;
+  padding: var(--safe) var(--safe) 0;
+}
+
+html[data-size="tv"] .site-footer {
+  padding: 0 var(--safe) var(--safe);
+}
+
+html[data-size="tv"] .site-main {
+  padding-inline: calc(var(--page-pad) + var(--safe));
+}
+
+/* Scrolled text stays out of the edge that a TV may cut off. The header covers this at the top. */
+@media screen {
+  html[data-size="tv"] body::before {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 30;
+    height: var(--safe);
+    background-color: var(--color-canvas);
+    content: "";
+  }
+}
+
+html[data-size="tv"] :focus-visible {
+  outline: 4px solid var(--color-accent) !important;
+  outline-offset: 2px;
+}
+
+@media (max-height: 30rem) {
+  :root {
+    --sticky-top: 0rem;
+  }
+
+  .site-header {
+    position: relative;
+  }
+}
+
+[data-focus="true"] {
+  --sticky-top: var(--safe);
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --page-pad: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --page-pad: 2rem;
+  }
+}
+
+.site-main {
+  padding: 1.5rem var(--page-pad) 3rem;
+}
+
+/* ---- Paper ---- */
+
+/* A sheet with the edge of one more sheet showing below it. */
+.sheet {
+  position: relative;
+  border-radius: 0.25rem;
+  background-color: var(--color-surface);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 3px 0 0 var(--color-surface),
+    0 3px 0 1px var(--color-border),
+    0 0.375rem 0.75rem rgb(16 24 40 / 0.06);
+}
+
+.squared {
+  background-image:
+    linear-gradient(to right, var(--sheet-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--sheet-grid) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+
+/* Tables, graphs, inputs and code never sit on squares. */
+.plain {
+  background-color: var(--color-surface);
+}
+
+/* The margin line. Step numbers stand to its left, all text to its right. */
+.margin-line {
+  --margin: 2.25rem;
+  --margin-gap: 0.875rem;
+}
+
+.margin-line::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--margin);
+  width: 2px;
+  background-color: var(--margin-line);
+  content: "";
+}
+
+.margin-content {
+  padding-right: 1rem;
+  padding-left: calc(var(--margin) + var(--margin-gap));
+}
+
+.margin-number {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * (var(--margin) + var(--margin-gap)));
+  width: var(--margin);
+  text-align: center;
+}
+
+.answer-box {
+  width: fit-content;
+  max-width: 100%;
+  border: 0.3125rem double var(--color-text);
+  background-color: var(--color-surface);
+  padding: 0.625rem 1.25rem;
+}
+
+/* The main answer is the largest text on the page, up to 3rem, but it stays on one
+   line: each of its characters is about 0.6em wide. */
+.answer-fit {
+  container-type: inline-size;
+}
+
+.answer-size {
+  font-size: clamp(1.25rem, calc((100cqi - 3.5rem) / (var(--answer-length) * 0.6)), 3rem);
+  line-height: 1.15;
+}
+
+.reading {
+  max-width: 68ch;
+  font-variant-numeric: normal;
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  line-height: 1.65;
+}
+
+/* ---- Working ---- */
+
+.working {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.125rem;
+  font-size: 1.0625rem;
+}
+
+.working .katex-display {
+  margin: 0;
+  text-align: left;
+}
+
+.working .katex-display > .katex {
+  overflow: visible;
+  text-align: left;
+}
+
+.working .katex-display > .katex > .katex-html > .tag {
+  position: static;
+}
+
+/* After a solve, the steps appear from top to bottom within 400ms in total. */
+.step-in {
+  animation: fade-in 140ms ease both;
+  animation-delay: min(calc(var(--step) * 20ms), 260ms);
+}
+
+/* ---- Workspace ---- */
+
+.workspace {
+  container: workspace / inline-size;
+}
+
+.workspace-flow {
+  --toolbar-height: 0rem;
+  --index-height: 2.75rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-toolbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: calc(-1 * var(--page-pad));
+  border-top: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom));
+}
+
+.workspace-toolbar button {
+  min-height: 2.75rem;
+}
+
+.workspace-toolbar svg {
+  flex-shrink: 0;
+}
+
+.toolbar-solve {
+  order: 2;
+  flex: 1;
+}
+
+.toolbar-example {
+  order: 1;
+}
+
+.toolbar-more {
+  order: 3;
+}
+
+.toolbar-inputs {
+  display: none;
+}
+
+.toolbar-actions {
+  position: absolute;
+  right: 1rem;
+  bottom: calc(100% + 0.5rem);
+  display: none;
+  min-width: 12rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-1);
+  background-color: var(--color-surface);
+  padding: 0.5rem;
+  box-shadow: var(--shadow-e3);
+}
+
+.toolbar-actions[data-open="true"] {
+  display: flex;
+}
+
+.toolbar-actions > button {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.toolbar-menu {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+}
+
+.workspace-panes {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.problem-pane {
+  margin-inline: calc(-1 * var(--page-pad));
+}
+
+.problem-pane .sheet,
+.paper-sheet {
+  border-radius: 0;
+}
+
+/* Short fields share a row when there is room for two or more. */
+.problem-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+/* The labels, inputs and notes of neighbouring fields share three rows, so the
+   inputs line up even when one label needs two lines. */
+.problem-fields > .short-field {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.short-field > div {
+  display: contents;
+}
+
+.short-field label {
+  align-self: end;
+}
+
+.problem-summary {
+  display: none;
+}
+
+/* On a phone the solved problem folds to one line, so the answer is in view. */
+@container workspace (width < 40rem) {
+  .problem-pane[data-folded="true"] .problem-form {
+    display: none;
+  }
+
+  .problem-pane[data-folded="true"] .problem-summary {
+    display: flex;
+  }
+}
+
+.workspace-divider {
+  display: none;
+}
+
+.paper {
+  margin-inline: calc(-1 * var(--page-pad));
+}
+
+.section-index {
+  position: sticky;
+  top: var(--sticky-top);
+  z-index: 20;
+  display: flex;
+  overflow-x: auto;
+  background-color: var(--color-canvas);
+  padding: 0.25rem 0.5rem 0;
+  scrollbar-width: none;
+}
+
+.section-index::-webkit-scrollbar {
+  display: none;
+}
+
+.index-list {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.index-link {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  margin-right: 0.125rem;
+  border: 1px solid var(--color-border);
+  border-bottom: 0;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background-color: var(--color-surface-2);
+  padding: 0 0.75rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.index-link:hover {
+  color: var(--color-text);
+}
+
+.index-link[aria-current="true"] {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface);
+  box-shadow: inset 0 3px 0 0 var(--color-accent);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.lower-index {
+  display: none;
+}
+
+/* A section opened by a link stops below the parts that stay in view. */
+.paper section[data-section],
+.paper [data-step] {
+  scroll-margin-top: calc(
+    var(--sticky-top) + var(--toolbar-height) + var(--index-height) + 0.75rem
+  );
+}
+
+.paper section[data-section] {
+  padding-block: 1.5rem;
+}
+
+.paper-sheet {
+  --table-height: 80dvh;
+}
+
+.table-scroll {
+  max-height: max(16rem, var(--table-height, none));
+}
+
+.step-controls {
+  margin-bottom: 1.25rem;
+}
+
+@container workspace (width >= 40rem) {
+  .workspace-flow {
+    --toolbar-height: 3.75rem;
+  }
+
+  .workspace-toolbar {
+    top: var(--sticky-top);
+    bottom: auto;
+    order: 0;
+    margin-inline: 0;
+    border-top: 0;
+    background-color: var(--color-canvas);
+    padding: 0.5rem 0;
+  }
+
+  .toolbar-solve {
+    flex: none;
+    order: 0;
+    min-width: 8rem;
+  }
+
+  .toolbar-example,
+  .toolbar-inputs {
+    order: 0;
+  }
+
+  .toolbar-inputs {
+    display: inline-flex;
+  }
+
+  .toolbar-more {
+    display: none;
+  }
+
+  .toolbar-actions,
+  .toolbar-actions[data-open="true"] {
+    position: static;
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: row;
+    border: 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .toolbar-actions > button {
+    width: auto;
+    justify-content: center;
+  }
+
+  /* Eight actions fit on one row of a tablet without their icons. */
+  .toolbar-actions svg {
+    display: none;
+  }
+
+  .toolbar-menu {
+    top: calc(100% + 0.5rem);
+    bottom: auto;
+  }
+
+  .problem-pane,
+  .paper {
+    margin-inline: 0;
+  }
+
+  .problem-pane .sheet,
+  .paper-sheet {
+    border-radius: 0.25rem;
+  }
+
+  .margin-line {
+    --margin: 3.25rem;
+    --margin-gap: 1.25rem;
+  }
+
+  .margin-content {
+    padding-right: 1.5rem;
+  }
+
+  .section-index {
+    top: calc(var(--sticky-top) + var(--toolbar-height));
+  }
+}
+
+@container workspace (width >= 56rem) {
+  .toolbar-actions svg {
+    display: block;
+  }
+
+  .workspace-flow {
+    --index-height: 0rem;
+  }
+
+  .workspace-toolbar button {
+    min-height: 2.5rem;
+  }
+
+  .workspace-panes {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .problem-pane {
+    position: sticky;
+    top: calc(var(--sticky-top) + var(--toolbar-height));
+    width: calc(var(--workspace-input-width) * 1%);
+    max-height: calc(100dvh - var(--sticky-top) - var(--toolbar-height) - 0.5rem);
+    flex-shrink: 0;
+    overflow-y: auto;
+    padding: 1px 1px 0.75rem;
+  }
+
+  .workspace-divider {
+    position: sticky;
+    top: calc(var(--sticky-top) + var(--toolbar-height));
+    display: flex;
+    height: calc(100dvh - var(--sticky-top) - var(--toolbar-height) - 1rem);
+  }
+
+  .paper {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-top: 1px;
+  }
+
+  .paper-sheet {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  /* The index stands on the right edge of the sheet. */
+  .section-index {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    background: none;
+    padding: 1.5rem 0 0;
+  }
+
+  .index-list {
+    display: block;
+  }
+
+  .index-link {
+    margin: 0 0 0.25rem;
+    border: 1px solid var(--color-border);
+    border-left: 0;
+    border-radius: 0 0.25rem 0.25rem 0;
+    padding: 0 0.875rem;
+  }
+
+  .index-link[aria-current="true"] {
+    box-shadow: inset 3px 0 0 0 var(--color-accent);
+  }
+
+  /* A teacher can walk through a solution without losing the buttons. */
+  .step-controls {
+    position: sticky;
+    top: calc(var(--sticky-top) + var(--toolbar-height) - 1px);
+    z-index: 10;
+    margin-right: -1.5rem;
+    margin-left: calc(2px - var(--margin-gap));
+    border-width: 1px 0;
+    border-radius: 0;
+    padding: 0.375rem 1.5rem 0.375rem calc(var(--margin-gap) - 2px);
+  }
+
+  .paper [data-step] {
+    scroll-margin-top: calc(var(--sticky-top) + var(--toolbar-height) + 5rem);
+  }
+}
+
+@container workspace (width >= 88rem) {
+  .workspace-flow {
+    --index-height: 2.75rem;
+    --pane-top: calc(var(--sticky-top) + var(--toolbar-height));
+  }
+
+  .problem-pane {
+    width: calc(22rem * var(--workspace-input-width) / 34);
+  }
+
+  .paper {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+
+  /* The index splits over the two sheets. Both parts and their sheets share one
+     row, so that each part can stay in view while its sheet scrolls. */
+  .section-index,
+  .paper-sheet {
+    display: contents;
+  }
+
+  .paper-sheet::before {
+    content: none;
+  }
+
+  .index-list {
+    grid-column: 1;
+    position: sticky;
+    top: var(--pane-top);
+    z-index: 12;
+    display: flex;
+    height: var(--index-height);
+    grid-row: 1;
+    align-self: start;
+    align-items: flex-end;
+    overflow-x: auto;
+    background-color: var(--color-canvas);
+    padding-left: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  .index-evidence,
+  .evidence-sheet {
+    grid-column: 2;
+  }
+
+  .index-link {
+    margin: 0 0.125rem 0 0;
+    border: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: 0.25rem 0.25rem 0 0;
+    padding: 0 0.625rem;
+  }
+
+  .index-link[aria-current="true"] {
+    box-shadow: inset 0 3px 0 0 var(--color-accent);
+  }
+
+  .solution-sheet,
+  .evidence-sheet {
+    position: relative;
+    grid-row: 1;
+    margin-top: var(--index-height);
+    align-self: start;
+    border-radius: 0.25rem;
+    background-color: var(--color-surface);
+    box-shadow:
+      0 0 0 1px var(--color-border),
+      0 3px 0 0 var(--color-surface),
+      0 3px 0 1px var(--color-border),
+      0 0.375rem 0.75rem rgb(16 24 40 / 0.06);
+  }
+
+  .solution-sheet::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--margin);
+    width: 2px;
+    background-color: var(--margin-line);
+    content: "";
+  }
+
+  .solution-sheet {
+    grid-column: 1;
+    background-image:
+      linear-gradient(to right, var(--sheet-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--sheet-grid) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+  }
+
+  .evidence-sheet {
+    --half: calc(100dvh - var(--pane-top) - var(--index-height) - 1rem);
+    --table-height: calc(var(--half) - 9rem);
+    position: sticky;
+    top: calc(var(--pane-top) + var(--index-height));
+    display: flex;
+    height: var(--half);
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .evidence-sheet.margin-content {
+    padding: 0;
+  }
+
+  .evidence-sheet > section[data-section] {
+    display: none;
+    min-height: 0;
+    flex: 1 1 0;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+  }
+
+  .evidence-sheet > section[data-half="upper"] {
+    display: block;
+  }
+
+  .step-controls {
+    top: calc(var(--pane-top) + var(--index-height) - 1px);
+  }
+
+  .paper [data-step] {
+    scroll-margin-top: calc(var(--pane-top) + var(--index-height) + 5rem);
+  }
+}
+
+@container workspace (width >= 118rem) {
+  .paper {
+    /* Lines of text stay readable; the extra width goes to tables and graphs. */
+    grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
+  }
+
+  .evidence-sheet {
+    --table-height: calc((var(--half) - 2.75rem) / 2 - 7rem);
+  }
+
+  .evidence-sheet > section[data-half="upper"] {
+    order: 1;
+  }
+
+  .lower-index {
+    display: block;
+    flex-shrink: 0;
+    order: 2;
+    border-block: 1px solid var(--color-border);
+    background-color: var(--color-canvas);
+    padding-top: 0.25rem;
+  }
+
+  .lower-index .index-list {
+    position: static;
+    height: auto;
+  }
+
+  .evidence-sheet > section[data-half="lower"] {
+    display: block;
+    order: 3;
+  }
+}
+
+/* On a low screen only the index stays, so sticky parts leave room to read. */
+@media (max-height: 30rem) {
+  .workspace-flow {
+    --toolbar-height: 0rem;
+  }
+
+  .workspace-toolbar {
+    position: relative;
+  }
+
+  .step-controls {
+    position: static;
+  }
+}
+
+/* ---- Table ---- */
+
+.digits-set {
+  color: var(--digit-set);
+  font-weight: 700;
+}
+
+.digits-open {
+  color: var(--digit-open);
+}
+
+/* ---- Touch ---- */
+
+@media (pointer: coarse) {
+  :where(#root) :is(button, select, input:not([type="checkbox"], [type="range"]), summary):not(.cell-copy, .step-copy) {
+    min-height: 2.75rem;
+  }
+
+  .index-link,
+  .margin-number {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .squared,
+  .solution-sheet {
+    background-image: none;
+  }
+}
+
+@media print {
+  .squared,
+  .solution-sheet {
+    background-image: none;
+  }
+
+  .sheet {
+    box-shadow: none;
+  }
+
+  .margin-line::before,
+  .solution-sheet::before {
+    background-color: #999999;
+  }
+}
+
+/* ---- Header on phones: the search is one icon until it is used ---- */
+
+@media (width < 40rem) {
+  .search-box:not(:focus-within) {
+    width: 2.75rem;
+  }
+
+  .search-box:not(:focus-within) input {
+    border-color: transparent;
+    background-color: transparent;
+    padding-inline: 0;
+    color: transparent;
+    cursor: pointer;
+  }
+
+  .search-box:not(:focus-within) input::placeholder {
+    color: transparent;
+  }
+
+  .search-box:not(:focus-within) button {
+    display: none;
+  }
+
+  .site-header:has(#method-search:focus) .brand-name {
+    display: none;
+  }
+}

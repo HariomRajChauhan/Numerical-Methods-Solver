@@ -584,44 +584,36 @@ SOFTWARE.
 3. FONTS SHIPPED WITH THE SITE
 ------------------------------
 
---- Inter 4.001 — SIL Open Font License 1.1 ---
-Path: /fonts/inter-latin.woff2
-Copyright: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
-Source: https://github.com/rsms/inter
-SHA-256: 3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
-Full license text: licenses/inter-OFL.txt
-Note: Self-hosted latin subset; internal font name and copyright line retained. Upstream project URL is cited because the original download URL was not recorded.
-
---- JetBrains Mono 2.211 — SIL Open Font License 1.1 ---
-Path: /fonts/jetbrains-mono-latin.woff2
-Copyright: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-Source: https://github.com/JetBrains/JetBrainsMono
-SHA-256: 83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be
-Full license text: licenses/jetbrains-OFL.txt
-Note: Self-hosted latin subset; internal font name and copyright line retained. Upstream project URL is cited because the original download URL was not recorded.
-
---- Source Serif 4 Regular 4.005 — SIL Open Font License 1.1 ---
-Path: /fonts/source-serif-4-Regular.woff2
-Copyright: © 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.
-Source: https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Regular.ttf.woff2
-SHA-256: 6b053e98f0838afe81f3e784727be4583a7c13bb42f198dc5202ecffee0aaee0
-Full license text: licenses/source-serif-OFL.txt
+--- Andada Pro Regular 3.005 — SIL Open Font License 1.1 ---
+Path: /fonts/andada-pro-Regular.woff2
+Copyright: Copyright 2011 The Andada Pro Project Authors (https://github.com/huertatipografica/Andada)
+Source: https://github.com/huertatipografica/Andada-Pro/blob/HEAD/fonts/webfonts/AndadaPro-Regular.woff2
+SHA-256: fa02e7ba22aad2a686409739cda17b58c68c5c26fd83d203b391fc67c2a28734
+Full license text: licenses/andada-pro-OFL.txt
 Note: Unmodified official upstream WOFF2; no subsetting or conversion by this project.
 
---- Source Serif 4 Semibold 4.005 — SIL Open Font License 1.1 ---
-Path: /fonts/source-serif-4-Semibold.woff2
-Copyright: © 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.
-Source: https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Semibold.ttf.woff2
-SHA-256: 457a13ac92e977d82e376038a2daac7fdb5433610910bf5787bdf6c1c3781865
-Full license text: licenses/source-serif-OFL.txt
+--- Andada Pro Bold 3.005 — SIL Open Font License 1.1 ---
+Path: /fonts/andada-pro-Bold.woff2
+Copyright: Copyright 2011 The Andada Pro Project Authors (https://github.com/huertatipografica/Andada)
+Source: https://github.com/huertatipografica/Andada-Pro/blob/HEAD/fonts/webfonts/AndadaPro-Bold.woff2
+SHA-256: 9ba607d7b7a5852688a8b3073e98909114e877bdd3b88bb4cb3dfcd594354769
+Full license text: licenses/andada-pro-OFL.txt
 Note: Unmodified official upstream WOFF2; no subsetting or conversion by this project.
 
---- Source Serif 4 Bold 4.005 — SIL Open Font License 1.1 ---
-Path: /fonts/source-serif-4-Bold.woff2
-Copyright: © 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.
-Source: https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Bold.ttf.woff2
-SHA-256: 6d4fd4c0f08798a478fe34aafea9bf5cfa1cbc6ae4b834193febaee74254d10c
-Full license text: licenses/source-serif-OFL.txt
+--- Atkinson Hyperlegible Next 2.001 — SIL Open Font License 1.1 ---
+Path: /fonts/atkinson-hyperlegible-next.woff2
+Copyright: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+Source: https://github.com/googlefonts/atkinson-hyperlegible-next
+SHA-256: abde1ad5cf78b9ac575ef90d991f2e9101eb0b3b6668bde9a00e2e1e27d99afd
+Full license text: licenses/atkinson-hyperlegible-next-OFL.txt
+Note: Unmodified official upstream WOFF2; no subsetting or conversion by this project.
+
+--- Atkinson Hyperlegible Mono 2.001 — SIL Open Font License 1.1 ---
+Path: /fonts/atkinson-hyperlegible-mono.woff2
+Copyright: Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono)
+Source: https://github.com/googlefonts/atkinson-hyperlegible-next-mono
+SHA-256: 4cf41c5cacdb2e98311929f3a482e95b2299ca34e6f389e8968a9075e355d58a
+Full license text: licenses/atkinson-hyperlegible-mono-OFL.txt
 Note: Unmodified official upstream WOFF2; no subsetting or conversion by this project.
 
 4. DATA SOURCES

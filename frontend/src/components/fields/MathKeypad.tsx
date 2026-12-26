@@ -91,7 +91,7 @@ export function MathKeypad({ variables = [], onAction }: MathKeypadProps) {
             onClick={() => setTab(item.id)}
             className={`shrink-0 rounded-control px-2.5 py-1.5 text-2xs font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ${
               tab === item.id
-                ? "bg-accent-solid text-white shadow-sm"
+                ? "bg-accent-solid text-on-accent shadow-sm"
                 : "text-ink-muted hover:bg-surface hover:text-ink"
             }`}
           >

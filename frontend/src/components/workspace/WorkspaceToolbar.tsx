@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
 import type { BackendConnectionStatus } from "../../store/connection";
 import { toast } from "../../store/toast";
 import type { MethodExample } from "../../types/api";
 import { copyText } from "../../utils/download";
 import { ui } from "../../utils/ui";
+import { CopyButton } from "../CopyButton";
 import { ExportButtons } from "../ExportButtons";
 import { Icon } from "../ui/Icon";
 
@@ -16,6 +17,8 @@ interface WorkspaceToolbarProps {
   methodId: string;
   methodName: string;
   shareUrl: string;
+  /** The solved problem as plain text. */
+  solutionText: string;
   /** The inputs behind the displayed result, used by the exports. */
   inputs: Record<string, unknown>;
   examples: MethodExample[];
@@ -25,7 +28,7 @@ interface WorkspaceToolbarProps {
   onLoadExample: (inputs: MethodExample["inputs"]) => void;
 }
 
-/** Sticky action bar shared by both workspace panes. */
+/** Every action on the problem. It stays in view: under the header, or at the bottom on phones. */
 export function WorkspaceToolbar({
   formId,
   busy,
@@ -34,6 +37,7 @@ export function WorkspaceToolbar({
   methodId,
   methodName,
   shareUrl,
+  solutionText,
   inputs,
   examples,
   hasResult,
@@ -62,22 +66,23 @@ export function WorkspaceToolbar({
           ? "Connecting to the solver"
           : "The solver is waking up";
 
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const closeMore = useCallback(() => setMoreOpen(false), []);
+  useDismiss(moreRef, moreOpen, closeMore);
+
   return (
-    <div
-      role="toolbar"
-      aria-label="Solver actions"
-      className="no-print sticky top-16 z-30 mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-2"
-    >
+    <div role="toolbar" aria-label="Solver actions" className="workspace-toolbar no-print">
       <button
         type="button"
         onClick={onToggleInputs}
         aria-expanded={!inputsCollapsed}
         aria-controls="workspace-inputs"
-        className={`${ui.btn} px-2.5 py-2`}
+        className={`${ui.btnQuiet} toolbar-inputs`}
+        aria-label={inputsCollapsed ? "Show inputs" : "Hide inputs"}
         title={inputsCollapsed ? "Show inputs" : "Hide inputs"}
       >
-        <Icon name="panelLeft" size={15} />
-        <span className="hidden sm:inline">{inputsCollapsed ? "Show inputs" : "Hide inputs"}</span>
+        <Icon name="panelLeft" size={17} />
       </button>
 
       <button
@@ -87,7 +92,7 @@ export function WorkspaceToolbar({
         aria-busy={busy}
         aria-keyshortcuts="Control+Enter Meta+Enter"
         title={solveTitle}
-        className={`${ui.btnPrimary} px-4 py-2`}
+        className={`${ui.btnPrimary} toolbar-solve`}
       >
         <Icon
           name={busy ? "loader" : backendStatus === "error" ? "refresh" : "play"}
@@ -97,34 +102,76 @@ export function WorkspaceToolbar({
         {solveLabel}
       </button>
 
-      <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-line sm:block" />
+      <ExampleMenu examples={examples} onLoadExample={onLoadExample} disabled={!canSolve} />
 
-      <div className="ml-auto flex flex-wrap items-center gap-1.5">
-        <ExampleMenu
-          examples={examples}
-          onLoadExample={onLoadExample}
-          disabled={!canSolve}
-        />
-        {hasResult && (
-          <>
-            <span aria-hidden="true" className="mx-0.5 hidden h-5 w-px bg-line sm:block" />
-            <button
-              type="button"
-              onClick={() => window.print()}
-              title="Print or save as PDF"
-              aria-label="Print solution"
-              className={`${ui.btn} px-2.5 py-2`}
-            >
-              <Icon name="printer" size={14} />
-              <span className="hidden lg:inline">Print</span>
-            </button>
-            <ExportButtons methodId={methodId} inputs={inputs} compact />
-          </>
-        )}
-        <ShareButton title={`${methodName} · Numerical Methods Solver`} url={shareUrl} />
+      {/* On phones these actions open from "More"; on larger screens they stand in the bar. */}
+      <div ref={moreRef} className="contents">
+        <button
+          type="button"
+          onClick={() => setMoreOpen((value) => !value)}
+          aria-expanded={moreOpen}
+          aria-controls="toolbar-actions"
+          className={`${ui.btn} toolbar-more`}
+        >
+          <Icon name="dots" size={17} />
+          More
+        </button>
+        <div
+          id="toolbar-actions"
+          data-open={moreOpen}
+          onClick={() => setMoreOpen(false)}
+          className="toolbar-actions"
+        >
+          <button type="reset" form={formId} disabled={busy || !hasResult} className={ui.btnQuiet}>
+            <Icon name="refresh" size={14} />
+            Clear
+          </button>
+          <ShareButton title={`${methodName} · Numerical Methods Solver`} url={shareUrl} />
+          {hasResult && (
+            <>
+              <CopyButton text={solutionText} label="Copy" className="!text-sm" />
+              <ExportButtons methodId={methodId} inputs={inputs} compact />
+              <button
+                type="button"
+                onClick={() => window.print()}
+                title="Print or save as PDF"
+                aria-label="Print solution"
+                className={ui.btnQuiet}
+              >
+                <Icon name="printer" size={14} />
+                Print
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
+}
+
+/** Close a menu on Escape or on a press outside it. */
+function useDismiss(
+  ref: RefObject<HTMLElement | null>,
+  open: boolean,
+  close: () => void,
+): void {
+  useEffect(() => {
+    if (!open) return;
+    function handlePointer(event: PointerEvent): void {
+      if (!ref.current?.contains(event.target as Node)) close();
+    }
+    function handleKey(event: KeyboardEvent): void {
+      if (event.key !== "Escape") return;
+      close();
+      ref.current?.querySelector("button")?.focus();
+    }
+    document.addEventListener("pointerdown", handlePointer);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [ref, open, close]);
 }
 
 interface ExampleMenuProps {
@@ -136,26 +183,8 @@ interface ExampleMenuProps {
 function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    function handlePointer(event: PointerEvent): void {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function handleKey(event: KeyboardEvent): void {
-      if (event.key === "Escape") {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    }
-    document.addEventListener("pointerdown", handlePointer);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointer);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(containerRef, open, close);
 
   if (examples.length === 0 || disabled) {
     return (
@@ -163,26 +192,23 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
         type="button"
         disabled
         title={disabled ? "Examples unlock when this method is available" : "No examples yet"}
-        className={`${ui.btn} px-2.5 py-2`}
+        className={`${ui.btn} toolbar-example`}
       >
-        <Icon name="sparkles" size={14} />
-        Examples
+        Example
       </button>
     );
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="toolbar-example relative">
       <button
-        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`${ui.btn} px-2.5 py-2`}
+        className={ui.btn}
       >
-        <Icon name="sparkles" size={14} />
-        Examples
+        Example
         <Icon
           name="chevronDown"
           size={13}
@@ -193,7 +219,7 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
         <div
           role="menu"
           aria-label="Worked examples"
-          className="absolute right-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-panel border border-line bg-surface p-1.5 shadow-popover"
+          className="toolbar-menu z-50 w-80 max-w-[calc(100vw-2rem)] rounded-control border border-line-strong bg-surface p-1.5 shadow-popover"
         >
           {examples.map((example) => (
             <button
@@ -210,14 +236,11 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
                   duration: 3200,
                 });
               }}
-              className="block w-full rounded-control px-2.5 py-2 text-left text-xs text-ink-muted transition duration-150 hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
+              className="block w-full rounded-control px-2.5 py-2 text-left text-sm text-ink transition duration-150 hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
             >
-              <span className="flex items-center gap-2">
-                <Icon name="sparkles" size={12} className="shrink-0 text-accent-text" />
-                <span className="font-medium">{example.name}</span>
-              </span>
+              <span className="font-medium">{example.name}</span>
               {example.description && (
-                <span className="mt-0.5 block pl-5 text-2xs text-ink-subtle">
+                <span className="mt-0.5 block text-2xs text-ink-muted">
                   {example.description}
                 </span>
               )}
@@ -304,12 +327,12 @@ function ShareButton({ title, url }: ShareButtonProps) {
     <button
       type="button"
       onClick={() => void handleShare()}
-      className={`${ui.btn} px-2.5 py-2`}
+      className={ui.btnQuiet}
       aria-live="polite"
       title="Share this solver"
     >
       <Icon name={state === "copied" || state === "shared" ? "check" : "share"} size={14} />
-      <span className="hidden sm:inline">{label}</span>
+      {label}
     </button>
   );
 }

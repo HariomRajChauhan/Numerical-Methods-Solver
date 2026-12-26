@@ -29,8 +29,9 @@ const SECTIONS: ShortcutSection[] = [
     items: [
       { keys: ["Ctrl", "Enter"], label: "Solve from an input field" },
       { keys: ["⌘", "Enter"], label: "Solve on macOS" },
-      { keys: ["Alt", "1–7"], label: "Switch between the solver tabs" },
-      { keys: ["←", "→"], label: "Move between tabs when the tab bar is focused" },
+      { keys: ["Alt", "1–7"], label: "Go to Answer, Steps, Table, Graph, Theory, Pseudocode or Code" },
+      { keys: ["Alt", "8"], label: "Go to the flowchart" },
+      { keys: ["F"], label: "Turn focus mode on or off" },
     ],
   },
 ];
@@ -91,7 +92,7 @@ export function ShortcutsSheet({ open, onClose }: ShortcutsSheetProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-end justify-center bg-slate-950/45 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-[90] flex items-end justify-center bg-black/45 p-3 sm:items-center sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -106,16 +107,16 @@ export function ShortcutsSheet({ open, onClose }: ShortcutsSheetProps) {
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-pill border border-accent-soft-line bg-accent-soft px-2.5 py-1 text-2xs font-semibold uppercase tracking-wide text-accent-text">
+            <span className="inline-flex items-center gap-1.5 rounded-pill border border-accent-soft-line bg-accent-soft px-2.5 py-1 text-2xs font-semibold text-accent-text">
               <Icon name="keyboard" size={13} />
               Keyboard
             </span>
-            <h2 id={titleId} className="mt-3 text-xl font-bold tracking-tight text-ink">
+            <h2 id={titleId} className="mt-3 text-xl font-bold text-ink">
               Work faster with shortcuts
             </h2>
             <p id={descriptionId} className="mt-1 text-xs leading-relaxed text-ink-muted">
               Shortcuts work when you are not typing in a text field. Press{" "}
-              <kbd className="rounded border border-line bg-surface-muted px-1 font-mono text-[10px] text-ink-muted">
+              <kbd className="rounded border border-line bg-surface-muted px-1 font-mono text-2xs text-ink-muted">
                 ?
               </kbd>{" "}
               anywhere to reopen this sheet.
@@ -135,7 +136,7 @@ export function ShortcutsSheet({ open, onClose }: ShortcutsSheetProps) {
         <div className="mt-6 space-y-6">
           {SECTIONS.map((section) => (
             <section key={section.title}>
-              <h3 className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+              <h3 className="text-2xs font-semibold text-ink-muted">
                 {section.title}
               </h3>
               <dl className="mt-2 divide-y divide-line overflow-hidden rounded-panel border border-line">
@@ -149,7 +150,7 @@ export function ShortcutsSheet({ open, onClose }: ShortcutsSheetProps) {
                       {item.keys.map((key) => (
                         <kbd
                           key={key}
-                          className="min-w-6 rounded-md border border-line bg-surface-muted px-1.5 py-0.5 text-center font-mono text-[10px] font-semibold text-ink shadow-sm"
+                          className="min-w-6 rounded-md border border-line bg-surface-muted px-1.5 py-0.5 text-center font-mono text-2xs font-semibold text-ink shadow-sm"
                         >
                           {key}
                         </kbd>

@@ -1,49 +1,136 @@
-import type { SolveResponse } from "../types/api";
-import { formatResultValue } from "../utils/format";
-import { ui } from "../utils/ui";
+import type { CSSProperties } from "react";
+
+import type { SolveResponse, SolveStatus } from "../types/api";
+import { formatResultValue, shortNumber } from "../utils/format";
+import { mainResult } from "../utils/problem";
+import { CopyButton } from "./CopyButton";
 import { MathText } from "./MathText";
+import { NumberText } from "./NumberText";
 import { isTabular, ResultValue } from "./ResultValue";
-import { SolveStatusBadge } from "./StatusBadge";
-import { Icon } from "./ui/Icon";
+import { Icon, type IconName } from "./ui/Icon";
 
 interface ResultPanelProps {
   response: SolveResponse;
+  /** The tolerance the student asked for, to judge the error against. */
+  tolerance?: number;
   precision?: number;
 }
 
+const STATUS: Record<SolveStatus, { icon: IconName; tone: string; text: string }> = {
+  converged: { icon: "check", tone: "text-success", text: "Converged" },
+  max_iter: { icon: "alert", tone: "text-warning", text: "Stopped at the iteration limit" },
+  diverged: { icon: "alert", tone: "text-warning", text: "Diverged" },
+  failed: { icon: "alert", tone: "text-danger", text: "No solution" },
+};
+
 function humanize(key: string): string {
+  // "f(root)" is a formula, not a sentence.
+  if (key.includes("(")) return key;
   const label = key.replace(/_/g, " ");
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-/** "Answer" tab: highlighted final value, all result fields and error metrics. */
-export function ResultPanel({ response, precision = 6 }: ResultPanelProps) {
-  const { result, errors } = response;
-  const resultEntries = Object.entries(result);
-  const [primary, ...rest] = resultEntries;
+/** An interval such as [1.3247175, 1.3247185] needs enough decimals to tell its ends apart. */
+function formatDistinct(value: unknown, precision: number): string {
+  let text = formatResultValue(value, precision);
+  if (!Array.isArray(value) || value.length !== 2 || value[0] === value[1]) return text;
+  for (let digits = precision; digits <= 12; digits += 1) {
+    text = formatResultValue(value, digits);
+    if (formatResultValue(value[0], digits) !== formatResultValue(value[1], digits)) break;
+  }
+  return text;
+}
 
-  const metrics = [
-    { label: "Absolute error", value: errors.absolute },
-    {
-      label: "Relative error",
-      value:
-        errors.relative_percent === null || errors.relative_percent === undefined
-          ? null
-          : `${errors.relative_percent} %`,
-    },
-    { label: "Order of convergence", value: errors.order_of_convergence },
-  ].filter((metric) => metric.value !== null && metric.value !== undefined);
+function compared(error: number, tolerance: number): string {
+  if (error === tolerance) return "equal to";
+  return error < tolerance ? "smaller than" : "larger than";
+}
+
+/** The final value, in the double box once the method has converged. */
+export function AnswerBox({ response, precision = 6, small = false }: ResultPanelProps & { small?: boolean }) {
+  const main = mainResult(response.result);
+  if (!main) return <p className="text-ink-muted">No final value was produced.</p>;
+
+  const converged = response.status === "converged";
+  const text = formatResultValue(main.value, precision);
+  const label = converged ? humanize(main.key) : "Last estimate";
+  const named =
+    typeof main.value === "object" && main.value !== null && !Array.isArray(main.value);
+  const length = `${label} = ${text}`.length;
+  return (
+    <div className="answer-fit">
+      <div className={converged ? "answer-box" : ""}>
+        <p
+          style={{ "--answer-length": length } as CSSProperties}
+          className={`flex flex-wrap items-baseline gap-x-2 font-bold text-ink ${
+            small || length > 48 || isTabular(main.value) ? "text-xl" : "answer-size"
+          }`}
+        >
+          {/* Named values such as "x1 = 1" need no label of their own. */}
+          {(!named || !converged) && (
+            <span className="font-serif">{named ? `${label}:` : `${label} =`}</span>
+          )}
+          <span className="max-w-full break-words font-mono tabular-nums">
+            {isTabular(main.value) ? (
+              <ResultValue value={main.value} precision={precision} />
+            ) : (
+              <NumberText text={text} />
+            )}
+          </span>
+        </p>
+      </div>
+      {!small && <CopyButton text={text} label="Copy answer" className="no-print -ml-2.5 mt-1" />}
+    </div>
+  );
+}
+
+/** The answer, how the run ended, and the other values the solver returned. */
+export function ResultPanel({ response, tolerance, precision = 6 }: ResultPanelProps) {
+  const { result, errors, warnings } = response;
+  const main = mainResult(result);
+  const status = STATUS[response.status];
+  const iterations = typeof result.iterations === "number" ? result.iterations : null;
+  const error = errors.absolute;
+
+  const others = Object.entries(result).filter(
+    ([key, value]) =>
+      key !== main?.key && key !== "iterations" && value !== null && value !== undefined,
+  );
+  if (errors.relative_percent !== null && errors.relative_percent !== undefined) {
+    others.push(["Relative error in %", errors.relative_percent]);
+  }
+  if (errors.order_of_convergence !== null && errors.order_of_convergence !== undefined) {
+    others.push(["Order of convergence", errors.order_of_convergence]);
+  }
 
   return (
-    <div className="animate-fade-in space-y-4">
-      {response.warnings.length > 0 && (
-        <ul
-          aria-live="polite"
-          className="space-y-1.5 rounded-panel border border-warning/20 bg-warning-soft p-3.5 text-sm text-warning"
-        >
-          {response.warnings.map((warning) => (
-            <li key={warning} className="flex items-start gap-2">
-              <Icon name="alert" size={15} className="mt-0.5 shrink-0" />
+    <div className="space-y-4">
+      <AnswerBox response={response} precision={precision} />
+
+      <div role="status" className="space-y-1">
+        <p className={`flex items-center gap-2 font-semibold ${status.tone}`}>
+          <Icon name={status.icon} size={17} className="shrink-0" />
+          {status.text}
+          {iterations !== null && ` after ${iterations} iteration${iterations === 1 ? "" : "s"}`}
+        </p>
+        {typeof error === "number" && (
+          <p className="text-sm text-ink">
+            Error <NumberText text={shortNumber(error, 3)} />
+            {tolerance !== undefined && (
+              <>
+                {`, ${compared(error, tolerance)} the tolerance `}
+                <NumberText text={shortNumber(tolerance, 3)} />
+              </>
+            )}
+          </p>
+        )}
+      </div>
+
+      {warnings.length > 0 && (
+        <ul aria-live="polite" className="space-y-1.5">
+          {warnings.map((warning) => (
+            <li key={warning} className="reading flex items-start gap-2 text-warning">
+              <Icon name="alert" size={16} className="mt-1.5 shrink-0" />
               <span>
                 <MathText text={warning} />
               </span>
@@ -52,78 +139,23 @@ export function ResultPanel({ response, precision = 6 }: ResultPanelProps) {
         </ul>
       )}
 
-      {primary ? (
-        <section className="relative overflow-hidden rounded-panel border border-accent-soft-line bg-gradient-to-br from-accent-soft via-surface to-surface p-5">
-          <div
-            aria-hidden="true"
-            className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-accent-500/10 blur-2xl"
-          />
-          <div className="relative flex flex-wrap items-center justify-between gap-2">
-            <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-accent-text">
-              {humanize(primary[0])}
-            </p>
-            <SolveStatusBadge status={response.status} />
-          </div>
-          <div className="relative mt-2 break-all font-mono text-2xl font-semibold tracking-tight tabular-nums text-ink sm:text-3xl">
-            <ResultValue value={primary[1]} precision={precision} />
-          </div>
-        </section>
-      ) : (
-        <section className={`flex flex-wrap items-center justify-between gap-2 p-4 ${ui.card}`}>
-          <p className="text-sm text-ink-muted">No final value was produced.</p>
-          <SolveStatusBadge status={response.status} />
-        </section>
-      )}
-
-      {rest.length > 0 && (
-        <section className={`p-4 ${ui.card}`}>
-          <h3 className="text-sm font-semibold text-ink">All results</h3>
-          <dl className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {rest.map(([key, value]) => (
-              <div
-                key={key}
-                className={`rounded-control border border-line bg-surface-muted px-3 py-2.5 ${
-                  isTabular(value) ? "sm:col-span-full" : ""
-                }`}
-              >
-                <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                  {humanize(key)}
-                </dt>
-                <dd className="mt-0.5 break-all font-mono text-sm font-medium tabular-nums text-ink">
+      {others.length > 0 && (
+        <dl className="grid gap-x-8 gap-y-2 text-sm @[40rem]/workspace:grid-cols-2">
+          {others.map(([key, value]) => (
+            <div key={key} className={isTabular(value) ? "col-span-full" : ""}>
+              <dt className="text-ink-muted">{humanize(key)}</dt>
+              <dd className="break-words font-mono font-medium tabular-nums text-ink">
+                {typeof value === "string" ? (
+                  <MathText text={value} />
+                ) : isTabular(value) ? (
                   <ResultValue value={value} precision={precision} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-
-      {metrics.length > 0 && (
-        <section className={`p-4 ${ui.card}`}>
-          <div className="flex items-center gap-2">
-            <span className={`${ui.iconBox} h-7 w-7`}>
-              <Icon name="chart" size={14} />
-            </span>
-            <h3 className="text-sm font-semibold text-ink">Error &amp; convergence</h3>
-          </div>
-          <dl className="mt-3 grid gap-2 sm:grid-cols-3">
-            {metrics.map((metric) => (
-              <div
-                key={metric.label}
-                className="rounded-control border border-line bg-surface-muted px-3 py-2.5"
-              >
-                <dt className="text-[10px] font-medium uppercase tracking-wider text-ink-muted">
-                  {metric.label}
-                </dt>
-                <dd className="mt-0.5 font-mono text-sm tabular-nums text-ink">
-                  {typeof metric.value === "number"
-                    ? formatResultValue(metric.value, precision)
-                    : metric.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+                ) : (
+                  <NumberText text={formatDistinct(value, precision)} />
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
     </div>
   );

@@ -34,7 +34,7 @@ export function CodePanel({
           </span>
           <h2 className="truncate text-sm font-semibold text-[color:var(--color-text)]">{title}</h2>
           {language && (
-            <span className="rounded-md bg-[color:var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
+            <span className="rounded-md bg-[color:var(--color-surface-2)] px-1.5 py-0.5 text-2xs font-semibold text-[color:var(--color-text-muted)]">
               {language}
             </span>
           )}

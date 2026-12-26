@@ -26,17 +26,19 @@ export function FieldWrapper({ field, error, children, preview }: FieldWrapperPr
         )}
       </label>
       <div className="mt-1.5">{children}</div>
-      {field.help && (
-        <p id={helpId} className={ui.help}>
-          {field.help}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} role="alert" className={ui.error}>
-          {error}
-        </p>
-      )}
-      {preview}
+      <div>
+        {preview}
+        {error && (
+          <p id={errorId} role="alert" className={ui.error}>
+            {error}
+          </p>
+        )}
+        {field.help && (
+          <p id={helpId} className={ui.help}>
+            {field.help}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

@@ -40,7 +40,7 @@ function PackageTable({ packages }: { packages: NoticesPayload["browserPackages"
                 {pkg.licenseText ? (
                   <details className="cursor-pointer text-[color:var(--color-accent)]">
                     <summary>View license text</summary>
-                    <pre className="prose mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded bg-[color:var(--color-surface-2)] p-3 text-[11px] leading-relaxed text-[color:var(--color-ink-muted)]">
+                    <pre className="prose mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded bg-[color:var(--color-surface-2)] p-3 text-2xs leading-relaxed text-[color:var(--color-ink-muted)]">
                       {pkg.licenseText}
                     </pre>
                   </details>
@@ -126,7 +126,7 @@ export function LicensesPage() {
                   <a className="break-all underline decoration-dotted" href={font.sourceUrl} target="_blank" rel="noreferrer">
                     {font.sourceUrl}
                   </a>
-                  . SHA-256: <code className="break-all font-mono text-[11px]">{font.sha256}</code>
+                  . SHA-256: <code className="break-all font-mono text-2xs">{font.sha256}</code>
                 </li>
               ))}
             </ul>
@@ -139,7 +139,7 @@ export function LicensesPage() {
             {state.notices.iconNotices.map((notice) => (
               <details key={notice.name} className="prose mt-3 text-sm text-[color:var(--color-ink-muted)]">
                 <summary className="cursor-pointer text-[color:var(--color-accent)]">{notice.name} — {notice.license}</summary>
-                <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded bg-[color:var(--color-surface-2)] p-3 text-[11px]">
+                <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded bg-[color:var(--color-surface-2)] p-3 text-2xs">
                   {notice.licenseText}
                 </pre>
               </details>
@@ -169,8 +169,8 @@ export function LicensesPage() {
             </h2>
             <p className="prose mt-2 text-sm leading-relaxed text-[color:var(--color-ink-muted)]">
               {state.notices.backend.runtimePackageCount} packages resolved from{" "}
-              <code className="font-mono text-[11px]">{state.notices.backend.source}</code> (SHA-256{" "}
-              <code className="break-all font-mono text-[11px]">{state.notices.backend.lockfileSha256}</code>).
+              <code className="font-mono text-2xs">{state.notices.backend.source}</code> (SHA-256{" "}
+              <code className="break-all font-mono text-2xs">{state.notices.backend.lockfileSha256}</code>).
             </p>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[32rem] border-collapse text-left text-xs">

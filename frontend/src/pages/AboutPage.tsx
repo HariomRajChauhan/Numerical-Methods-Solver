@@ -49,21 +49,21 @@ export function AboutPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
-      <header className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 p-6 shadow-xl shadow-slate-900/[0.04] sm:p-9 dark:border-white/[0.07] dark:bg-slate-900/40 dark:shadow-none">
+      <header className="relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-xl shadow-slate-900/[0.04] sm:p-9">
         <div aria-hidden="true" className="bg-grid absolute inset-0 opacity-70" />
         <div
           aria-hidden="true"
           className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl"
         />
         <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-indigo-700 shadow-sm backdrop-blur dark:border-indigo-400/20 dark:bg-indigo-500/10 dark:text-indigo-200">
+          <span className="inline-flex items-center gap-2 rounded-full border border-accent-soft-line bg-surface px-3 py-1.5 text-2xs font-semibold text-accent shadow-sm">
             <Icon name="cap" size={13} />
             ENSH 252 · IOE / Tribhuvan University
           </span>
-          <h1 className="mt-5 max-w-2xl text-balance text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+          <h1 className="mt-5 max-w-2xl text-balance text-3xl font-extrabold text-ink sm:text-4xl">
             A study companion for numerical methods.
           </h1>
-          <p className="mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+          <p className="mt-3 max-w-2xl text-pretty text-sm leading-relaxed text-ink-muted sm:text-base">
             This platform solves the numerical-methods practicals of ENSH 252 and shows the work
             behind every answer: exam-style steps, iteration tables, an interactive graph, error
             and convergence information, and a downloadable report.
@@ -85,7 +85,7 @@ export function AboutPage() {
         <p className={ui.sectionLabel}>Design principles</p>
         <h2
           id="principles-heading"
-          className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white"
+          className="mt-1 text-xl font-bold text-ink"
         >
           Built around how students actually revise
         </h2>
@@ -95,10 +95,10 @@ export function AboutPage() {
               <span className={`${ui.iconBox} h-10 w-10`}>
                 <Icon name={principle.icon} size={18} />
               </span>
-              <h3 className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
+              <h3 className="mt-3 text-sm font-semibold text-ink">
                 {principle.title}
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+              <p className="mt-1.5 text-xs leading-relaxed text-ink-subtle">
                 {principle.text}
               </p>
             </div>
@@ -112,12 +112,12 @@ export function AboutPage() {
             <p className={ui.sectionLabel}>Coverage</p>
             <h2
               id="syllabus-heading"
-              className="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white"
+              className="mt-1 text-xl font-bold text-ink"
             >
               The six syllabus chapters
             </h2>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-ink-subtle">
             New methods appear automatically as they are added.
           </p>
         </div>
@@ -129,7 +129,7 @@ export function AboutPage() {
               <li key={chapter.id}>
                 <Link
                   to={`/chapters/${chapter.id}`}
-                  className="group flex items-center gap-3 rounded-xl border border-slate-200/70 px-3 py-2.5 transition hover:border-indigo-300/70 hover:bg-slate-50/60 dark:border-white/[0.06] dark:hover:border-indigo-400/30 dark:hover:bg-white/[0.03]"
+                  className="group flex items-center gap-3 rounded-xl border border-line px-3 py-2.5 transition hover:border-accent-soft-line hover:bg-surface-2"
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${visual.tint}`}
@@ -137,24 +137,24 @@ export function AboutPage() {
                     <Icon name={visual.icon} size={15} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                    <span className="block truncate text-sm font-medium text-ink">
                       {chapter.title}
                     </span>
-                    <span className="block text-[11px] text-slate-600 dark:text-slate-400">
+                    <span className="block text-2xs text-ink-muted">
                       {chapter.available_count} of {chapter.method_count} available
                     </span>
                   </span>
                   <Icon
                     name="arrowRight"
                     size={14}
-                    className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-indigo-500 dark:text-slate-600"
+                    className="shrink-0 text-ink-muted transition group-hover:translate-x-0.5 group-hover:text-accent"
                   />
                 </Link>
               </li>
             );
           })}
           {chapters.length === 0 && (
-            <li className="text-sm text-slate-500 dark:text-slate-400">
+            <li className="text-sm text-ink-subtle">
               Non-linear equations, linear systems, interpolation, differentiation and integration,
               ODEs and PDEs.
             </li>
@@ -167,11 +167,11 @@ export function AboutPage() {
           <p className={ui.sectionLabel}>Under the hood</p>
           <h2
             id="stack-heading"
-            className="mt-1 text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+            className="mt-1 text-lg font-bold text-ink"
           >
             A simple, open stack
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-sm leading-relaxed text-ink-subtle">
             A React front end talks to a Python backend that does the actual numerical work. The
             input forms are generated from each method&apos;s schema, so the interface stays
             consistent as the catalogue grows.
@@ -179,7 +179,7 @@ export function AboutPage() {
           <ul className="mt-4 flex flex-wrap gap-1.5">
             {STACK.map((item) => (
               <li key={item}>
-                <span className="inline-flex rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-mono text-[11px] text-slate-600 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-slate-300">
+                <span className="inline-flex rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-2xs text-ink-muted">
                   {item}
                 </span>
               </li>
@@ -191,25 +191,25 @@ export function AboutPage() {
           <p className={ui.sectionLabel}>Good to know</p>
           <h2
             id="notes-heading"
-            className="mt-1 text-lg font-bold tracking-tight text-slate-900 dark:text-white"
+            className="mt-1 text-lg font-bold text-ink"
           >
             For your lab file
           </h2>
-          <ul className="mt-3 space-y-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <ul className="mt-3 space-y-2 text-xs leading-relaxed text-ink-subtle">
             <li className="flex gap-2">
-              <Icon name="check" size={14} className="mt-0.5 shrink-0 text-emerald-500" />
+              <Icon name="check" size={14} className="mt-0.5 shrink-0 text-success" />
               Always cross-check the method&apos;s assumptions before quoting a result.
             </li>
             <li className="flex gap-2">
-              <Icon name="check" size={14} className="mt-0.5 shrink-0 text-emerald-500" />
+              <Icon name="check" size={14} className="mt-0.5 shrink-0 text-success" />
               Report downloads re-run the solver, so the numbers always match the screen.
             </li>
           </ul>
         </section>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white/60 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.07] dark:bg-white/[0.02]">
-        <p className="text-sm text-slate-600 dark:text-slate-300">
+      <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-ink-muted">
           Ready to see a full solution? Start with the bisection method — it needs nothing more
           than a function and an interval.
         </p>

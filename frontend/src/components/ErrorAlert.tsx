@@ -19,7 +19,7 @@ export function ErrorAlert({ error, onDismiss, className = "" }: ErrorAlertProps
           <Icon name="alert" size={17} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-2xs font-semibold uppercase tracking-wide text-danger">
+          <p className="text-2xs font-semibold text-danger">
             Something went wrong
           </p>
           <p className="mt-1 font-medium text-ink">{error.message}</p>

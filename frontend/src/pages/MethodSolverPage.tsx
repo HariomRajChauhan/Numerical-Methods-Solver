@@ -1,6 +1,8 @@
 import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -9,54 +11,48 @@ import {
 import { flushSync } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 
-import { ApiError } from "../api/client";
 import { CodePanel } from "../components/CodePanel";
-import { CopyButton } from "../components/CopyButton";
 import { DataTable } from "../components/DataTable";
 import { ErrorAlert } from "../components/ErrorAlert";
+import { GivenList } from "../components/GivenList";
 import { LatexView } from "../components/LatexView";
 import { LoadingSkeleton } from "../components/LoadingSkeleton";
 import { MethodForm } from "../components/MethodForm";
-import { MethodStatusBadge, SolveStatusBadge } from "../components/StatusBadge";
 import { PlotPanel } from "../components/PlotPanel";
-import { ResultPanel } from "../components/ResultPanel";
+import { AnswerBox, ResultPanel } from "../components/ResultPanel";
 import { StepsPanel } from "../components/StepsPanel";
-import { Tabs, type TabDef } from "../components/Tabs";
 import { BrandMark } from "../components/ui/BrandMark";
-import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
 import { Icon } from "../components/ui/Icon";
 import { ResizeDivider } from "../components/workspace/ResizeDivider";
+import { Section, WhenNear } from "../components/workspace/Section";
+import { LowerIndex, SectionIndex } from "../components/workspace/SectionIndex";
+import {
+  type EvidenceId,
+  isEvidenceId,
+  isSectionId,
+  openEvidence,
+  type OpenEvidence,
+  sectionForKey,
+  type SectionId,
+} from "../components/workspace/sections";
 import { WorkspaceToolbar } from "../components/workspace/WorkspaceToolbar";
 import { useMethodMeta } from "../hooks/useMethodMeta";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { useSheetLayout } from "../hooks/useSheetLayout";
 import { retryBackendConnection, useBackendConnectionStore } from "../store/connection";
 import { useSidebarStore } from "../store/sidebar";
 import { useSolverStore } from "../store/solver";
 import { toast } from "../store/toast";
 import type { SolveResponse } from "../types/api";
-import { chapterVisual } from "../utils/chapters";
 import { downloadText } from "../utils/download";
 import { plainText } from "../utils/format";
+import { firstStepSaysGiven, givenItems, sameInputs } from "../utils/problem";
 import { buildShareUrl, readShareState } from "../utils/shareState";
+import { solutionText } from "../utils/solutionText";
+import { linkSteps } from "../utils/stepLink";
 import { ui } from "../utils/ui";
 import { NotFoundPage } from "./NotFoundPage";
-
-type TabId = "answer" | "steps" | "table" | "graph" | "theory" | "pseudocode" | "code";
-
-const TAB_IDS = new Set<TabId>([
-  "answer",
-  "steps",
-  "table",
-  "graph",
-  "theory",
-  "pseudocode",
-  "code",
-]);
-
-function isTabId(value: unknown): value is TabId {
-  return typeof value === "string" && TAB_IDS.has(value as TabId);
-}
 
 const UNSOLVED_TITLES: Record<Exclude<SolveResponse["status"], "converged">, string> = {
   failed: "no solution",
@@ -65,6 +61,7 @@ const UNSOLVED_TITLES: Record<Exclude<SolveResponse["status"], "converged">, str
 };
 
 const INPUT_WIDTH_KEY = "nms.workspace.input-width";
+/** Percent of the workspace on a laptop. Larger screens keep the same proportion. */
 const DEFAULT_INPUT_WIDTH = 34;
 const MIN_INPUT_WIDTH = 26;
 const MAX_INPUT_WIDTH = 56;
@@ -73,7 +70,9 @@ function clampInputWidth(value: number): number {
   return Math.min(MAX_INPUT_WIDTH, Math.max(MIN_INPUT_WIDTH, value));
 }
 
-/** Method page: auto-generated form (left) + tabbed results and method notes (right). */
+const NO_LINKS: ReadonlySet<number> = new Set();
+
+/** Method page: the problem, the solution and the evidence, on one sheet or side by side. */
 export function MethodSolverPage() {
   const { methodId } = useParams();
   const location = useLocation();
@@ -82,10 +81,12 @@ export function MethodSolverPage() {
     meta?.name ??
       (error ? (error.status === 404 ? "Page not found" : "Method unavailable") : undefined),
   );
-  const [activeTab, setActiveTab] = useState<TabId>(() => {
-    const shared = readShareState(location.search);
-    return shared && isTabId(shared.tab) ? shared.tab : "answer";
-  });
+  /** The section being read, which a shared link opens again. */
+  const [current, setCurrent] = useState<SectionId>("answer");
+  /** The student's own choice for the evidence sheet; until then it depends on the result. */
+  const [chosenEvidence, setChosenEvidence] = useState<OpenEvidence | null>(null);
+  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const [folded, setFolded] = useState(false);
   const [solveVersion, setSolveVersion] = useState(0);
   const [inputWidth, setInputWidth] = useState(() => {
     if (typeof window === "undefined") return DEFAULT_INPUT_WIDTH;
@@ -100,6 +101,8 @@ export function MethodSolverPage() {
   const [resizing, setResizing] = useState(false);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startX: number; startWidth: number; paneWidth: number } | null>(null);
+  /** The section to open once the shared problem is solved. */
+  const sharedSection = useRef<SectionId | null>(null);
   const appliedLocationRef = useRef<string | null>(null);
 
   const inputs = useSolverStore((state) => state.inputs);
@@ -129,6 +132,7 @@ export function MethodSolverPage() {
         Object.entries(shared.inputs).filter(([key]) => allowed.has(key)),
       );
       loadExample(restored, meta);
+      sharedSection.current = isSectionId(shared.tab) ? shared.tab : null;
       toast({
         tone: "info",
         title: "Shared setup restored",
@@ -152,14 +156,12 @@ export function MethodSolverPage() {
 
   function startResize(event: ReactPointerEvent<HTMLDivElement>): void {
     if (event.button !== 0) return;
-    const pane = workspaceRef.current;
-    if (!pane) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
       startX: event.clientX,
       startWidth: inputWidth,
-      paneWidth: pane.clientWidth,
+      paneWidth: document.getElementById("workspace-inputs")?.offsetWidth || 1,
     };
     setResizing(true);
   }
@@ -167,8 +169,9 @@ export function MethodSolverPage() {
   function moveResize(event: ReactPointerEvent<HTMLDivElement>): void {
     const drag = dragRef.current;
     if (!drag) return;
-    const delta = ((event.clientX - drag.startX) / Math.max(drag.paneWidth, 1)) * 100;
-    setInputWidth(clampInputWidth(drag.startWidth + delta));
+    // The width is a proportion, so scale it by how far the pane itself moved.
+    const scale = (drag.paneWidth + event.clientX - drag.startX) / drag.paneWidth;
+    setInputWidth(clampInputWidth(drag.startWidth * scale));
   }
 
   function endResize(event: ReactPointerEvent<HTMLDivElement>): void {
@@ -188,42 +191,78 @@ export function MethodSolverPage() {
     setInputWidth(DEFAULT_INPUT_WIDTH);
   }
 
-  const tabs = useMemo<TabDef[]>(
-    () => [
-      { id: "answer", label: "Answer", icon: "sparkles" },
-      { id: "steps", label: "Steps", icon: "list", badge: response?.steps.length },
-      { id: "table", label: "Table", icon: "table", badge: response?.tables.length },
-      { id: "graph", label: "Graph", icon: "chart" },
-      { id: "theory", label: "Theory", icon: "book" },
-      { id: "pseudocode", label: "Pseudocode", icon: "terminal" },
-      { id: "code", label: "Code", icon: "code" },
-    ],
-    [response],
+  const layout = useSheetLayout(workspaceRef, meta !== undefined, setCurrent);
+  const noTable = response !== undefined && response.tables.length === 0;
+  const evidence = useMemo<OpenEvidence>(
+    () =>
+      chosenEvidence ??
+      (noTable ? { upper: "graph", lower: "theory" } : { upper: "table", lower: "graph" }),
+    [chosenEvidence, noTable],
+  );
+
+  const openSection = useCallback(
+    (id: SectionId, half: keyof OpenEvidence = "upper"): void => {
+      setCurrent(id);
+      if (layout !== "one-sheet" && isEvidenceId(id)) {
+        setChosenEvidence(openEvidence(evidence, id, half));
+        document.getElementById(`section-${id}`)?.scrollTo?.({ top: 0 });
+      } else {
+        document
+          .getElementById(`section-${id}`)
+          ?.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      document.getElementById(`heading-${id}`)?.focus({ preventScroll: true });
+    },
+    [layout, evidence],
   );
 
   useEffect(() => {
-    function handleTabShortcut(event: KeyboardEvent): void {
+    function handleSectionShortcut(event: KeyboardEvent): void {
       if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      const match = /^Digit([1-7])$/.exec(event.code);
-      if (!match) return;
-      const tab = tabs[Number(match[1]) - 1];
-      if (!tab) return;
+      const id = sectionForKey(event.code);
+      if (!id) return;
       event.preventDefault();
-      setActiveTab(tab.id as TabId);
+      openSection(id);
     }
-    window.addEventListener("keydown", handleTabShortcut);
-    return () => window.removeEventListener("keydown", handleTabShortcut);
-  }, [tabs]);
+    window.addEventListener("keydown", handleSectionShortcut);
+    return () => window.removeEventListener("keydown", handleSectionShortcut);
+  }, [openSection]);
+
+  // A shared link opens at its section, once the answer has given the page its length.
+  useEffect(() => {
+    const id = sharedSection.current;
+    if (!id || !response) return;
+    sharedSection.current = null;
+    if (id !== "answer") openSection(id);
+  }, [response, openSection]);
+
+  const links = useMemo(
+    () => (response ? linkSteps(response.steps, response.tables) : []),
+    [response],
+  );
+  const linkedRows = useMemo(() => {
+    const rows = new Map<number, Set<number>>();
+    for (const link of links) {
+      if (link) rows.set(link.table, (rows.get(link.table) ?? new Set()).add(link.row));
+    }
+    return rows;
+  }, [links]);
+  const problem = solvedInputs ?? inputs;
+  const given = useMemo(() => (meta ? givenItems(meta, problem) : []), [meta, problem]);
+  const copyText = useMemo(
+    () => (meta && response ? solutionText(meta, problem, response) : ""),
+    [meta, problem, response],
+  );
 
   const shareUrl = useMemo(
-    () => (meta ? buildShareUrl(meta.id, inputs, activeTab) : ""),
-    [meta, inputs, activeTab],
+    () => (meta ? buildShareUrl(meta.id, inputs, current) : ""),
+    [meta, inputs, current],
   );
 
   if (loading) {
     return (
-      <div className="method-page mx-auto min-h-[calc(100dvh-4rem)] max-w-[1600px]">
-        <div className="mx-auto max-w-3xl space-y-4">
+      <div className="method-page min-h-[calc(100dvh-4rem)]">
+        <div className="max-w-3xl space-y-4">
           <LoadingSkeleton lines={2} />
           <LoadingSkeleton lines={6} />
         </div>
@@ -255,7 +294,6 @@ export function MethodSolverPage() {
   }
 
   const busy = status === "loading";
-  const visual = chapterVisual(meta.chapter);
   const method = meta;
   const printedOn = new Date().toLocaleDateString("en-GB", {
     day: "numeric",
@@ -264,8 +302,6 @@ export function MethodSolverPage() {
   });
 
   async function handleSolve(): Promise<void> {
-    setActiveTab("answer");
-
     if (backendStatus !== "ready") {
       const starting = backendStatus === "checking" || backendStatus === "waking";
       if (!starting) void retryBackendConnection();
@@ -281,25 +317,35 @@ export function MethodSolverPage() {
     }
 
     await run(method);
-    setSolveVersion((value) => value + 1);
     const result = useSolverStore.getState();
+    const solved = result.status === "done" && result.response !== undefined;
+    // Draw the answer first, so that scrolling to it uses the finished layout.
+    flushSync(() => {
+      setSolveVersion((value) => value + 1);
+      setActiveStep(null);
+      if (solved) {
+        setFolded(true);
+        setCurrent("answer");
+      }
+    });
+    if (solved) {
+      const answer = document.getElementById("section-answer");
+      const pane = document.getElementById("workspace-inputs");
+      // In one column the answer is below the problem. Beside it, the page stays still.
+      if (
+        answer &&
+        pane &&
+        pane.getBoundingClientRect().right > answer.getBoundingClientRect().left
+      ) {
+        answer.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }
     if (result.status === "done" && result.response && result.response.status !== "converged") {
       toast({
         tone: result.response.status === "failed" ? "error" : "info",
         title: `${method.name}: ${UNSOLVED_TITLES[result.response.status]}`,
         message: plainText(result.response.warnings[0] ?? "See the results for details."),
         duration: 5200,
-      });
-    } else if (result.status === "done" && result.response) {
-      const steps = result.response.steps.length;
-      const tables = result.response.tables.length;
-      toast({
-        tone: "success",
-        title: `${method.name} solved`,
-        message: `${steps} step${steps === 1 ? "" : "s"}${
-          tables > 0 ? ` · ${tables} table${tables === 1 ? "" : "s"}` : ""
-        } ready to explore.`,
-        duration: 3800,
       });
     } else if (result.status === "error" && result.error) {
       toast({
@@ -311,412 +357,371 @@ export function MethodSolverPage() {
     }
   }
 
+  /** The message of a section that has no result to show yet. */
+  function waiting(text: string): ReactNode {
+    return <p className="text-ink-muted">{busy ? "Solving…" : text}</p>;
+  }
+
+  function selectRow(table: number, row: number): void {
+    const step = links.findIndex((link) => link?.table === table && link.row === row);
+    if (step < 0) return;
+    setActiveStep(step);
+    document
+      .getElementById(`step-${step + 1}`)
+      ?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
+  const activeLink = activeStep === null ? null : links[activeStep];
+  const changed = response !== undefined && !sameInputs(inputs, solvedInputs);
+  const half = (id: EvidenceId): keyof OpenEvidence | undefined =>
+    evidence.upper === id ? "upper" : evidence.lower === id ? "lower" : undefined;
+  const isCurrent = (id: SectionId): boolean => {
+    if (layout === "one-sheet") return id === current;
+    if (isEvidenceId(id)) return id === evidence.upper;
+    return id === (isEvidenceId(current) ? "answer" : current);
+  };
+  const tolerance = Number(problem.tolerance);
+  const givenShown = firstStepSaysGiven(given, response?.steps[0]) ? [] : given;
+
   return (
-    <div className="method-page mx-auto max-w-[1600px]">
+    <div className="method-page">
       <div className="print-only method-print-header mb-6">
-        <div className="flex items-start gap-4 border-b-2 border-slate-900 pb-4">
+        <div className="flex items-start gap-4 border-b-2 border-black pb-4">
           <BrandMark className="h-12 w-12" iconSize={24} />
           <div className="min-w-0 flex-1">
-            <p className="text-[9pt] font-semibold uppercase tracking-[0.18em] text-slate-500">
-              Numerical Methods Solver
-            </p>
-            <h1 className="mt-0.5 text-[20pt] font-bold leading-tight text-slate-900">
-              {meta.name}
-            </h1>
-            <p className="mt-1 text-[9pt] text-slate-600">
-              Chapter {meta.chapter_number} · {meta.chapter_title} · ENSH 252
+            <p className="text-[9pt]">Numerical Methods Solver</p>
+            <p className="mt-0.5 text-[20pt] font-bold leading-tight">{meta.name}</p>
+            <p className="mt-1 text-[9pt]">
+              Chapter {meta.chapter_number}, {meta.chapter_title}
             </p>
           </div>
-          <p className="shrink-0 text-right text-[8pt] text-slate-500">
-            Printed {printedOn}
-            <br />
-            numerical-methods-solver
-          </p>
+          <p className="shrink-0 text-right text-[8pt]">Printed {printedOn}</p>
         </div>
       </div>
 
-      <nav
-        aria-label="Breadcrumb"
-        className="no-print flex flex-wrap items-center gap-1.5 text-xs text-ink-muted"
-      >
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1 rounded-control px-1 py-0.5 transition duration-150 hover:text-accent-text"
+      <div className="no-print">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted"
         >
-          <Icon name="home" size={13} />
-          Home
-        </Link>
-        <Icon name="chevronRight" size={12} className="text-ink-subtle" />
-        <Link
-          to={`/chapters/${meta.chapter}`}
-          className="rounded-control px-1 py-0.5 transition duration-150 hover:text-accent-text"
-        >
-          {meta.chapter_title}
-        </Link>
-        <Icon name="chevronRight" size={12} className="text-ink-subtle" />
-        <span className="truncate font-medium text-ink">{meta.name}</span>
-      </nav>
-
-      <header className="no-print mb-5 mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              to={`/chapters/${meta.chapter}`}
-              className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-2xs font-semibold tabular-nums transition duration-150 hover:opacity-80 ${visual.border} ${visual.tint}`}
-            >
-              <Icon name={visual.icon} size={12} />
-              Chapter {meta.chapter_number} · {meta.chapter_title}
-            </Link>
-            <MethodStatusBadge status={meta.status} />
+          <Link to="/" className="rounded-control py-0.5 underline-offset-4 hover:underline">
+            Home
+          </Link>
+          <Icon name="chevronRight" size={12} />
+          <Link
+            to={`/chapters/${meta.chapter}`}
+            className="rounded-control py-0.5 underline-offset-4 hover:underline"
+          >
+            {meta.chapter_title}
+          </Link>
+        </nav>
+        <header className="mb-3 mt-1 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold text-ink lg:text-3xl">{meta.name}</h1>
+            <p className="mt-1 max-w-[75ch] text-sm text-ink-muted">{meta.summary}</p>
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-display">
-            {meta.name}
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">{meta.summary}</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => toggleFavorite(meta.id)}
             aria-pressed={favorite}
-            className={ui.btn}
+            aria-label="Favorite"
+            title={favorite ? "Remove from favorites" : "Add to favorites"}
+            className={`${ui.btn} shrink-0`}
           >
-            <Icon name="star" size={15} className={favorite ? "fill-current text-warning" : ""} />
-            Favorite
+            <Icon name="star" size={16} className={favorite ? "fill-current text-warning" : ""} />
+            <span className="hidden sm:inline">Favorite</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("theory")}
-            className={`${ui.btn} hidden sm:inline-flex`}
-          >
-            <Icon name="book" size={15} />
-            Read theory
-          </button>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      <WorkspaceToolbar
-        formId="method-form"
-        busy={busy}
-        canSolve={meta.status === "available"}
-        backendStatus={backendStatus}
-        methodId={meta.id}
-        methodName={meta.name}
-        shareUrl={shareUrl}
-        inputs={solvedInputs ?? inputs}
-        examples={meta.examples}
-        hasResult={Boolean(response)}
-        inputsCollapsed={inputsCollapsed}
-        onToggleInputs={() => setInputsCollapsed((value) => !value)}
-        onLoadExample={(exampleInputs) => {
-          setInputsCollapsed(false);
-          loadExample(exampleInputs, meta);
-        }}
-      />
+      <div ref={workspaceRef} className="workspace">
+        <div className="workspace-flow">
+          <WorkspaceToolbar
+            formId="method-form"
+            busy={busy}
+            canSolve={meta.status === "available"}
+            backendStatus={backendStatus}
+            methodId={meta.id}
+            methodName={meta.name}
+            shareUrl={shareUrl}
+            solutionText={copyText}
+            inputs={problem}
+            examples={meta.examples}
+            hasResult={Boolean(response)}
+            inputsCollapsed={inputsCollapsed}
+            onToggleInputs={() => setInputsCollapsed((value) => !value)}
+            onLoadExample={(exampleInputs) => {
+              setInputsCollapsed(false);
+              setFolded(false);
+              loadExample(exampleInputs, meta);
+            }}
+          />
 
-      <div
-        ref={workspaceRef}
-        className="method-workspace flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-0"
-      >
-        {/* Hidden rather than removed, so the toolbar's Solve still has a form. */}
-        <aside
-          id="workspace-inputs"
-          aria-label="Inputs"
-          style={{ "--workspace-input-width": `${inputWidth}%` } as CSSProperties}
-          className={`${inputsCollapsed ? "hidden" : ""} no-print min-w-0 space-y-3 lg:sticky lg:top-[7.75rem] lg:max-h-[calc(100dvh-9rem)] lg:w-[var(--workspace-input-width)] lg:shrink-0 lg:self-start lg:overflow-y-auto lg:pr-1 lg:scroll-slim`}
-        >
-          <div className="space-y-3">
-            <section className={`overflow-hidden ${ui.card}`}>
-              <div className="flex items-center gap-2.5 border-b border-line px-5 py-4">
-                <span className={`${ui.iconBox} h-8 w-8`}>
-                  <Icon name="play" size={15} />
-                </span>
-                <div>
-                  <h2 className="text-sm font-semibold text-ink">Problem setup</h2>
-                  <p className="text-2xs text-ink-muted">Enter the inputs, then press Solve.</p>
+          <div className="workspace-panes">
+            {/* Hidden rather than removed, so the toolbar's Solve still has a form. */}
+            <aside
+              id="workspace-inputs"
+              aria-label="Problem"
+              data-folded={folded && Boolean(response)}
+              style={{ "--workspace-input-width": inputWidth } as CSSProperties}
+              className={`${inputsCollapsed ? "hidden" : ""} problem-pane no-print scroll-slim`}
+            >
+              <div className="sheet p-4 @[40rem]/workspace:p-5">
+                <div className="problem-summary items-center gap-3">
+                  <div className="min-w-0 flex-1 overflow-x-auto">
+                    <GivenList items={given.filter(inSummary)} className="text-sm" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFolded(false)}
+                    className={`${ui.btn} min-h-11 shrink-0`}
+                  >
+                    Edit problem
+                  </button>
                 </div>
-              </div>
-
-              <div className="p-5">
-                {meta.status === "coming_soon" ? (
-                  <div className="space-y-4">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-panel bg-warning-soft text-warning ring-1 ring-inset ring-warning/20">
-                      <Icon name="clock" size={20} />
-                    </span>
-                    <div>
-                      <h3 className="text-sm font-semibold text-ink">Coming soon</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                        This method is part of the syllabus and will be added in an upcoming
-                        chapter release. Its theory, formulas and pseudocode are already
-                        available in the tabs.
+                <div className="problem-form">
+                  <h2 className="mb-3 text-xl font-bold text-ink">Problem</h2>
+                  {meta.status === "coming_soon" ? (
+                    <div className="space-y-3">
+                      <p className="font-semibold text-ink">Coming soon</p>
+                      <p className="reading">
+                        This method is part of the syllabus and will be added later. Its theory,
+                        formulas and pseudocode are already here.
                       </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("theory")}
-                      className={ui.btn}
-                    >
-                      <Icon name="book" size={15} />
-                      Read the theory
-                      <Icon name="arrowRight" size={14} />
-                    </button>
-                  </div>
-                ) : (
-                  <MethodForm
-                    meta={meta}
-                    inputs={inputs}
-                    status={status}
-                    error={solveError}
-                    formId="method-form"
-                    showSubmit={false}
-                    onChange={setInput}
-                    onSubmit={() => void handleSolve()}
-                    onClear={clearResult}
-                    onInvalid={() => flushSync(() => setInputsCollapsed(false))}
-                    onLoadExample={(exampleInputs) => loadExample(exampleInputs, meta)}
-                  />
-                )}
-              </div>
-            </section>
-
-            {meta.status === "available" && (
-              <div className="hidden items-start gap-2.5 rounded-panel border border-line bg-surface-muted p-3.5 text-2xs leading-relaxed text-ink-muted lg:flex">
-                <Icon name="info" size={14} className="mt-0.5 shrink-0 text-accent-text" />
-                <p>
-                  Use the on-screen keypad for powers, roots and functions. Press{" "}
-                  <kbd className="rounded border border-line bg-surface px-1 font-mono text-[10px] text-ink-muted">
-                    Ctrl/⌘ + ↵
-                  </kbd>{" "}
-                  to solve from anywhere in the form.
-                </p>
-              </div>
-            )}
-          </div>
-        </aside>
-
-        {!inputsCollapsed && (
-          <ResizeDivider
-            value={inputWidth}
-            min={MIN_INPUT_WIDTH}
-            max={MAX_INPUT_WIDTH}
-            resizing={resizing}
-            onPointerDown={startResize}
-            onPointerMove={moveResize}
-            onPointerUp={endResize}
-            onPointerCancel={endResize}
-            onNudge={nudgeWidth}
-            onReset={resetWidth}
-          />
-        )}
-
-        <section aria-label="Results" className="print-results min-w-0 flex-1">
-          <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-control bg-surface-muted text-ink-muted ring-1 ring-inset ring-line">
-                <Icon name="sparkles" size={15} />
-              </span>
-              <div>
-                <h2 className="text-sm font-semibold text-ink">Solution workspace</h2>
-                <p className="text-2xs text-ink-muted">
-                  Answer, working, tables, graph and method notes.
-                </p>
-              </div>
-            </div>
-            {response &&
-              (response.status === "converged" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-pill border border-success/20 bg-success-soft px-2.5 py-1 text-2xs font-medium text-success">
-                  <Icon name="check" size={12} />
-                  Solved
-                </span>
-              ) : (
-                <SolveStatusBadge status={response.status} />
-              ))}
-          </div>
-
-          <Tabs
-            tabs={tabs}
-            activeId={activeTab}
-            onChange={(id) => setActiveTab(id as TabId)}
-            className="no-print mb-4"
-          />
-
-          <div
-            role="tabpanel"
-            id={`panel-${activeTab}`}
-            aria-labelledby={`tab-${activeTab}`}
-            tabIndex={0}
-            className="min-h-[18rem] rounded-panel focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-          >
-            {activeTab === "theory" && (
-              <div className="animate-fade-in space-y-4">
-                <section className={`p-5 ${ui.card}`}>
-                  <div className="flex items-center gap-2">
-                    <span className={`${ui.iconBox} h-7 w-7`}>
-                      <Icon name="book" size={14} />
-                    </span>
-                    <h2 className="text-sm font-semibold text-ink">How {meta.name} works</h2>
-                  </div>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-ink-muted">
-                    {meta.theory || "Theory notes for this method are not written yet."}
-                  </p>
-                </section>
-
-                {meta.formulas.length > 0 && (
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {meta.formulas.map((formula) => (
-                      <div key={formula.label} className={`p-4 ${ui.card}`}>
-                        <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                          {formula.label}
-                        </p>
-                        <div
-                          role="region"
-                          aria-label={`${formula.label} formula`}
-                          tabIndex={0}
-                          className="mt-2 overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
-                        >
-                          <LatexView latex={formula.latex} display />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeTab === "pseudocode" && (
-              <div className="animate-fade-in">
-                <CodePanel
-                  title="Pseudocode"
-                  icon="terminal"
-                  language="Algorithm"
-                  code={meta.pseudocode}
-                  emptyMessage="Pseudocode for this method is not written yet."
-                  actions={<CopyButton text={meta.pseudocode} label="Copy pseudocode" />}
-                />
-              </div>
-            )}
-
-            {activeTab === "code" && (
-              <div className="animate-fade-in">
-                <CodePanel
-                  title="Python source"
-                  icon="code"
-                  language="Python"
-                  code={response?.python_source ?? ""}
-                  emptyMessage="Run the solver to see its Python source."
-                  actions={
-                    <>
-                      <CopyButton text={response?.python_source ?? ""} label="Copy source" />
                       <button
                         type="button"
-                        disabled={!response?.python_source}
-                        onClick={() =>
-                          downloadText(
-                            `nms_${meta.id}.py`,
-                            response?.python_source ?? "",
-                            "text/x-python",
-                          )
-                        }
-                        className={`${ui.btnGhost} disabled:opacity-40`}
+                        onClick={() => openSection("theory")}
+                        className={ui.btn}
                       >
-                        <Icon name="download" size={13} />
-                        Download .py
+                        <Icon name="book" size={15} />
+                        Read the theory
                       </button>
-                    </>
-                  }
-                />
+                    </div>
+                  ) : (
+                    <MethodForm
+                      meta={meta}
+                      inputs={inputs}
+                      status={status}
+                      formId="method-form"
+                      showSubmit={false}
+                      onChange={setInput}
+                      onSubmit={() => void handleSolve()}
+                      onClear={clearResult}
+                      onInvalid={() =>
+                        flushSync(() => {
+                          setInputsCollapsed(false);
+                          setFolded(false);
+                        })
+                      }
+                      onLoadExample={(exampleInputs) => loadExample(exampleInputs, meta)}
+                    />
+                  )}
+                </div>
               </div>
-            )}
+            </aside>
 
-            {(activeTab === "answer" ||
-              activeTab === "steps" ||
-              activeTab === "table" ||
-              activeTab === "graph") && (
-              <SolveView
-                tab={activeTab}
-                busy={busy}
-                error={solveError}
-                response={response}
-                methodName={meta.name}
-                solveVersion={solveVersion}
-                onClear={clearResult}
+            {!inputsCollapsed && (
+              <ResizeDivider
+                value={inputWidth}
+                min={MIN_INPUT_WIDTH}
+                max={MAX_INPUT_WIDTH}
+                resizing={resizing}
+                onPointerDown={startResize}
+                onPointerMove={moveResize}
+                onPointerUp={endResize}
+                onPointerCancel={endResize}
+                onNudge={nudgeWidth}
+                onReset={resetWidth}
               />
             )}
+
+            <div className="paper">
+              <SectionIndex
+                isCurrent={isCurrent}
+                counts={{
+                  steps: response?.steps.length,
+                  table: response?.tables.length || undefined,
+                }}
+                onOpen={openSection}
+              />
+
+              <div className="paper-sheet sheet squared margin-line">
+                <div className="solution-sheet margin-content">
+                  <Section id="answer">
+                    {changed && (
+                      <p role="status" className="mb-3 font-semibold text-warning">
+                        Inputs changed. Solve again to update the answer.
+                      </p>
+                    )}
+                    {busy ? (
+                      <div className="max-w-sm space-y-3">
+                        <p role="status" className="text-ink-muted">
+                          Solving…
+                        </p>
+                        <LoadingSkeleton lines={2} />
+                      </div>
+                    ) : solveError ? (
+                      <ErrorAlert error={solveError} onDismiss={clearResult} />
+                    ) : response ? (
+                      <ResultPanel
+                        response={response}
+                        tolerance={tolerance > 0 ? tolerance : undefined}
+                      />
+                    ) : (
+                      <div className="space-y-3">
+                        <p className="reading">
+                          Enter a problem or load an example, then press Solve.
+                        </p>
+                        {meta.examples.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => loadExample(meta.examples[0].inputs, meta)}
+                            className={ui.btn}
+                          >
+                            Load example
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </Section>
+
+                  <Section id="steps">
+                    {response ? (
+                      <StepsPanel
+                        key={solveVersion}
+                        steps={response.steps}
+                        given={givenShown}
+                        formulas={meta.formulas}
+                        conclusion={<AnswerBox response={response} small />}
+                        tables={response.tables}
+                        links={links}
+                        activeIndex={activeStep}
+                        onSelect={setActiveStep}
+                      />
+                    ) : (
+                      waiting("The working appears here, step by step.")
+                    )}
+                  </Section>
+                </div>
+
+                <div className="evidence-sheet margin-content">
+                  <Section id="table" half={half("table")}>
+                    {!response ? (
+                      waiting("The values of every step appear here.")
+                    ) : response.tables.length === 0 ? (
+                      <p className="text-ink-muted">This method has no table.</p>
+                    ) : (
+                      <div className="space-y-8">
+                        {response.tables.map((table, index) => (
+                          <DataTable
+                            key={`${solveVersion}-${table.title}`}
+                            table={table}
+                            response={response}
+                            activeRow={activeLink?.table === index ? activeLink.row : undefined}
+                            linkedRows={linkedRows.get(index) ?? NO_LINKS}
+                            onSelectRow={(row) => selectRow(index, row)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </Section>
+
+                  <LowerIndex
+                    selected={evidence.lower}
+                    upper={evidence.upper}
+                    onOpen={(id) => openSection(id, "lower")}
+                  />
+
+                  <Section id="graph" half={half("graph")}>
+                    {response ? (
+                      <WhenNear minHeight="26rem">
+                        <PlotPanel plot={response.plot} title={`${meta.name} graph`} />
+                      </WhenNear>
+                    ) : (
+                      waiting("The graph appears here.")
+                    )}
+                  </Section>
+
+                  <Section id="flowchart" half={half("flowchart")}>
+                    <div className="space-y-3">
+                      <p>The flowchart for this method is not ready yet.</p>
+                      <button
+                        type="button"
+                        onClick={() => openSection("pseudocode")}
+                        className={ui.btn}
+                      >
+                        Read the pseudocode
+                      </button>
+                    </div>
+                  </Section>
+
+                  <Section id="theory" half={half("theory")}>
+                    <p className="reading whitespace-pre-line">
+                      {meta.theory || "Theory notes for this method are not written yet."}
+                    </p>
+                    {meta.formulas.length > 0 && (
+                      <dl className="mt-5 space-y-4">
+                        {meta.formulas.map((formula) => (
+                          <div key={formula.label}>
+                            <dt className="font-semibold text-ink">{formula.label}</dt>
+                            <dd className="working">
+                              <LatexView latex={formula.latex} display />
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                  </Section>
+
+                  <Section id="pseudocode" half={half("pseudocode")}>
+                    <CodePanel
+                      title="Algorithm"
+                      icon="terminal"
+                      code={meta.pseudocode}
+                      emptyMessage="Pseudocode for this method is not written yet."
+                    />
+                  </Section>
+
+                  <Section id="code" half={half("code")}>
+                    {response ? (
+                      <CodePanel
+                        title="Python"
+                        icon="code"
+                        code={response.python_source}
+                        emptyMessage="This method has no Python source."
+                        actions={
+                          <button
+                            type="button"
+                            disabled={!response.python_source}
+                            onClick={() =>
+                              downloadText(
+                                `nms_${meta.id}.py`,
+                                response.python_source,
+                                "text/x-python",
+                              )
+                            }
+                            className={ui.btnGhost}
+                          >
+                            <Icon name="download" size={13} />
+                            Download .py
+                          </button>
+                        }
+                      />
+                    ) : (
+                      waiting("Solve the problem to see the Python source.")
+                    )}
+                  </Section>
+                </div>
+              </div>
+            </div>
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );
 }
 
-interface SolveViewProps {
-  tab: "answer" | "steps" | "table" | "graph";
-  busy: boolean;
-  error?: ApiError;
-  response?: SolveResponse;
-  methodName: string;
-  solveVersion: number;
-  onClear: () => void;
-}
-
-/** Right-hand panel content for the four result tabs (loading / error / empty / data). */
-function SolveView({
-  tab,
-  busy,
-  error,
-  response,
-  methodName,
-  solveVersion,
-  onClear,
-}: SolveViewProps) {
-  if (busy) {
-    return (
-      <div className={`p-5 ${ui.card}`}>
-        <LoadingSkeleton lines={5} />
-      </div>
-    );
-  }
-  if (error) {
-    return <ErrorAlert error={error} onDismiss={onClear} />;
-  }
-  if (!response) {
-    return (
-      <EmptyState
-        icon="sparkles"
-        title="Ready when you are"
-        description={
-          <>
-            Set up your problem on the left and press{" "}
-            <span className="font-semibold text-ink">Solve</span> to see the {tab}.
-          </>
-        }
-        className="py-14"
-      />
-    );
-  }
-
-  switch (tab) {
-    case "answer":
-      return <ResultPanel response={response} />;
-    case "steps":
-      return <StepsPanel key={solveVersion} steps={response.steps} />;
-    case "table":
-      return response.tables.length === 0 ? (
-        <EmptyState
-          icon="table"
-          title="No iteration table"
-          description="This method did not produce a step-by-step table."
-        />
-      ) : (
-        <div className="space-y-4">
-          {response.tables.map((table) => (
-            <DataTable key={table.title} table={table} />
-          ))}
-        </div>
-      );
-    case "graph":
-      return <PlotPanel plot={response.plot} title={`${methodName} — graph`} />;
-    default:
-      return null;
-  }
+/** The folded problem on a phone shows the expression and the short values: f(x), a, b. */
+function inSummary(item: { kind: string; key: string }): boolean {
+  return item.kind === "math" || item.key.length <= 2;
 }

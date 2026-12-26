@@ -6,10 +6,8 @@ import { Icon } from "./ui/Icon";
 const SPEEDS = [0.5, 1, 1.5, 2] as const;
 const STEP_DURATION = 1200;
 
-const CIRCLE_GHOST =
-  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-ink-muted transition duration-150 hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 disabled:cursor-not-allowed disabled:opacity-30";
-const CIRCLE_PRIMARY =
-  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-accent-solid text-white shadow-accent transition duration-150 hover:bg-accent-solid-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-40";
+const CONTROL =
+  "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-line-strong bg-surface text-ink transition hover:bg-surface-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40";
 
 interface IterationPlayerProps {
   steps: { title: string }[];
@@ -18,7 +16,7 @@ interface IterationPlayerProps {
   className?: string;
 }
 
-/** Playback controls for the exam-style working timeline. */
+/** Walks through the working one step at a time, by hand or by itself. */
 export function IterationPlayer({
   steps,
   activeIndex,
@@ -70,67 +68,52 @@ export function IterationPlayer({
 
   return (
     <section
-      aria-label="Iteration player"
-      className={`overflow-hidden rounded-panel border border-line bg-surface shadow-card ${className}`}
+      aria-label="Step controls"
+      className={`flex flex-wrap items-center gap-x-3 gap-y-1 ${className}`}
     >
-      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-muted/60 px-3 py-2.5">
-        <span className={`${ui.iconBox} h-8 w-8`}>
-          <Icon name={playing ? "pause" : "play"} size={14} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
-              Iteration player
-            </p>
-            <span className="rounded-pill bg-surface px-1.5 py-0.5 text-2xs font-semibold tabular-nums text-ink-muted ring-1 ring-inset ring-line">
-              {index + 1} / {steps.length}
-            </span>
-          </div>
-          <p className="truncate text-sm font-semibold text-ink">{current.title}</p>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => move(index - 1)}
-            disabled={index === 0}
-            aria-label="Previous step"
-            title="Previous step"
-            className={CIRCLE_GHOST}
-          >
-            <Icon name="chevronLeft" size={15} />
-          </button>
-          <button
-            type="button"
-            onClick={togglePlay}
-            disabled={steps.length <= 1}
-            aria-label={playing ? "Pause playback" : "Play iterations"}
-            title={playing ? "Pause" : "Play iterations"}
-            className={CIRCLE_PRIMARY}
-          >
-            <Icon name={playing ? "pause" : "play"} size={14} />
-          </button>
-          <button
-            type="button"
-            onClick={() => move(index + 1)}
-            disabled={index === last}
-            aria-label="Next step"
-            title="Next step"
-            className={CIRCLE_GHOST}
-          >
-            <Icon name="chevronRight" size={15} />
-          </button>
-          <button
-            type="button"
-            onClick={changeSpeed}
-            aria-label={`Playback speed ${speed}×. Change speed`}
-            title="Change playback speed"
-            className={`${ui.btnGhost} h-8 min-w-[2.5rem] justify-center px-1.5 text-2xs font-semibold tabular-nums`}
-          >
-            {speed}×
-          </button>
-        </div>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => move(index - 1)}
+          disabled={index === 0}
+          aria-label="Previous step"
+          title="Previous step"
+          className={CONTROL}
+        >
+          <Icon name="chevronLeft" size={17} />
+        </button>
+        <button
+          type="button"
+          onClick={togglePlay}
+          disabled={steps.length <= 1}
+          aria-label={playing ? "Pause playback" : "Play iterations"}
+          title={playing ? "Pause" : "Play iterations"}
+          className={CONTROL}
+        >
+          <Icon name={playing ? "pause" : "play"} size={15} />
+        </button>
+        <button
+          type="button"
+          onClick={() => move(index + 1)}
+          disabled={index === last}
+          aria-label="Next step"
+          title="Next step"
+          className={CONTROL}
+        >
+          <Icon name="chevronRight" size={17} />
+        </button>
+        <button
+          type="button"
+          onClick={changeSpeed}
+          aria-label={`Playback speed ${speed}×. Change speed`}
+          title="Change playback speed"
+          className={`${ui.btnQuiet} min-w-11 tabular-nums`}
+        >
+          {speed}×
+        </button>
       </div>
-      <div className="flex items-center gap-3 px-3 py-2.5">
+      <label className="flex min-w-40 flex-1 items-center gap-3 text-sm text-ink-muted">
+        <span className="shrink-0">Go to step</span>
         <input
           type="range"
           min={1}
@@ -140,12 +123,12 @@ export function IterationPlayer({
           onChange={(event) => move(Number(event.target.value) - 1)}
           aria-label="Iteration step"
           aria-valuetext={`Step ${index + 1} of ${steps.length}: ${current.title}`}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-pill bg-line accent-accent-solid focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          className="h-6 w-full cursor-pointer accent-[var(--color-accent-solid)]"
         />
-        <span className="shrink-0 text-2xs font-medium tabular-nums text-ink-muted">
-          {playing ? "Playing" : "Ready"}
+        <span className="shrink-0 tabular-nums">
+          {index + 1} of {steps.length}
         </span>
-      </div>
+      </label>
     </section>
   );
 }

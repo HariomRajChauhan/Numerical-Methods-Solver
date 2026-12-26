@@ -36,7 +36,7 @@ export function PrivacyPage() {
       <section className={`p-5 sm:p-6 ${ui.card}`} aria-labelledby="clear-data-heading">
         <h2
           id="clear-data-heading"
-          className="font-serif-heading text-lg font-semibold tracking-tight text-[color:var(--color-ink)]"
+          className="font-serif-heading text-lg font-semibold text-[color:var(--color-ink)]"
         >
           Clear my local data
         </h2>
@@ -46,7 +46,7 @@ export function PrivacyPage() {
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {site.storageKeys.map((key) => (
             <li key={key}>
-              <code className="rounded bg-[color:var(--color-surface-2)] px-2 py-1 font-mono text-[11px] text-[color:var(--color-ink-muted)]">
+              <code className="rounded bg-[color:var(--color-surface-2)] px-2 py-1 font-mono text-2xs text-[color:var(--color-ink-muted)]">
                 {key}
               </code>
             </li>

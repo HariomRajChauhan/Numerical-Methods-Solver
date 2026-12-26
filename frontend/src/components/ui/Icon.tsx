@@ -350,13 +350,13 @@ interface IconProps extends SVGProps<SVGSVGElement> {
   size?: number;
 }
 
-/** Crisp 24px grid line icon; colour follows `currentColor`. */
+/** Line icon. `size` is in pixels at the normal text size and grows with the text. */
 export function Icon({ name, size = 20, className = "", ...rest }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
+      width={`${size / 16}rem`}
+      height={`${size / 16}rem`}
       fill="none"
       stroke="currentColor"
       strokeWidth={1.8}

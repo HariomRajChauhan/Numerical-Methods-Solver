@@ -34,7 +34,7 @@ export function ConnectionStatus() {
   return (
     <div
       title={copy.description}
-      className={`flex h-8 items-center gap-1.5 rounded-pill border px-2 transition-colors duration-150 ${copy.className}`}
+      className={`${status === "ready" ? "hidden sm:flex" : "flex"} h-8 items-center gap-1.5 rounded-pill border px-2 transition-colors duration-150 ${copy.className}`}
     >
       <span
         role="status"

@@ -103,6 +103,15 @@ function renderField(
   }
 }
 
+/** Fields for one number or word stand side by side, such as a and b. */
+const SHORT_FIELDS = new Set<InputField["type"]>([
+  "number",
+  "integer",
+  "tolerance",
+  "max_iterations",
+  "precision",
+]);
+
 /**
  * Auto-generated input form: one control per schema field.
  * Adding a backend method needs NO change here — the schema drives everything.
@@ -173,6 +182,11 @@ export function MethodForm({
         event.preventDefault();
         submit();
       }}
+      onReset={(event) => {
+        // The toolbar's Clear button resets the form from outside.
+        event.preventDefault();
+        handleClear();
+      }}
       onKeyDown={(event) => {
         if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
           event.preventDefault();
@@ -199,12 +213,9 @@ export function MethodForm({
       )}
 
       {meta.examples.length > 0 && (
-        <div className={`${ui.surface} p-3`}>
+        <div>
           <label htmlFor="example-select" className={ui.label}>
-            <span className="flex items-center gap-1.5">
-              <Icon name="sparkles" size={13} className="text-accent-text" />
-              Worked examples
-            </span>
+            Worked examples
           </label>
           <select
             id="example-select"
@@ -215,43 +226,42 @@ export function MethodForm({
             }}
             className={`${ui.input} mt-1.5`}
           >
-            <option value="">— choose a worked example —</option>
+            <option value="">Choose an example</option>
             {meta.examples.map((example) => (
               <option key={example.name} value={example.name}>
                 {example.name}
               </option>
             ))}
           </select>
-          <p className="mt-1.5 text-2xs leading-relaxed text-ink-muted">
-            Loads a ready-made problem so you can see the full solution immediately.
-          </p>
         </div>
       )}
 
-      {meta.input_schema.map((field) => (
-        <div key={field.key} id={`field-${field.key}`}>
-          {renderField(
-            field,
-            inputs[field.key],
-            (value) => handleChange(field.key, value),
-            variables,
-            fieldErrors[field.key],
-          )}
-        </div>
-      ))}
+      <div className="problem-fields">
+        {meta.input_schema.map((field) => (
+          <div
+            key={field.key}
+            id={`field-${field.key}`}
+            className={SHORT_FIELDS.has(field.type) ? "short-field" : "col-span-full"}
+          >
+            {renderField(
+              field,
+              inputs[field.key],
+              (value) => handleChange(field.key, value),
+              variables,
+              fieldErrors[field.key],
+            )}
+          </div>
+        ))}
+      </div>
 
-      <div
-        className={`flex flex-wrap gap-2 border-t border-line pt-4 ${
-          showSubmit ? "" : "justify-end"
-        }`}
-      >
-        {showSubmit && (
+      {showSubmit && (
+        <div className="flex flex-wrap gap-2 border-t border-line pt-4">
           <button
             type="submit"
             disabled={busy}
             aria-busy={busy}
             aria-keyshortcuts="Control+Enter Meta+Enter"
-            className={`${ui.btnPrimary} min-w-[8rem] flex-1`}
+            className={`${ui.btnPrimary} min-w-32 flex-1`}
           >
             <Icon
               name={busy ? "loader" : "play"}
@@ -260,12 +270,12 @@ export function MethodForm({
             />
             {busy ? "Solving…" : "Solve"}
           </button>
-        )}
-        <button type="button" onClick={handleClear} disabled={busy} className={ui.btn}>
-          <Icon name="refresh" size={14} />
-          Clear result
-        </button>
-      </div>
+          <button type="reset" disabled={busy} className={ui.btn}>
+            <Icon name="refresh" size={14} />
+            Clear result
+          </button>
+        </div>
+      )}
     </form>
   );
 }

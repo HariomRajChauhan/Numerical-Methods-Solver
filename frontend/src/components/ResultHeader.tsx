@@ -81,14 +81,14 @@ export function ResultHeader({
             className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[color:color-mix(in_oklab,var(--color-accent)_10%,transparent)] blur-2xl"
           />
           <div className="relative flex flex-wrap items-center justify-between gap-2">
-            <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-[color:var(--color-accent)]">
+            <p className="text-2xs font-semibold text-[color:var(--color-accent)]">
               {humanize(primary[0])}
             </p>
             <SolveStatusBadge status={status} />
           </div>
           <p
             data-testid="headline-value"
-            className="relative mt-2 break-all font-mono text-2xl font-semibold tracking-tight tabular-nums text-[color:var(--color-text)] sm:text-3xl"
+            className="relative mt-2 break-all font-mono text-2xl font-semibold tabular-nums text-[color:var(--color-text)] sm:text-3xl"
           >
             {formatResultValue(primary[1], precision)}
           </p>
@@ -137,7 +137,7 @@ export function ResultHeader({
                 key={key}
                 className="rounded-[var(--radius-1)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] px-3 py-2.5"
               >
-                <dt className="text-[10px] font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
+                <dt className="text-2xs font-medium r text-[color:var(--color-text-muted)]">
                   {humanize(key)}
                 </dt>
                 <dd className="mt-0.5 break-all font-mono text-sm font-medium tabular-nums text-[color:var(--color-text)]">
@@ -178,7 +178,7 @@ export function ResultHeader({
                   key={metric.label}
                   className="rounded-[var(--radius-1)] border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] px-3 py-2.5"
                 >
-                  <dt className="text-[10px] font-medium uppercase tracking-wider text-[color:var(--color-text-muted)]">
+                  <dt className="text-2xs font-medium r text-[color:var(--color-text-muted)]">
                     {metric.label}
                   </dt>
                   <dd className="mt-0.5 font-mono text-sm tabular-nums text-[color:var(--color-text)]">

@@ -35,7 +35,7 @@ export function Toaster() {
   return (
     <div
       role="region"
-      className="no-print pointer-events-none fixed inset-x-4 bottom-4 z-[80] flex flex-col items-end gap-2 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[23rem]"
+      className="no-print pointer-events-none fixed inset-x-4 bottom-20 z-[80] flex flex-col items-end gap-2 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[23rem]"
       aria-label="Notifications"
     >
       {toasts.map((item) => (
@@ -73,7 +73,7 @@ function ToastItem({
       role={toast.tone === "error" ? "alert" : "status"}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={`animate-toast-in pointer-events-auto w-full rounded-panel border bg-surface/95 p-3.5 shadow-popover backdrop-blur-xl ${tone.accent} ${
+      className={`animate-toast-in pointer-events-auto w-full rounded-panel border bg-surface/95 p-3.5 shadow-popover ${tone.accent} ${
         leaving ? "animate-toast-out" : ""
       }`}
     >

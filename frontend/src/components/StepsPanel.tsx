@@ -1,18 +1,46 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import type { Step } from "../types/api";
+import { toast } from "../store/toast";
+import type { DataTable, LabeledLatex, Step } from "../types/api";
 import { copyText } from "../utils/download";
+import { formatCell } from "../utils/format";
+import type { GivenItem } from "../utils/problem";
+import { stepNumber, type StepLink } from "../utils/stepLink";
+import { columnFormat, cellNumber, formatTableNumber } from "../utils/tableFormat";
 import { ui } from "../utils/ui";
+import { workingBlocks } from "../utils/workingLines";
+import { ColumnName } from "./ColumnName";
 import { CopyButton } from "./CopyButton";
+import { GivenList } from "./GivenList";
 import { IterationPlayer } from "./IterationPlayer";
 import { LatexView } from "./LatexView";
 import { MathText } from "./MathText";
-import { EmptyState } from "./ui/EmptyState";
+import { NumberText } from "./NumberText";
 import { Icon } from "./ui/Icon";
 
 interface StepsPanelProps {
   steps: Step[];
+  /** The problem, shown before the first step. */
+  given?: GivenItem[];
+  formulas?: LabeledLatex[];
+  /** Shown after the last step. */
+  conclusion?: ReactNode;
+  tables?: DataTable[];
+  /** The table row of each step, where one exists. */
+  links?: (StepLink | null)[];
+  /** The chosen step, or null while none is chosen. */
+  activeIndex?: number | null;
+  onSelect?: (index: number) => void;
 }
 
 /** Numeric values introduced by a step, ignoring LaTeX subscript indices. */
@@ -47,187 +75,285 @@ function stepToText(step: Step, number: number): string {
   return parts.join("\n");
 }
 
-/** Exam-style working: numbered timeline, anchor links, KaTeX, collapsible cards. */
-export function StepsPanel({ steps }: StepsPanelProps) {
-  const [activeIndex, setActiveIndex] = useState(() => Math.max(0, steps.length - 1));
+/** The working as it is written in an exam: every step in full, open from the start. */
+export function StepsPanel({
+  steps,
+  given = [],
+  formulas = [],
+  conclusion,
+  tables = [],
+  links = [],
+  activeIndex: controlledIndex,
+  onSelect,
+}: StepsPanelProps) {
+  const [ownIndex, setOwnIndex] = useState<number | null>(null);
   const [allOpen, setAllOpen] = useState(true);
-  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const detailsRefs = useRef<(HTMLDetailsElement | null)[]>([]);
+  const listRef = useRef<HTMLOListElement>(null);
   const shouldScroll = useRef(false);
   const reducedMotion = useReducedMotion();
-  const currentIndex = Math.min(activeIndex, Math.max(0, steps.length - 1));
+  const activeIndex = controlledIndex === undefined ? ownIndex : controlledIndex;
+
+  const select = useCallback(
+    (index: number) => {
+      setOwnIndex(index);
+      onSelect?.(index);
+    },
+    [onSelect],
+  );
 
   useEffect(() => {
-    if (!shouldScroll.current) return;
+    if (!shouldScroll.current || activeIndex === null) return;
     shouldScroll.current = false;
-    stepRefs.current[currentIndex]?.scrollIntoView({
+    listRef.current?.children[activeIndex]?.scrollIntoView({
       behavior: reducedMotion ? "auto" : "smooth",
-      block: "center",
+      block: "start",
     });
-  }, [currentIndex, reducedMotion]);
+  }, [activeIndex, reducedMotion]);
 
   const asText = useMemo(
     () => steps.map((step, index) => stepToText(step, index + 1)).join("\n\n"),
     [steps],
   );
-
-  function expandAll(): void {
-    detailsRefs.current.forEach((el) => { if (el) el.open = true; });
-    setAllOpen(true);
-  }
-
-  function collapseAll(): void {
-    detailsRefs.current.forEach((el) => { if (el) el.open = false; });
-    setAllOpen(false);
-  }
+  // In an iterative method the margin shows the iteration, as the titles do.
+  const iterative = useMemo(() => steps.some((step) => stepNumber(step.title)), [steps]);
+  const partial = useMemo(() => {
+    const linked = links.find((link) => link !== null);
+    if (!linked) return null;
+    const rows = tables[linked.table].rows.length;
+    const shown = new Set(links.filter((link) => link !== null).map((link) => link.row)).size;
+    // The starting values are a row without a step of their own.
+    return rows - shown > 1 ? rows : null;
+  }, [links, tables]);
 
   if (steps.length === 0) {
-    return (
-      <EmptyState
-        icon="list"
-        title="No working steps"
-        description="This method did not produce a step-by-step derivation."
-      />
-    );
+    return <p className="text-ink-muted">No working steps. This method gives only the result.</p>;
+  }
+
+  function toggleAll(): void {
+    const open = !allOpen;
+    listRef.current?.querySelectorAll("details").forEach((element) => {
+      element.open = open;
+    });
+    setAllOpen(open);
   }
 
   return (
-    <div className="animate-fade-in">
-      <IterationPlayer
-        steps={steps}
-        activeIndex={currentIndex}
-        onChange={(index) => {
-          shouldScroll.current = true;
-          setActiveIndex(index);
-        }}
-        className="mb-4"
-      />
+    <div>
+      <div className="step-controls no-print plain flex flex-wrap items-center gap-x-4 gap-y-1 rounded-control border border-line px-2 py-1">
+        <IterationPlayer
+          steps={steps}
+          activeIndex={activeIndex ?? 0}
+          onChange={(index) => {
+            shouldScroll.current = true;
+            select(index);
+          }}
+          className="flex-1"
+        />
+      </div>
 
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className={ui.sectionLabel}>Working</p>
-          <p className="mt-0.5 text-xs text-[color:var(--color-text-muted)]">
-            <span className="tabular-nums">{steps.length}</span> step
-            {steps.length === 1 ? "" : "s"} · rendered with KaTeX
-          </p>
+      <div className="no-print -ml-2.5 mb-4 flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          onClick={toggleAll}
+          className={ui.btnGhost}
+          aria-label={allOpen ? "Collapse all steps" : "Expand all steps"}
+        >
+          <Icon name={allOpen ? "chevronUp" : "chevronDown"} size={13} />
+          {allOpen ? "Collapse all" : "Expand all"}
+        </button>
+        <CopyButton text={asText} label="Copy all steps" />
+      </div>
+
+      {partial !== null && (
+        <p className="reading mb-5">
+          The working shows selected steps. The table has all {partial} rows.
+        </p>
+      )}
+
+      {given.length > 0 && (
+        <div className="mb-6">
+          <h3 className="font-serif text-lg font-bold text-ink">Given</h3>
+          <GivenList items={given} className="mt-1 text-base" />
         </div>
-        <div className="flex items-center gap-1">
+      )}
+
+      {formulas.length > 0 && (
+        <div className="mb-6">
+          <h3 className="font-serif text-lg font-bold text-ink">
+            {formulas.length === 1 ? "Formula" : "Formulas"}
+          </h3>
+          <dl className="mt-1 space-y-1">
+            {formulas.map((formula) => (
+              <div
+                key={formula.label}
+                className="flex flex-wrap items-baseline gap-x-4 text-sm text-ink-muted"
+              >
+                <dt className="min-w-36">{formula.label}</dt>
+                <dd className="working max-w-full text-ink">
+                  <LatexView latex={`\\displaystyle ${formula.latex}`} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      <ol ref={listRef} className="list-none space-y-7">
+        {steps.map((step, index) => {
+          const link = links[index];
+          return (
+            <StepItem
+              key={index}
+              step={step}
+              previous={steps[index - 1]}
+              index={index}
+              mark={iterative ? (stepNumber(step.title)?.number ?? null) : index + 1}
+              active={index === activeIndex}
+              table={link ? tables[link.table] : undefined}
+              row={link?.row}
+              onSelect={select}
+            />
+          );
+        })}
+      </ol>
+
+      {conclusion && (
+        <div className="mt-8">
+          <h3 className="mb-2 font-serif text-lg font-bold text-ink">Conclusion</h3>
+          {conclusion}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface StepItemProps {
+  step: Step;
+  previous?: Step;
+  index: number;
+  /** The number in the margin, or null for a step outside the iterations. */
+  mark: number | null;
+  active: boolean;
+  table?: DataTable;
+  row?: number;
+  onSelect: (index: number) => void;
+}
+
+const StepItem = memo(function StepItem({
+  step,
+  previous,
+  index,
+  mark,
+  active,
+  table,
+  row,
+  onSelect,
+}: StepItemProps) {
+  const number = index + 1;
+  const changed = changedValues(step, previous);
+  const blocks = useMemo(() => workingBlocks(step.latex), [step.latex]);
+  // "1. Identify the form" already carries its number, which stands in the margin.
+  const title = step.title.replace(new RegExp(`^${number}\\.\\s+`), "");
+
+  return (
+    <li
+      id={`step-${number}`}
+      data-step={number}
+      aria-current={active ? "step" : undefined}
+      style={{ "--step": index } as CSSProperties}
+      className="step-in relative list-none"
+    >
+      <a
+        href={`#step-${number}`}
+        onClick={(event) => {
+          event.preventDefault();
+          onSelect(index);
+        }}
+        aria-label={`Mark step ${number}: ${step.title}`}
+        title="Mark this step and its table row"
+        className="margin-number flex h-7 items-center justify-center"
+      >
+        <span
+          className={`flex h-7 min-w-7 items-center justify-center rounded-control px-1 text-sm font-bold tabular-nums ${
+            active ? "bg-accent-solid text-on-accent" : "text-accent"
+          }`}
+        >
+          {mark ?? "•"}
+        </span>
+      </a>
+      <details open className="group">
+        <summary className="flex min-h-7 cursor-pointer list-none items-center gap-2 text-lg font-bold text-ink">
+          <span className="min-w-0 flex-1 font-serif">
+            <MathText text={title} />
+          </span>
           <button
             type="button"
-            onClick={allOpen ? collapseAll : expandAll}
-            className={ui.btnGhost}
-            aria-label={allOpen ? "Collapse all steps" : "Expand all steps"}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              void copyText(stepToText(step, number)).then((ok) => {
+                if (ok) toast({ tone: "success", title: `Step ${number} copied`, duration: 2000 });
+              });
+            }}
+            className="step-copy no-print shrink-0 rounded-control p-1.5 text-ink-subtle transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label={`Copy step ${number}`}
+            title="Copy step"
           >
-            <Icon name={allOpen ? "chevronUp" : "chevronDown"} size={13} />
-            {allOpen ? "Collapse all" : "Expand all"}
+            <Icon name="copy" size={14} />
           </button>
-          <CopyButton text={asText} label="Copy working" />
+          <Icon
+            name="chevronDown"
+            size={15}
+            className="no-print shrink-0 text-ink-subtle transition group-open:rotate-180"
+          />
+        </summary>
+        <div className="mt-1.5 space-y-2">
+          {blocks.map((block, blockIndex) => (
+            <div key={blockIndex} className="working" tabIndex={-1}>
+              <LatexView latex={block} display />
+            </div>
+          ))}
+          {step.note && (
+            <p className="reading">
+              <MathText text={step.note} />
+            </p>
+          )}
+          {changed.length > 0 && (
+            <p className="text-sm text-ink-muted">
+              New values{" "}
+              <span className="font-mono text-ink">
+                <NumberText text={changed.join(", ")} />
+              </span>
+            </p>
+          )}
+          {table && row !== undefined && <LinkedRow table={table} row={row} />}
         </div>
-      </div>
+      </details>
+    </li>
+  );
+});
 
-      <div className="relative">
-        <span
-          aria-hidden="true"
-          className="absolute bottom-4 left-[17px] top-4 w-px bg-gradient-to-b from-[color:color-mix(in_oklab,var(--color-accent)_30%,transparent)] via-[color:var(--color-border)] to-transparent"
-        />
-        <ol className="list-none space-y-3">
-          {steps.map((step, index) => {
-            const changed = changedValues(step, steps[index - 1]);
-            const number = index + 1;
-            const active = index === currentIndex;
-            return (
-              <li
-                key={`${step.title}-${index}`}
-                id={`step-${number}`}
-                ref={(node) => {
-                  stepRefs.current[index] = node;
-                }}
-                aria-current={active ? "step" : undefined}
-                data-active={active || undefined}
-                className="relative scroll-mt-40 list-none pl-11"
-              >
-                <a
-                  href={`#step-${number}`}
-                  aria-label={`Link to step ${number}: ${step.title}`}
-                  title={`Link to step ${number}`}
-                  className={`absolute left-0 top-1 flex h-9 w-9 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] ${
-                    active
-                      ? "border-[color:var(--color-accent)] bg-[color:var(--color-accent-solid)] text-white"
-                      : "border-[color:var(--color-border)] bg-[color:var(--color-surface)] text-[color:var(--color-accent)] hover:bg-[color:var(--color-accent-soft)]"
-                  }`}
-                >
-                  {number}
-                </a>
-                <details
-                  open={allOpen}
-                  ref={(node) => {
-                    detailsRefs.current[index] = node;
-                  }}
-                  className={`group overflow-hidden rounded-[var(--radius-2)] border bg-[color:var(--color-surface)] transition duration-150 ${
-                    active
-                      ? "border-[color:color-mix(in_oklab,var(--color-accent)_30%,transparent)] ring-2 ring-[color:color-mix(in_oklab,var(--color-accent)_20%,transparent)]"
-                      : "border-[color:var(--color-border)]"
-                  }`}
-                >
-                  <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-[color:var(--color-text)] transition duration-150 hover:bg-[color:var(--color-surface-2)]">
-                    <span className="min-w-0 flex-1">
-                      <MathText text={step.title} />
-                    </span>
-                    {active && (
-                      <span className="shrink-0 rounded-full bg-[color:var(--color-accent-soft)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-accent)]">
-                        current
-                      </span>
-                    )}
-                    {changed.length > 0 && (
-                      <span className="shrink-0 rounded-full bg-[color:var(--color-warning-soft)] px-2 py-0.5 text-2xs font-semibold text-[color:var(--color-warning)]">
-                        updated
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void copyText(stepToText(step, number));
-                      }}
-                      className="shrink-0 rounded-md p-1 text-[color:var(--color-text-subtle)] opacity-0 transition duration-150 hover:bg-[color:var(--color-surface-2)] hover:text-[color:var(--color-text)] group-hover:opacity-100 focus:opacity-100"
-                      aria-label={`Copy step ${number}`}
-                      title="Copy step"
-                    >
-                      <Icon name="copy" size={12} />
-                    </button>
-                    <Icon
-                      name="chevronDown"
-                      size={15}
-                      className="shrink-0 text-[color:var(--color-text-subtle)] transition duration-150 group-open:rotate-180"
-                    />
-                  </summary>
-                  <div className="max-h-80 space-y-2.5 overflow-y-auto scroll-slim border-t border-[color:var(--color-border)] px-4 py-3.5">
-                    {changed.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 rounded-[var(--radius-1)] border border-[color:color-mix(in_oklab,var(--color-warning)_20%,transparent)] bg-[color:var(--color-warning-soft)] px-2.5 py-1.5">
-                        <Icon name="refresh" size={12} className="shrink-0 text-[color:var(--color-warning)]" />
-                        <span className="text-2xs font-semibold uppercase tracking-wide text-[color:var(--color-warning)]">
-                          New values
-                        </span>
-                        <span className="font-mono text-xs tabular-nums text-[color:var(--color-text)]">
-                          {changed.join(" · ")}
-                        </span>
-                      </div>
-                    )}
-                    {step.latex && (
-                      <div className="overflow-x-auto text-base leading-relaxed">
-                        <LatexView latex={step.latex} display />
-                      </div>
-                    )}
-                    {step.note && (
-                      <p className="text-xs leading-relaxed text-[color:var(--color-text-muted)]"><MathText text={step.note} /></p>
-                    )}
-                  </div>
-                </details>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </div>
+/** The table row of a step in small form, so the working and the table can be compared. */
+function LinkedRow({ table, row }: { table: DataTable; row: number }) {
+  return (
+    <dl className="plain flex w-fit max-w-full flex-wrap gap-x-5 gap-y-1 rounded-control border border-line px-3 py-1.5 text-2xs">
+      {table.rows[row].map((cell, column) => {
+        const value = cellNumber(cell);
+        const parts = value === null ? null : formatTableNumber(value, columnFormat(table, column));
+        const text = parts
+          ? `${parts.digits}${parts.power === null ? "" : `e${parts.power}`}`
+          : formatCell(cell);
+        return (
+          <div key={column} className="flex items-baseline gap-1.5">
+            <dt className="text-ink-muted">
+              <ColumnName name={table.columns[column]} />
+            </dt>
+            <dd className="font-mono text-ink">
+              <NumberText text={text} />
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }

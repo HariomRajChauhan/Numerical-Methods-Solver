@@ -11,60 +11,52 @@
     "BlueOak-1.0.0",
     "(MIT OR Apache-2.0)"
   ],
-  "excludedProjectPackages": ["nms-frontend"],
+  "excludedProjectPackages": [
+    "nms-frontend"
+  ],
   "knownMetadataOnlyLicenses": {
     "javascript-natural-sort": "MIT declared in the installed package.json; the npm tarball in node_modules contains no LICENSE file. Author: Jim Palmer (based on chunking idea from Dave Koelle, packaged by @khous of Bill4Time).",
     "seedrandom": "MIT declared in the installed package.json; the npm tarball in node_modules contains no LICENSE file. Author: David Bau."
   },
   "fonts": [
     {
-      "path": "fonts/inter-latin.woff2",
-      "name": "Inter",
-      "version": "4.001",
-      "copyright": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+      "path": "fonts/andada-pro-Regular.woff2",
+      "name": "Andada Pro Regular",
+      "version": "3.005",
+      "copyright": "Copyright 2011 The Andada Pro Project Authors (https://github.com/huertatipografica/Andada)",
       "license": "SIL Open Font License 1.1",
-      "sourceUrl": "https://github.com/rsms/inter",
-      "licenseTextPath": "licenses/inter-OFL.txt",
-      "note": "Self-hosted latin subset; internal font name and copyright line retained. Upstream project URL is cited because the original download URL was not recorded."
-    },
-    {
-      "path": "fonts/jetbrains-mono-latin.woff2",
-      "name": "JetBrains Mono",
-      "version": "2.211",
-      "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
-      "license": "SIL Open Font License 1.1",
-      "sourceUrl": "https://github.com/JetBrains/JetBrainsMono",
-      "licenseTextPath": "licenses/jetbrains-OFL.txt",
-      "note": "Self-hosted latin subset; internal font name and copyright line retained. Upstream project URL is cited because the original download URL was not recorded."
-    },
-    {
-      "path": "fonts/source-serif-4-Regular.woff2",
-      "name": "Source Serif 4 Regular",
-      "version": "4.005",
-      "copyright": "© 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
-      "license": "SIL Open Font License 1.1",
-      "sourceUrl": "https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Regular.ttf.woff2",
-      "licenseTextPath": "licenses/source-serif-OFL.txt",
+      "sourceUrl": "https://github.com/huertatipografica/Andada-Pro/blob/HEAD/fonts/webfonts/AndadaPro-Regular.woff2",
+      "licenseTextPath": "licenses/andada-pro-OFL.txt",
       "note": "Unmodified official upstream WOFF2; no subsetting or conversion by this project."
     },
     {
-      "path": "fonts/source-serif-4-Semibold.woff2",
-      "name": "Source Serif 4 Semibold",
-      "version": "4.005",
-      "copyright": "© 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
+      "path": "fonts/andada-pro-Bold.woff2",
+      "name": "Andada Pro Bold",
+      "version": "3.005",
+      "copyright": "Copyright 2011 The Andada Pro Project Authors (https://github.com/huertatipografica/Andada)",
       "license": "SIL Open Font License 1.1",
-      "sourceUrl": "https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Semibold.ttf.woff2",
-      "licenseTextPath": "licenses/source-serif-OFL.txt",
+      "sourceUrl": "https://github.com/huertatipografica/Andada-Pro/blob/HEAD/fonts/webfonts/AndadaPro-Bold.woff2",
+      "licenseTextPath": "licenses/andada-pro-OFL.txt",
       "note": "Unmodified official upstream WOFF2; no subsetting or conversion by this project."
     },
     {
-      "path": "fonts/source-serif-4-Bold.woff2",
-      "name": "Source Serif 4 Bold",
-      "version": "4.005",
-      "copyright": "© 2014 - 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’.",
+      "path": "fonts/atkinson-hyperlegible-next.woff2",
+      "name": "Atkinson Hyperlegible Next",
+      "version": "2.001",
+      "copyright": "Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)",
       "license": "SIL Open Font License 1.1",
-      "sourceUrl": "https://raw.githubusercontent.com/adobe-fonts/source-serif/release/WOFF2/TTF/SourceSerif4-Bold.ttf.woff2",
-      "licenseTextPath": "licenses/source-serif-OFL.txt",
+      "sourceUrl": "https://github.com/googlefonts/atkinson-hyperlegible-next",
+      "licenseTextPath": "licenses/atkinson-hyperlegible-next-OFL.txt",
+      "note": "Unmodified official upstream WOFF2; no subsetting or conversion by this project."
+    },
+    {
+      "path": "fonts/atkinson-hyperlegible-mono.woff2",
+      "name": "Atkinson Hyperlegible Mono",
+      "version": "2.001",
+      "copyright": "Copyright 2020-2024 The Atkinson Hyperlegible Mono Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next-mono)",
+      "license": "SIL Open Font License 1.1",
+      "sourceUrl": "https://github.com/googlefonts/atkinson-hyperlegible-next-mono",
+      "licenseTextPath": "licenses/atkinson-hyperlegible-mono-OFL.txt",
       "note": "Unmodified official upstream WOFF2; no subsetting or conversion by this project."
     }
   ],
