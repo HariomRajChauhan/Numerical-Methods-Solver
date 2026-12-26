@@ -1,6 +1,24 @@
 # Task: implement the five remaining Chapter 6 (PDE) solvers
 
-You are a senior Python engineer with a solid background in numerical analysis. You have read/write access to this repository and can run commands. Implement these five methods, which are currently "coming soon" stubs:
+> **Status: completed on 2026-12-26. Do not run this task again.**
+>
+> All five methods are implemented, tested and merged into `main`. The text below is kept as a record of the specification, so where it describes stubs or files to create, it means the state before the work. The reference values are still correct and are asserted by the tests.
+>
+> | Method | Solver | Tests | Commit |
+> |---|---|---|---|
+> | `laplace` | `laplace.py`, `_elliptic.py` | `test_laplace.py` | `166e6b6` |
+> | `poisson` | `poisson.py`, `_elliptic.py` | `test_poisson.py` | `838cb0a` |
+> | `heat_bendre_schmidt` | `heat_bendre_schmidt.py`, `_marching.py` | `test_heat_bendre_schmidt.py` | `d5e9251` |
+> | `heat_crank_nicolson` | `heat_crank_nicolson.py`, `_marching.py` | `test_heat_crank_nicolson.py` | `20f9afa`, `114640b` |
+> | `wave` | `wave.py`, `_marching.py` | `test_wave.py` | `fe48228` |
+>
+> Differences from the specification:
+>
+> - **Crank-Nicolson step study:** the two finer grids use SciPy's banded solver for speed. The user's own grid still uses the Thomas algorithm, and a test checks that the two agree.
+> - **Extra input limits:** the heat and wave methods also return HTTP 400 for initial or boundary values above 1e9 and for mesh ratios (`r`, `lambda`) above 1e6. `laplace` and `poisson` return HTTP 400 when `h` and `k` differ by a factor of more than 1e6.
+> - **`site.ts`:** the "coming soon" sentence was updated separately, at the owner's request, in `b504db4`.
+
+You are a senior Python engineer with a solid background in numerical analysis. You have read/write access to this repository and can run commands. Implement these five methods, which were "coming soon" stubs when this was written:
 
 | Order | Method id (exact spelling) | Problem |
 |---|---|---|
