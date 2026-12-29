@@ -1,6 +1,7 @@
 import type { MethodMeta, SolveResponse } from "../types/api";
-import { formatResultValue, plainText } from "./format";
-import { givenItems, mainResult } from "./problem";
+import { mainAnswer } from "./answer";
+import { plainText } from "./format";
+import { givenItems } from "./problem";
 import { splitWorking } from "./workingLines";
 
 /** The solved problem as plain text, for pasting into notes. */
@@ -9,7 +10,7 @@ export function solutionText(
   inputs: Record<string, unknown>,
   response: SolveResponse,
 ): string {
-  const main = mainResult(response.result);
+  const answer = mainAnswer(response, inputs);
   const given = givenItems(meta, inputs).map(({ label, value }) => `  ${label} = ${value}`);
   const steps = response.steps.flatMap((step, index) => [
     `${index + 1}. ${step.title}`,
@@ -20,7 +21,7 @@ export function solutionText(
     meta.name,
     "Given",
     ...given,
-    ...(main ? [`Answer: ${main.key} = ${formatResultValue(main.value)}`] : []),
+    ...(answer ? [`Answer: ${answer.text}`] : []),
     ...response.warnings.map(plainText),
     "Working",
     ...steps,

@@ -1,16 +1,26 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { useScrollEdges } from "../hooks/useScrollEdges";
 import { toast } from "../store/toast";
 import type { DataTable as DataTableType, SolveResponse } from "../types/api";
 import { copyText, downloadText, slugify } from "../utils/download";
 import { formatCell, tableToCsv } from "../utils/format";
 import { lockedLength, lockingColumns } from "../utils/lockedDigits";
-import { cellNumber, columnFormat, cellLabel, formatTableNumber } from "../utils/tableFormat";
+import {
+  cellLabel,
+  cellNumber,
+  columnFormat,
+  formatTableNumber,
+  isMarked,
+} from "../utils/tableFormat";
 import { ui } from "../utils/ui";
+import { tableExtras, tableNames } from "../utils/tableShape";
 import { ColumnName } from "./ColumnName";
 import { CopyButton } from "./CopyButton";
+import { LatexView } from "./LatexView";
 import { NumberText } from "./NumberText";
 import { Icon } from "./ui/Icon";
+import { EdgeShadows } from "./ui/ScrollBox";
 
 interface DataTableProps {
   table: DataTableType;
@@ -60,9 +70,10 @@ export function DataTable({
 }: DataTableProps) {
   const [showAll, setShowAll] = useState(false);
   const csv = useMemo(() => tableToCsv(table, precision), [table, precision]);
+  const names = useMemo(() => tableNames(table), [table]);
   const columns = useMemo(() => {
     const locking = response ? lockingColumns(table, response) : new Map<number, number>();
-    return table.columns.map((name, index) => {
+    return names.columns.map((name, index) => {
       const format = columnFormat(table, index, precision);
       const answer = locking.get(index);
       return {
@@ -70,35 +81,17 @@ export function DataTable({
         format,
         answer: answer === undefined ? null : formatTableNumber(answer, format).digits,
         bar: errorScale(table, index),
+        marks: table.rows.some((row) => isMarked(row[index])),
       };
     });
-  }, [table, precision, response]);
+  }, [table, names, precision, response]);
+  const { boundary, total: sum } = useMemo(() => tableExtras(table), [table]);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [scrollEdge, setScrollEdge] = useState({ left: false, right: false });
+  const edges = useScrollEdges(scrollRef);
 
   const total = table.rows.length;
   const hidden =
     total > MAX_ROWS && !showAll && !(activeRow !== undefined && isHidden(activeRow, total));
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    function updateShadow(): void {
-      if (!el) return;
-      setScrollEdge({
-        left: el.scrollLeft > 2,
-        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
-      });
-    }
-    updateShadow();
-    el.addEventListener("scroll", updateShadow, { passive: true });
-    const ro = new ResizeObserver(updateShadow);
-    ro.observe(el);
-    return () => {
-      el.removeEventListener("scroll", updateShadow);
-      ro.disconnect();
-    };
-  }, []);
 
   // Bring the row of the chosen step into view inside the table, not the page.
   useEffect(() => {
@@ -133,7 +126,7 @@ export function DataTable({
         onDoubleClick={() => copyRow(rowIndex)}
         className={active ? "bg-accent-soft" : rowIndex % 2 === 1 ? "bg-surface-2" : "bg-surface"}
       >
-        {columns.map(({ name, format, answer, bar }, cellIndex) => {
+        {columns.map(({ name, format, answer, bar, marks }, cellIndex) => {
           const cell = row[cellIndex];
           const value = cellNumber(cell);
           const first = cellIndex === 0;
@@ -158,8 +151,13 @@ export function DataTable({
             );
           }
           const number = value === null ? null : formatTableNumber(value, format);
+          // A triangle, such as a difference table, has cells that stay empty.
+          if (cell === "" || cell === undefined) return <td key={cellIndex} className={base} />;
           return (
-            <td key={cellIndex} className={base}>
+            <td
+              key={cellIndex}
+              className={`${base} ${boundary(rowIndex, cellIndex) ? "bg-warning-soft" : ""}`}
+            >
               <CellCopy
                 text={formatCell(cell, precision)}
                 spoken={number ? cellLabel(number) : undefined}
@@ -182,6 +180,9 @@ export function DataTable({
                         )}
                       </span>
                     )}
+                    {marks && (
+                      <span className="inline-block w-3 text-left">{isMarked(cell) && "*"}</span>
+                    )}
                     {bar && value !== null && (
                       <span
                         aria-hidden="true"
@@ -195,7 +196,7 @@ export function DataTable({
                     )}
                   </>
                 ) : (
-                  <NumberText text={formatCell(cell, precision)} />
+                  <TextCell text={formatCell(cell, precision)} />
                 )}
               </CellCopy>
             </td>
@@ -207,11 +208,14 @@ export function DataTable({
 
   const locks = columns.some(({ answer }) => answer !== null);
   const bars = columns.some(({ bar }) => bar !== null);
+  const marked = columns.some(({ marks }) => marks);
 
   return (
     <section data-testid="data-table">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h3 className="font-serif text-lg font-bold text-ink">{table.title}</h3>
+        <h3 className="font-serif text-lg font-bold text-ink">
+          <ColumnName name={names.title} />
+        </h3>
         <div className="no-print flex flex-wrap items-center">
           <CopyButton text={csv} label="Copy table" />
           <button
@@ -233,7 +237,7 @@ export function DataTable({
         </div>
       </header>
 
-      {(locks || bars) && (
+      {(locks || bars || marked || boundary.shown) && (
         <p className="mb-2 text-sm text-ink-muted">
           {locks && (
             <>
@@ -242,22 +246,13 @@ export function DataTable({
             </>
           )}
           {bars && "The bars show the error on a logarithmic scale."}
+          {marked && "An asterisk marks the entries that are used."}
+          {boundary.shown && "The shaded cells are the given boundary and starting values."}
         </p>
       )}
 
-      <div className="relative w-fit max-w-full">
-        {(["left", "right"] as const).map(
-          (side) =>
-            scrollEdge[side] && (
-              <div
-                key={side}
-                aria-hidden="true"
-                className={`no-print pointer-events-none absolute bottom-0 top-0 z-30 w-5 from-black/20 to-transparent ${
-                  side === "left" ? "left-0 bg-gradient-to-r" : "right-0 bg-gradient-to-l"
-                }`}
-              />
-            ),
-        )}
+      <div className="relative isolate w-fit max-w-full">
+        <EdgeShadows edges={edges} />
         <div
           ref={scrollRef}
           role="region"
@@ -268,7 +263,7 @@ export function DataTable({
           <table className="border-separate border-spacing-0 text-sm">
             <thead>
               <tr>
-                {columns.map(({ name, format, bar }, columnIndex) => (
+                {columns.map(({ name, format, bar, marks }, columnIndex) => (
                   <th
                     key={name}
                     scope="col"
@@ -278,6 +273,7 @@ export function DataTable({
                   >
                     <ColumnName name={name} />
                     {format.powers && <span className={`inline-block ${POWER_WIDTH}`} />}
+                    {marks && <span className="inline-block w-3" />}
                     {bar && <span className="ml-1 inline-block w-16" />}
                   </th>
                 ))}
@@ -305,6 +301,21 @@ export function DataTable({
                 table.rows.map(renderRow)
               )}
             </tbody>
+            {sum && (
+              <tfoot>
+                <tr className="bg-surface-2 font-bold">
+                  <th scope="row" colSpan={sum.column} className="px-2.5 py-1.5 text-right">
+                    Total
+                  </th>
+                  <td className="px-2.5 py-1.5 text-right font-mono tabular-nums">
+                    {formatTableNumber(sum.value, columns[sum.column].format).digits.replace("-", "−")}
+                    {columns[sum.column].format.powers && (
+                      <span className={`inline-block ${POWER_WIDTH}`} />
+                    )}
+                  </td>
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       </div>
@@ -340,6 +351,13 @@ function Digits({ digits, answer }: { digits: string; answer: string | null }) {
       </span>
     </>
   );
+}
+
+/** A cell in words. Some solvers send a formula, which has to be typeset. */
+function TextCell({ text }: { text: string }) {
+  if (/\\[A-Za-z]/.test(text)) return <LatexView latex={text} />;
+  // Row operations, such as "R2 <- R2 - 2R1" and "R1 <-> R2".
+  return <NumberText text={text.replace(/<->/g, "↔").replace(/<-/g, "←")} />;
 }
 
 interface CellCopyProps {

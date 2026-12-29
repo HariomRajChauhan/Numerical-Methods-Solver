@@ -12,15 +12,17 @@ import { flushSync } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 
 import { CodePanel } from "../components/CodePanel";
+import { ConnectionNotice } from "../components/ConnectionNotice";
 import { DataTable } from "../components/DataTable";
 import { ErrorAlert } from "../components/ErrorAlert";
 import { GivenList } from "../components/GivenList";
-import { LatexView } from "../components/LatexView";
 import { LoadingSkeleton } from "../components/LoadingSkeleton";
 import { MethodForm } from "../components/MethodForm";
+import { IterationSlider } from "../components/IterationSlider";
 import { PlotPanel } from "../components/PlotPanel";
 import { AnswerBox, ResultPanel } from "../components/ResultPanel";
 import { StepsPanel } from "../components/StepsPanel";
+import { TheoryPanel } from "../components/TheoryPanel";
 import { BrandMark } from "../components/ui/BrandMark";
 import { ErrorState } from "../components/ui/ErrorState";
 import { Icon } from "../components/ui/Icon";
@@ -44,21 +46,14 @@ import { retryBackendConnection, useBackendConnectionStore } from "../store/conn
 import { useSidebarStore } from "../store/sidebar";
 import { useSolverStore } from "../store/solver";
 import { toast } from "../store/toast";
-import type { SolveResponse } from "../types/api";
 import { downloadText } from "../utils/download";
-import { plainText } from "../utils/format";
+import { highlightedSteps } from "../utils/plotHighlight";
 import { firstStepSaysGiven, givenItems, sameInputs } from "../utils/problem";
 import { buildShareUrl, readShareState } from "../utils/shareState";
 import { solutionText } from "../utils/solutionText";
 import { linkSteps } from "../utils/stepLink";
 import { ui } from "../utils/ui";
 import { NotFoundPage } from "./NotFoundPage";
-
-const UNSOLVED_TITLES: Record<Exclude<SolveResponse["status"], "converged">, string> = {
-  failed: "no solution",
-  diverged: "diverged",
-  max_iter: "stopped at the iteration limit",
-};
 
 const INPUT_WIDTH_KEY = "nms.workspace.input-width";
 /** Percent of the workspace on a laptop. Larger screens keep the same proportion. */
@@ -247,6 +242,13 @@ export function MethodSolverPage() {
     }
     return rows;
   }, [links]);
+  const marks = useMemo(
+    () =>
+      response
+        ? highlightedSteps(response.plot, response.steps, response.tables, links)
+        : new Map<number, never>(),
+    [response, links],
+  );
   const problem = solvedInputs ?? inputs;
   const given = useMemo(() => (meta ? givenItems(meta, problem) : []), [meta, problem]);
   const copyText = useMemo(
@@ -307,10 +309,10 @@ export function MethodSolverPage() {
       if (!starting) void retryBackendConnection();
       toast({
         tone: starting ? "info" : "error",
-        title: starting ? "Solver is starting" : "Solver offline",
+        title: starting ? "Starting the solver" : "The solver cannot be reached",
         message: starting
-          ? "The free solver server is waking up. Your inputs are safe — try again in a moment."
-          : "Reconnecting to the solver. Your inputs are safe — try again shortly.",
+          ? "This can take a minute. Your inputs are safe."
+          : "Connecting again. Your inputs are safe.",
         duration: 5200,
       });
       return;
@@ -328,6 +330,7 @@ export function MethodSolverPage() {
         setCurrent("answer");
       }
     });
+    // The answer, or the reason for a failure, is now in view, so no message covers the page.
     if (solved) {
       const answer = document.getElementById("section-answer");
       const pane = document.getElementById("workspace-inputs");
@@ -339,21 +342,6 @@ export function MethodSolverPage() {
       ) {
         answer.scrollIntoView({ block: "start", behavior: "instant" });
       }
-    }
-    if (result.status === "done" && result.response && result.response.status !== "converged") {
-      toast({
-        tone: result.response.status === "failed" ? "error" : "info",
-        title: `${method.name}: ${UNSOLVED_TITLES[result.response.status]}`,
-        message: plainText(result.response.warnings[0] ?? "See the results for details."),
-        duration: 5200,
-      });
-    } else if (result.status === "error" && result.error) {
-      toast({
-        tone: "error",
-        title: "Solve failed",
-        message: result.error.message,
-        duration: 5200,
-      });
     }
   }
 
@@ -548,23 +536,25 @@ export function MethodSolverPage() {
               <div className="paper-sheet sheet squared margin-line">
                 <div className="solution-sheet margin-content">
                   <Section id="answer">
+                    <ConnectionNotice />
                     {changed && (
                       <p role="status" className="mb-3 font-semibold text-warning">
                         Inputs changed. Solve again to update the answer.
                       </p>
                     )}
                     {busy ? (
-                      <div className="max-w-sm space-y-3">
+                      <div className="space-y-3">
                         <p role="status" className="text-ink-muted">
                           Solving…
                         </p>
-                        <LoadingSkeleton lines={2} />
+                        <div aria-hidden="true" className="answer-placeholder" />
                       </div>
                     ) : solveError ? (
                       <ErrorAlert error={solveError} onDismiss={clearResult} />
                     ) : response ? (
                       <ResultPanel
                         response={response}
+                        inputs={problem}
                         tolerance={tolerance > 0 ? tolerance : undefined}
                       />
                     ) : (
@@ -592,7 +582,11 @@ export function MethodSolverPage() {
                         steps={response.steps}
                         given={givenShown}
                         formulas={meta.formulas}
-                        conclusion={<AnswerBox response={response} small />}
+                        conclusion={
+                          response.status === "failed" ? undefined : (
+                            <AnswerBox response={response} inputs={problem} small />
+                          )
+                        }
                         tables={response.tables}
                         links={links}
                         activeIndex={activeStep}
@@ -634,8 +628,23 @@ export function MethodSolverPage() {
 
                   <Section id="graph" half={half("graph")}>
                     {response ? (
-                      <WhenNear minHeight="26rem">
-                        <PlotPanel plot={response.plot} title={`${meta.name} graph`} />
+                      <WhenNear reserve={response.plot.traces.length > 0}>
+                        <PlotPanel
+                          key={solveVersion}
+                          plot={response.plot}
+                          title={meta.name}
+                          highlight={activeStep === null ? null : marks.get(activeStep)}
+                          slider={
+                            marks.size > 0 && (
+                              <IterationSlider
+                                steps={response.steps}
+                                choices={[...marks.keys()]}
+                                active={activeStep}
+                                onSelect={setActiveStep}
+                              />
+                            )
+                          }
+                        />
                       </WhenNear>
                     ) : (
                       waiting("The graph appears here.")
@@ -656,38 +665,34 @@ export function MethodSolverPage() {
                   </Section>
 
                   <Section id="theory" half={half("theory")}>
-                    <p className="reading whitespace-pre-line">
-                      {meta.theory || "Theory notes for this method are not written yet."}
-                    </p>
-                    {meta.formulas.length > 0 && (
-                      <dl className="mt-5 space-y-4">
-                        {meta.formulas.map((formula) => (
-                          <div key={formula.label}>
-                            <dt className="font-semibold text-ink">{formula.label}</dt>
-                            <dd className="working">
-                              <LatexView latex={formula.latex} display />
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
+                    <TheoryPanel theory={meta.theory} formulas={meta.formulas} />
                   </Section>
 
                   <Section id="pseudocode" half={half("pseudocode")}>
                     <CodePanel
-                      title="Algorithm"
-                      icon="terminal"
+                      title={`${meta.name} algorithm`}
+                      language="pseudocode"
                       code={meta.pseudocode}
                       emptyMessage="Pseudocode for this method is not written yet."
+                      actions={
+                        <button
+                          type="button"
+                          onClick={() => openSection("flowchart")}
+                          className={ui.btnGhost}
+                        >
+                          See flowchart
+                        </button>
+                      }
                     />
                   </Section>
 
                   <Section id="code" half={half("code")}>
                     {response ? (
                       <CodePanel
-                        title="Python"
-                        icon="code"
+                        title="Python source"
+                        language="python"
                         code={response.python_source}
+                        foldAfter={12}
                         emptyMessage="This method has no Python source."
                         actions={
                           <button

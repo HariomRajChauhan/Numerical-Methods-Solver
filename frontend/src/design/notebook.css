@@ -153,6 +153,26 @@ html[data-size="tv"] :focus-visible {
   line-height: 1.15;
 }
 
+/* Several values: one below the other, or in the places they have on the grid. */
+.answer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), max-content));
+  gap: 0.25rem 2rem;
+}
+
+.answer-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--answer-columns), max-content);
+  gap: 0.375rem 1.5rem;
+}
+
+.answer-placeholder {
+  width: min(22rem, 100%);
+  height: 5rem;
+  border: 0.3125rem double var(--color-border-strong);
+  background-color: var(--color-surface-2);
+}
+
 .reading {
   max-width: 68ch;
   font-variant-numeric: normal;
@@ -194,6 +214,8 @@ html[data-size="tv"] :focus-visible {
 
 .workspace {
   container: workspace / inline-size;
+  /* useSheetLayout keeps the reading place. The browser's own correction would add to it. */
+  overflow-anchor: none;
 }
 
 .workspace-flow {
@@ -400,6 +422,7 @@ html[data-size="tv"] :focus-visible {
 
 .paper-sheet {
   --table-height: 80dvh;
+  --plot-height: 20rem;
 }
 
 .table-scroll {
@@ -587,6 +610,12 @@ html[data-size="tv"] :focus-visible {
   }
 }
 
+@container workspace (width >= 40rem) {
+  .paper-sheet {
+    --plot-height: 26rem;
+  }
+}
+
 @container workspace (width >= 88rem) {
   .workspace-flow {
     --index-height: 2.75rem;
@@ -682,6 +711,7 @@ html[data-size="tv"] :focus-visible {
   .evidence-sheet {
     --half: calc(100dvh - var(--pane-top) - var(--index-height) - 1rem);
     --table-height: calc(var(--half) - 9rem);
+    --plot-height: max(16rem, calc(var(--half) - 11.5rem));
     position: sticky;
     top: calc(var(--pane-top) + var(--index-height));
     display: flex;
@@ -723,6 +753,7 @@ html[data-size="tv"] :focus-visible {
 
   .evidence-sheet {
     --table-height: calc((var(--half) - 2.75rem) / 2 - 7rem);
+    --plot-height: max(14rem, calc((var(--half) - 2.75rem) / 2 - 11rem));
   }
 
   .evidence-sheet > section[data-half="upper"] {
@@ -761,6 +792,156 @@ html[data-size="tv"] :focus-visible {
 
   .step-controls {
     position: static;
+  }
+}
+
+/* ---- Matrix input ---- */
+
+.matrix-brackets {
+  position: relative;
+  display: grid;
+  width: max-content;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+}
+
+.matrix-brackets::before,
+.matrix-brackets::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.5rem;
+  border: 2px solid var(--color-text);
+  content: "";
+}
+
+.matrix-brackets::before {
+  left: 0;
+  border-right: 0;
+}
+
+.matrix-brackets::after {
+  right: 0;
+  border-left: 0;
+}
+
+.matrix-invalid::before,
+.matrix-invalid::after {
+  border-color: var(--color-error);
+}
+
+/* The line between A and b runs through the gaps between the rows. */
+.matrix-right {
+  position: relative;
+  margin-left: 0.5rem;
+  padding-left: 0.875rem;
+}
+
+.matrix-right::before {
+  position: absolute;
+  top: -0.1875rem;
+  bottom: -0.1875rem;
+  left: 0;
+  width: 2px;
+  background-color: var(--color-border-strong);
+  content: "";
+}
+
+/* The cells become narrower before the matrix has to scroll. */
+.matrix-room {
+  container-type: inline-size;
+}
+
+.matrix-cell {
+  width: clamp(3.25rem, calc((100cqi - 3.25rem) / var(--columns) - 0.375rem), 4.25rem);
+  min-height: 2.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-1);
+  background-color: var(--color-surface);
+  padding-inline: 0.5rem;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.matrix-cell:focus {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+}
+
+.matrix-cell[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* ---- Graph ---- */
+
+.plot-frame,
+.plot-box {
+  height: var(--plot-height);
+}
+
+.plot-box {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Keeps the place of the graph while Plotly loads, so the page does not jump. */
+.plot-reserve {
+  min-height: calc(var(--plot-height) + 3rem);
+}
+
+.plot-dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  border: 0;
+  background-color: var(--color-surface);
+  padding: calc(1rem + var(--safe));
+  color: var(--color-text);
+}
+
+.plot-dialog[open] {
+  display: flex;
+}
+
+.plot-dialog .plot-box {
+  height: 100%;
+}
+
+/* ---- Code ---- */
+
+.code-lines {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  counter-reset: line;
+}
+
+.code-line {
+  display: block;
+  padding-right: 1rem;
+}
+
+.code-line::before {
+  display: inline-block;
+  width: 3rem;
+  margin-right: 1rem;
+  border-right: 1px solid var(--color-border);
+  padding-right: 0.75rem;
+  color: var(--color-text-subtle);
+  counter-increment: line;
+  content: counter(line);
+  text-align: right;
+}
+
+@media screen {
+  .folded-line {
+    display: none;
   }
 }
 

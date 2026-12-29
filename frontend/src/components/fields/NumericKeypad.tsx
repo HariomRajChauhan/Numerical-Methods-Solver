@@ -9,10 +9,9 @@ interface NumericKeypadProps {
 }
 
 const BUTTON =
-  "inline-flex h-10 w-10 items-center justify-center rounded-control border border-line-strong bg-surface " +
-  "font-mono text-base tabular-nums text-ink shadow-sm transition duration-150 hover:bg-surface-muted " +
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 " +
-  "active:scale-95";
+  "inline-flex h-10 w-10 items-center justify-center rounded-control border border-line bg-surface " +
+  "font-mono text-base tabular-nums text-ink transition duration-150 hover:bg-accent-soft " +
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 interface Key {
   label: string;
@@ -51,7 +50,7 @@ export function NumericKeypad({ onAction, list, label = "Numeric keypad" }: Nume
     <div
       role="group"
       aria-label={label}
-      className="mt-1.5 inline-grid grid-cols-4 gap-1 rounded-control border border-line bg-surface-muted p-2"
+      className="mt-1.5 inline-grid grid-cols-4 gap-1 rounded-control border border-line bg-surface-2 p-2"
     >
       {keys.map((key) => (
         <button

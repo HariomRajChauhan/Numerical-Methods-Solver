@@ -34,7 +34,7 @@ export function Section({ id, detail, half, children }: SectionProps) {
 }
 
 /** Mounts heavy content, such as the graph, only when it is about to be seen. */
-export function WhenNear({ minHeight, children }: { minHeight: string; children: ReactNode }) {
+export function WhenNear({ reserve, children }: { reserve: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
 
@@ -52,7 +52,7 @@ export function WhenNear({ minHeight, children }: { minHeight: string; children:
   }, [near]);
 
   return (
-    <div ref={ref} style={{ minHeight }}>
+    <div ref={ref} className={reserve ? "plot-reserve" : undefined}>
       {near && children}
     </div>
   );

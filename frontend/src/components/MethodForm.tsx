@@ -9,7 +9,7 @@ import { BasicField } from "./fields/BasicField";
 import { FunctionField } from "./fields/FunctionField";
 import { ListField } from "./fields/ListField";
 import { ScalarField } from "./fields/ScalarField";
-import { MatrixInput } from "./MatrixInput";
+import { MatrixInput, type RightSide } from "./MatrixInput";
 import { Icon } from "./ui/Icon";
 
 interface MethodFormProps {
@@ -64,6 +64,7 @@ function renderField(
   onChange: (value: unknown) => void,
   variables: string[],
   error?: string,
+  rightSide?: RightSide,
 ): ReactElement {
   switch (field.type) {
     case "function":
@@ -77,7 +78,15 @@ function renderField(
         />
       );
     case "matrix":
-      return <MatrixInput field={field} value={value} onChange={onChange} error={error} />;
+      return (
+        <MatrixInput
+          field={field}
+          value={value}
+          onChange={onChange}
+          error={error}
+          rightSide={rightSide}
+        />
+      );
     case "vector":
     case "data_points":
       return <ListField field={field} value={value} onChange={onChange} error={error} />;
@@ -101,6 +110,14 @@ function renderField(
         />
       );
   }
+}
+
+/** A matrix and the required vector after it are one system: [A | b]. */
+function rightSideOf(fields: InputField[], index: number): InputField | undefined {
+  const next = fields[index + 1];
+  return fields[index]?.type === "matrix" && next?.type === "vector" && next.required
+    ? next
+    : undefined;
 }
 
 /** Fields for one number or word stand side by side, such as a and b. */
@@ -168,7 +185,8 @@ export function MethodForm({
       if (!firstKey) return;
       const field = document.getElementById(`field-${firstKey}`);
       field?.scrollIntoView?.({ block: "center" });
-      field?.querySelector<HTMLElement>("input, textarea, select, button")?.focus();
+      const controls = "input, textarea, select";
+      field?.querySelector<HTMLElement>(controls)?.focus();
       return;
     }
     onSubmit();
@@ -237,21 +255,33 @@ export function MethodForm({
       )}
 
       <div className="problem-fields">
-        {meta.input_schema.map((field) => (
-          <div
-            key={field.key}
-            id={`field-${field.key}`}
-            className={SHORT_FIELDS.has(field.type) ? "short-field" : "col-span-full"}
-          >
-            {renderField(
-              field,
-              inputs[field.key],
-              (value) => handleChange(field.key, value),
-              variables,
-              fieldErrors[field.key],
-            )}
-          </div>
-        ))}
+        {meta.input_schema.map((field, index) => {
+          // The right side stands inside the matrix before it.
+          if (rightSideOf(meta.input_schema, index - 1)) return null;
+          const right = rightSideOf(meta.input_schema, index);
+          const control = renderField(
+            field,
+            inputs[field.key],
+            (value) => handleChange(field.key, value),
+            variables,
+            fieldErrors[field.key],
+            right && {
+              field: right,
+              value: inputs[right.key],
+              onChange: (value) => handleChange(right.key, value),
+              error: fieldErrors[right.key],
+            },
+          );
+          return (
+            <div
+              key={field.key}
+              id={`field-${field.key}`}
+              className={SHORT_FIELDS.has(field.type) ? "short-field" : "col-span-full"}
+            >
+              {right ? <div id={`field-${right.key}`}>{control}</div> : control}
+            </div>
+          );
+        })}
       </div>
 
       {showSubmit && (

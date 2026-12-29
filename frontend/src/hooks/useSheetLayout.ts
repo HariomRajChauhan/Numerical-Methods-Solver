@@ -10,6 +10,8 @@ import {
 
 /** How far below the parts that stay in view a section counts as "being read". */
 const READING_LINE = 96;
+/** The page moves in several steps while a device turns. Until then the place is kept. */
+const SETTLE_MS = 300;
 
 function stickyBottom(root: HTMLElement): number {
   const parts = root.querySelectorAll<HTMLElement>(".workspace-toolbar, .section-index, .index-list");
@@ -45,7 +47,9 @@ export function useSheetLayout(
     if (!root || !ready) return;
     let place: { element: Element; top: number } | null = null;
     let width = root.clientWidth;
+    let windowWidth = window.innerWidth;
     let frame = 0;
+    let settling = 0;
 
     function read(): void {
       frame = 0;
@@ -66,6 +70,8 @@ export function useSheetLayout(
       const section = (atEnd ? sections : sections.filter(above)).at(-1) ?? sections[0];
       if (section && window.scrollY > 0) onReadRef.current(section.dataset.section as SectionId);
 
+      // While the page settles, a scroll is not the student's own.
+      if (settling) return;
       const steps = [...root.querySelectorAll("[data-step]")].filter(above);
       const element = section?.dataset.section === "steps" ? (steps.at(-1) ?? section) : section;
       place =
@@ -76,24 +82,50 @@ export function useSheetLayout(
       frame ||= window.requestAnimationFrame(read);
     }
 
+    function restorePlace(): void {
+      if (!place?.element.isConnected) return;
+      const moved = place.element.getBoundingClientRect().top - place.top;
+      if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: "instant" });
+    }
+
+    function settle(): void {
+      window.clearTimeout(settling);
+      settling = window.setTimeout(() => {
+        restorePlace();
+        settling = 0;
+        read();
+      }, SETTLE_MS);
+    }
+
+    /**
+     * Comes before the first scroll of a turning device. A phone's keyboard changes
+     * only the height, and then the browser itself brings the field into view.
+     */
+    function handleWindow(): void {
+      if (window.innerWidth === windowWidth) return;
+      windowWidth = window.innerWidth;
+      settle();
+    }
+
     function handleResize(): void {
       if (!root) return;
       setLayout(sheetLayout(remWidth(root)));
       if (Math.abs(root.clientWidth - width) < 1) return;
       width = root.clientWidth;
-      if (place?.element.isConnected) {
-        const moved = place.element.getBoundingClientRect().top - place.top;
-        window.scrollBy({ top: moved, behavior: "instant" });
-      }
+      restorePlace();
+      settle();
     }
 
     handleResize();
     const observer = new ResizeObserver(handleResize);
     observer.observe(root);
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleWindow);
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleWindow);
+      window.clearTimeout(settling);
       window.cancelAnimationFrame(frame);
     };
   }, [ref, ready]);

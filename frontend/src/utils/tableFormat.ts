@@ -17,11 +17,18 @@ export interface CellNumber {
 
 type Cell = DataTable["rows"][number][number];
 
+/** Difference tables end an entry that the formula uses with an asterisk: `5.000000 *`. */
+const MARKED = /\s\*$/;
+
+export function isMarked(cell: Cell | undefined): boolean {
+  return typeof cell === "string" && MARKED.test(cell) && cellNumber(cell) !== null;
+}
+
 /** The number in a cell. Solvers also send numbers as text, such as `2.3\times 10^{-7}`. */
 export function cellNumber(cell: Cell | undefined): number | null {
   if (typeof cell === "number") return Number.isFinite(cell) ? cell : null;
   if (typeof cell !== "string" || cell.trim() === "") return null;
-  const value = Number(plainText(cell));
+  const value = Number(plainText(cell).replace(MARKED, ""));
   return Number.isFinite(value) ? value : null;
 }
 

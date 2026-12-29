@@ -27,6 +27,7 @@ import { LatexView } from "./LatexView";
 import { MathText } from "./MathText";
 import { NumberText } from "./NumberText";
 import { Icon } from "./ui/Icon";
+import { ScrollBox } from "./ui/ScrollBox";
 
 interface StepsPanelProps {
   steps: Step[];
@@ -189,8 +190,10 @@ export function StepsPanel({
                 className="flex flex-wrap items-baseline gap-x-4 text-sm text-ink-muted"
               >
                 <dt className="min-w-36">{formula.label}</dt>
-                <dd className="working max-w-full text-ink">
-                  <LatexView latex={`\\displaystyle ${formula.latex}`} />
+                <dd className="max-w-full text-ink">
+                  <ScrollBox label={formula.label} className="working">
+                    <LatexView latex={`\\displaystyle ${formula.latex}`} />
+                  </ScrollBox>
                 </dd>
               </div>
             ))}
@@ -309,9 +312,9 @@ const StepItem = memo(function StepItem({
         </summary>
         <div className="mt-1.5 space-y-2">
           {blocks.map((block, blockIndex) => (
-            <div key={blockIndex} className="working" tabIndex={-1}>
+            <ScrollBox key={blockIndex} label={`Working of step ${number}`} className="working">
               <LatexView latex={block} display />
-            </div>
+            </ScrollBox>
           ))}
           {step.note && (
             <p className="reading">

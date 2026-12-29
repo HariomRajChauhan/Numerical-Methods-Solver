@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DataTable, Step } from "../types/api";
 import { lockedLength, lockingColumns } from "../utils/lockedDigits";
-import { firstStepSaysGiven, givenItems, mainResult, sameInputs } from "../utils/problem";
+import { firstStepSaysGiven, givenItems, sameInputs } from "../utils/problem";
 import { linkSteps, stepNumber } from "../utils/stepLink";
 import { columnFormat, formatTableNumber } from "../utils/tableFormat";
 import { splitWorking, workingBlocks } from "../utils/workingLines";
@@ -177,12 +177,6 @@ describe("the problem and its answer", () => {
     expect(firstStepSaysGiven(items, { title: "", latex: "A = 1, 2", note: "" })).toBe(false);
     expect(firstStepSaysGiven(items, { title: "", latex: "1, 2, 0.000001", note: "" })).toBe(true);
     expect(firstStepSaysGiven(items, undefined)).toBe(false);
-  });
-
-  it("picks the value the student asked for", () => {
-    expect(mainResult({ x0: 0, y_end: 2.5 })).toEqual({ key: "y_end", value: 2.5 });
-    expect(mainResult({ u_mid_final: 1 })).toEqual({ key: "u_mid_final", value: 1 });
-    expect(mainResult({})).toBeNull();
   });
 
   it("notices edits after solving, but not a change of notation", () => {

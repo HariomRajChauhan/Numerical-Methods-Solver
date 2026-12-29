@@ -1,4 +1,5 @@
 import { ApiError } from "../api/client";
+import { ui } from "../utils/ui";
 import { Icon } from "./ui/Icon";
 
 interface ErrorAlertProps {
@@ -7,32 +8,23 @@ interface ErrorAlertProps {
   className?: string;
 }
 
-/** Friendly, non-technical error box (never a stack trace). */
+/** Why the problem was not solved, and what to change. Never a stack trace. */
 export function ErrorAlert({ error, onDismiss, className = "" }: ErrorAlertProps) {
   return (
-    <div
-      role="alert"
-      className={`rounded-panel border border-danger/20 bg-danger-soft p-4 text-sm ${className}`}
-    >
+    <div role="alert" className={`plain border border-danger p-4 ${className}`}>
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-danger/10 text-danger ring-1 ring-inset ring-danger/20">
-          <Icon name="alert" size={17} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-2xs font-semibold text-danger">
-            Something went wrong
-          </p>
-          <p className="mt-1 font-medium text-ink">{error.message}</p>
-          {error.hint && (
-            <p className="mt-1 text-xs leading-relaxed text-ink-muted">{error.hint}</p>
-          )}
+        <Icon name="alert" size={19} className="mt-0.5 shrink-0 text-danger" />
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="font-semibold text-danger">The problem was not solved</p>
+          <p className="reading text-ink">{error.message}</p>
+          {error.hint && <p className="text-sm text-ink-muted">{error.hint}</p>}
         </div>
         {onDismiss && (
           <button
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss error"
-            className="rounded-control p-1.5 text-danger/70 transition duration-150 hover:bg-danger/10 hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+            className={`${ui.btnQuiet} -mr-2 -mt-2 shrink-0`}
           >
             <Icon name="close" size={15} />
           </button>

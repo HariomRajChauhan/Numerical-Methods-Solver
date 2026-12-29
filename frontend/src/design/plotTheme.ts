@@ -75,6 +75,9 @@ const FALLBACK_THEME: Record<"light" | "dark", PlotTheme> = {
   },
 };
 
+/** Dark ink for a picture on white, whatever theme is active. */
+export const PRINT_THEME = FALLBACK_THEME.light;
+
 /** Read the plot tokens from the active theme, with stable SSR/test fallbacks. */
 export function resolvePlotTheme(dark: boolean): PlotTheme {
   const fallback = FALLBACK_THEME[dark ? "dark" : "light"];
@@ -114,6 +117,34 @@ const LEGACY_COLOR_MAP: Record<string, keyof typeof OKABE_ITO> = {
   "#111827": "ink",
   "#0f172a": "ink",
 };
+
+/** Solver names are partly LaTeX, which Plotly cannot draw: `x^{3}` becomes `x<sup>3</sup>`. */
+export function plotText(text: string): string {
+  let plain = text
+    .replace(/\\left|\\right/g, "")
+    .replace(/\\(?:cdot|times)\s*/g, "·")
+    .replace(/\\pi(?![a-zA-Z])\s*/g, "π");
+  // Work outwards from the innermost braces.
+  for (let previous = ""; previous !== plain; ) {
+    previous = plain;
+    plain = plain
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, top: string, bottom: string) => {
+        const group = (part: string): string => (/^[\w.π]+$/.test(part.trim()) ? part.trim() : `(${part.trim()})`);
+        return `${group(top)}/${group(bottom)}`;
+      })
+      .replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
+      .replace(/\^\{([^{}]*)\}/g, "<sup>$1</sup>")
+      .replace(/_\{([^{}]*)\}/g, "<sub>$1</sub>")
+      .replace(/\\([a-zA-Z]+)\{([^{}]*)\}/g, "$1$2");
+  }
+  return plain
+    .replace(/\^(\d+)/g, "<sup>$1</sup>")
+    .replace(/\b([A-Za-z])_(\w)\b/g, "$1<sub>$2</sub>")
+    .replace(/\\([a-zA-Z]+)\s*/g, "$1")
+    .replace(/[{}]/g, "")
+    .replace(/\(\s*(\w+)\s*\)/g, "($1)")
+    .replace(/(^|[=(]\s*)-\s+/g, "$1−");
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -192,11 +223,11 @@ function heatmapScale(dark: boolean): [number, string][] {
 }
 
 /** Apply the shared palette and interaction colours to every trace. */
-export function themePlotTraces(traces: PlotTrace[], dark: boolean): PlotTrace[] {
-  const theme = resolvePlotTheme(dark);
+export function themePlotTraces(traces: PlotTrace[], dark: boolean, scale = 1, theme = resolvePlotTheme(dark)): PlotTrace[] {
   return traces.map((trace, index) => {
     const source = trace as Record<string, unknown>;
     const next: Record<string, unknown> = { ...source };
+    if (typeof source.name === "string") next.name = plotText(source.name);
     const type = String(source.type ?? "scatter");
     const mode = String(source.mode ?? "");
     const color = traceColor(source, index, dark);
@@ -208,10 +239,10 @@ export function themePlotTraces(traces: PlotTrace[], dark: boolean): PlotTrace[]
         ...colorbar,
         outlinecolor: theme.grid,
         outlinewidth: 1,
-        tickfont: { color: theme.axis, size: 11 },
+        tickfont: { color: theme.axis, size: 12 * scale },
         title: {
           ...(isRecord(colorbar.title) ? colorbar.title : {}),
-          font: { color: theme.axis, size: 11 },
+          font: { color: theme.axis, size: 12 * scale },
         },
       };
       return next;
@@ -236,7 +267,7 @@ export function themePlotTraces(traces: PlotTrace[], dark: boolean): PlotTrace[]
       next.line = {
         ...line,
         color: mapLegacyColor(line.color, dark) ?? color,
-        width: typeof line.width === "number" ? line.width : 2.2,
+        width: (typeof line.width === "number" ? line.width : 2.2) * scale,
       };
     }
     if (mode.includes("markers")) {
@@ -244,14 +275,14 @@ export function themePlotTraces(traces: PlotTrace[], dark: boolean): PlotTrace[]
       next.marker = {
         ...marker,
         color: mapMarkerColor(marker.color, source, index, dark),
-        size: typeof marker.size === "number" ? marker.size : 7,
+        size: typeof marker.size === "number" ? marker.size * scale : (marker.size ?? 7 * scale),
       };
     }
     return next;
   });
 }
 
-function axisTheme(theme: PlotTheme): Record<string, unknown> {
+function axisTheme(theme: PlotTheme, scale: number): Record<string, unknown> {
   return {
     color: theme.axis,
     gridcolor: theme.grid,
@@ -260,8 +291,9 @@ function axisTheme(theme: PlotTheme): Record<string, unknown> {
     zerolinewidth: 1,
     linecolor: theme.grid,
     tickcolor: theme.grid,
-    tickfont: { color: theme.axis, size: 11 },
-    title: { font: { color: theme.axis, size: 12 } },
+    automargin: true,
+    tickfont: { color: theme.axis, size: 12 * scale },
+    title: { font: { color: theme.axis, size: 13 * scale } },
   };
 }
 
@@ -285,33 +317,35 @@ export function buildPlotLayout(
   plot: PlotPayload,
   dark: boolean,
   height: number,
+  /** The text size of the page relative to 16px, so a graph on a TV has large text too. */
+  scale = 1,
+  theme = resolvePlotTheme(dark),
 ): Record<string, unknown> {
-  const theme = resolvePlotTheme(dark);
   const source = isRecord(plot.layout) ? (plot.layout as Record<string, unknown>) : {};
-  const axis = axisTheme(theme);
+  const axis = axisTheme(theme, scale);
   const base: Record<string, unknown> = {
     autosize: true,
     height,
     dragmode: "pan",
-    margin: { l: 56, r: 24, t: 48, b: 48 },
+    margin: { l: 52 * scale, r: 16 * scale, t: 36 * scale, b: 44 * scale },
     paper_bgcolor: "rgba(0,0,0,0)",
     plot_bgcolor: "rgba(0,0,0,0)",
     colorway: colorwayFor(dark),
     font: {
       family: "'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif",
-      size: 12,
+      size: 13 * scale,
       color: theme.font,
     },
     title: {
       x: 0,
       xanchor: "left",
-      font: { color: theme.font, size: 15 },
+      font: { color: theme.font, size: 16 * scale },
     },
     legend: {
       orientation: "h",
       y: -0.2,
       x: 0,
-      font: { color: theme.axis, size: 11 },
+      font: { color: theme.axis, size: 12 * scale },
       bgcolor: "rgba(0,0,0,0)",
       bordercolor: theme.grid,
       borderwidth: 0,
@@ -323,7 +357,7 @@ export function buildPlotLayout(
       font: {
         family: "'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif",
         color: theme.font,
-        size: 12,
+        size: 13 * scale,
       },
     },
     modebar: {

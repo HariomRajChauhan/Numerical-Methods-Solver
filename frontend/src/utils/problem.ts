@@ -1,4 +1,4 @@
-import type { InputField, MethodMeta, SolveResponse, Step } from "../types/api";
+import type { InputField, MethodMeta, Step } from "../types/api";
 import { listText } from "./listText";
 
 /** One input as a student would write it under "Given". */
@@ -24,8 +24,20 @@ function shortLabel(field: InputField): string {
 }
 
 export function givenItems(meta: MethodMeta, inputs: Record<string, unknown>): GivenItem[] {
+  // With a table of points the function is not used, and the other way round.
+  const choice = meta.input_schema.find(
+    ({ type, options }) =>
+      type === "select" && options.some(({ value }) => value === "table" || value === "grid"),
+  );
+  const source = choice ? String(inputs[choice.key] ?? choice.default ?? "") : "";
+  const unused: InputField["type"][] = /^functions?$/.test(source)
+    ? ["data_points", "matrix"]
+    : choice && source
+      ? ["function"]
+      : [];
   return meta.input_schema.flatMap((field): GivenItem[] => {
     const value = inputs[field.key];
+    if (unused.includes(field.type)) return [];
     if (value === null || value === undefined || value === "") return [];
     if (field.type === "boolean" && typeof value === "boolean") {
       return [{ key: field.key, label: shortLabel(field), kind: "text", value: value ? "yes" : "no" }];
@@ -55,28 +67,6 @@ export function firstStepSaysGiven(items: GivenItem[], first: Step | undefined):
     .filter((item) => item.kind !== "math")
     .flatMap((item) => numbers(item.value))
     .every((value) => known.has(value));
-}
-
-/** Result keys that answer the question, in order. Other keys describe the run. */
-const MAIN_KEYS = [
-  "root",
-  "fixed_point",
-  "named_solution",
-  "solution",
-  "eigenvalue",
-  "inverse",
-  "equation",
-  "value",
-  "y_end",
-];
-
-/** The value a student is asked for. Falls back to the first value of the result. */
-export function mainResult(
-  result: SolveResponse["result"],
-): { key: string; value: unknown } | null {
-  const key = MAIN_KEYS.find((name) => result[name] !== undefined && result[name] !== null);
-  const found = key ?? Object.keys(result)[0];
-  return found === undefined ? null : { key: found, value: result[found] };
 }
 
 /** Whether the form still holds the problem behind the displayed answer. */
