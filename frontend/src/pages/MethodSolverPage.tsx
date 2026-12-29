@@ -225,6 +225,19 @@ export function MethodSolverPage() {
     return () => window.removeEventListener("keydown", handleSectionShortcut);
   }, [openSection]);
 
+  // A link such as #section-theory opens there. It waits until the layout is known.
+  const openedHash = useRef("");
+  useEffect(() => {
+    const id = location.hash.replace("#section-", "");
+    const key = `${meta?.id}${location.hash}`;
+    if (!meta || !isSectionId(id) || openedHash.current === key) return;
+    const timer = window.setTimeout(() => {
+      openedHash.current = key;
+      openSection(id);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [meta, location.hash, openSection]);
+
   // A shared link opens at its section, once the answer has given the page its length.
   useEffect(() => {
     const id = sharedSection.current;
@@ -286,7 +299,7 @@ export function MethodSolverPage() {
           />
           <Link
             to="/"
-            className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-text transition hover:opacity-75"
+            className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
           >
             <Icon name="arrowLeft" size={13} />
             Back to all chapters
@@ -394,13 +407,13 @@ export function MethodSolverPage() {
           aria-label="Breadcrumb"
           className="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted"
         >
-          <Link to="/" className="rounded-control py-0.5 underline-offset-4 hover:underline">
+          <Link to="/" className="touch-link rounded-control py-0.5 underline-offset-4 hover:underline">
             Home
           </Link>
           <Icon name="chevronRight" size={12} />
           <Link
             to={`/chapters/${meta.chapter}`}
-            className="rounded-control py-0.5 underline-offset-4 hover:underline"
+            className="touch-link rounded-control py-0.5 underline-offset-4 hover:underline"
           >
             {meta.chapter_title}
           </Link>

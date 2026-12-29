@@ -4,6 +4,7 @@ import { NavLink, useParams } from "react-router-dom";
 import { useCatalogStore } from "../../store/catalog";
 import { useSidebarMode } from "../../hooks/useSidebarMode";
 import { useSidebarStore } from "../../store/sidebar";
+import { openSearch } from "../../utils/openSearch";
 import { ui } from "../../utils/ui";
 import { EmptyState } from "../ui/EmptyState";
 import { ErrorState } from "../ui/ErrorState";
@@ -287,15 +288,11 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
               onClick={() => {
                 if (isDrawer) onNavigate?.();
                 // After the drawer has closed and returned focus to its trigger.
-                window.setTimeout(() => {
-                  document.dispatchEvent(
-                    new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }),
-                  );
-                }, 0);
+                window.setTimeout(openSearch, 0);
               }}
               aria-keyshortcuts="Control+K"
               title="Search methods — Ctrl+K / ⌘K"
-              className="flex w-full min-w-0 items-center gap-2 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-3.5 py-2.5 text-sm text-left text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+              className="flex w-full min-w-0 items-center gap-2 rounded-control border border-line-strong bg-[color:var(--color-surface)] px-3.5 py-2.5 text-sm text-left text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
             >
               <Icon name="search" size={16} className="text-[color:var(--color-ink-muted)]" />
               <span className="flex-1 truncate">
@@ -319,13 +316,11 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
             className="mt-4 flex-auto min-h-0 overflow-y-auto overscroll-contain scroll-slim px-3 pb-3"
           >
             <div className="space-y-1">
-              <p className={`px-2 pb-1 ${ui.sectionLabel}`}>Chapters</p>
+              <h2 className="px-2 pb-1 font-sans text-sm font-bold text-ink">Chapters</h2>
               {chapters.length === 0 && (
                 <EmptyState
-                  compact
-                  icon="layers"
                   title="No chapters"
-                  description="Reload the catalogue to populate the syllabus."
+                  description="The list is empty. Load it again."
                   action={
                     <button
                       type="button"
@@ -333,7 +328,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                       className={ui.btn}
                     >
                       <Icon name="refresh" size={13} />
-                      Reload
+                      Load again
                     </button>
                   }
                 />
@@ -355,7 +350,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
             {/* Recent section */}
             {recent.length > 0 && (
               <div className="mt-4 space-y-1">
-                <p className={`px-2 pb-1 ${ui.sectionLabel}`}>Recent</p>
+                <h2 className="px-2 pb-1 font-sans text-sm font-bold text-ink">Recent</h2>
                 <ul className="space-y-0.5">
                   {recent.map((id) => {
                     const method = methods.find((m) => m.id === id);
@@ -368,7 +363,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                             addRecent(id);
                             onNavigate?.();
                           }}
-                          className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-2xs transition text-ink-muted hover:bg-surface-2 hover:text-ink `}
+                          className={`flex items-center gap-2 rounded-control px-2.5 py-1.5 text-sm text-ink-muted transition hover:bg-surface-2 hover:text-ink`}
                           title={method.name}
                         >
                           <span className="min-w-0 flex-1 truncate">{method.name}</span>
@@ -390,7 +385,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
             {/* Favorites section */}
             {favorites.length > 0 && (
               <div className="mt-4 space-y-1">
-                <p className={`px-2 pb-1 ${ui.sectionLabel}`}>Favorites</p>
+                <h2 className="px-2 pb-1 font-sans text-sm font-bold text-ink">Favorites</h2>
                 <ul className="space-y-0.5">
                   {favorites.map((id) => {
                     const method = methods.find((m) => m.id === id);
@@ -400,7 +395,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                         <NavLink
                           to={`/methods/${method.id}`}
                           onClick={onNavigate}
-                          className="min-w-0 flex-1 truncate rounded-lg px-2.5 py-1.5 text-2xs text-ink-muted transition hover:bg-surface-2 hover:text-ink"
+                          className="min-w-0 flex-1 truncate rounded-control px-2.5 py-1.5 text-sm text-ink-muted transition hover:bg-surface-2 hover:text-ink"
                           title={method.name}
                         >
                           {method.name}
@@ -410,7 +405,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                           onClick={() => toggleFavorite(id)}
                           aria-label={`Remove ${method.name} from favorites`}
                           title="Remove from favorites"
-                          className="shrink-0 rounded p-1 text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
+                          className="shrink-0 rounded-control p-1.5 text-ink-subtle transition hover:bg-surface-2 hover:text-ink"
                         >
                           <Icon name="close" size={11} />
                         </button>
@@ -434,7 +429,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                 type="button"
                 onClick={() => setMode("hidden")}
                 aria-label="Hide sidebar"
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink"
+                className="flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink"
               >
                 <Icon name="chevronLeft" size={14} />
                 Hide sidebar
@@ -443,7 +438,7 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
             <NavLink
               to="/about"
               onClick={onNavigate}
-              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink"
+              className="flex items-center gap-2 rounded-control px-2.5 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink"
             >
               <Icon name="info" size={14} />
               About

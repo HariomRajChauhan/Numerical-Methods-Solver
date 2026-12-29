@@ -1,4 +1,11 @@
-import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import type { BackendConnectionStatus } from "../../store/connection";
 import { toast } from "../../store/toast";
@@ -186,6 +193,29 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
   const close = useCallback(() => setOpen(false), []);
   useDismiss(containerRef, open, close);
 
+  // A menu takes the focus when it opens.
+  useEffect(() => {
+    if (open) containerRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+  }, [open]);
+
+  function handleMenuKey(event: ReactKeyboardEvent<HTMLElement>): void {
+    if (event.key === "Tab") {
+      setOpen(false);
+      return;
+    }
+    const items = [...event.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]")];
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    const next = {
+      ArrowDown: (index + 1) % items.length,
+      ArrowUp: (index - 1 + items.length) % items.length,
+      Home: 0,
+      End: items.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    items[next].focus();
+  }
+
   if (examples.length === 0 || disabled) {
     return (
       <button
@@ -219,6 +249,7 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
         <div
           role="menu"
           aria-label="Worked examples"
+          onKeyDown={handleMenuKey}
           className="toolbar-menu z-50 w-80 max-w-[calc(100vw-2rem)] rounded-control border border-line-strong bg-surface p-1.5 shadow-popover"
         >
           {examples.map((example) => (
@@ -226,7 +257,9 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
               key={example.name}
               type="button"
               role="menuitem"
+              tabIndex={-1}
               onClick={() => {
+                containerRef.current?.querySelector("button")?.focus();
                 onLoadExample(example.inputs);
                 setOpen(false);
                 toast({
@@ -236,7 +269,7 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
                   duration: 3200,
                 });
               }}
-              className="block w-full rounded-control px-2.5 py-2 text-left text-sm text-ink transition duration-150 hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-500"
+              className="block w-full rounded-control px-2.5 py-2 text-left text-sm text-ink transition duration-150 hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
             >
               <span className="font-medium">{example.name}</span>
               {example.description && (

@@ -93,6 +93,19 @@ html[data-size="tv"] :focus-visible {
     0 0.375rem 0.75rem rgb(16 24 40 / 0.06);
 }
 
+/* A sheet that is a page of its own. On phones it uses the whole width. */
+.page-sheet {
+  margin-inline: calc(-1 * var(--page-pad));
+  border-radius: 0;
+}
+
+@media (min-width: 40rem) {
+  .page-sheet {
+    margin-inline: 0;
+    border-radius: 0.25rem;
+  }
+}
+
 .squared {
   background-image:
     linear-gradient(to right, var(--sheet-grid) 1px, transparent 1px),
@@ -1002,13 +1015,42 @@ html[data-size="tv"] :focus-visible {
 /* ---- Touch ---- */
 
 @media (pointer: coarse) {
-  :where(#root) :is(button, select, input:not([type="checkbox"], [type="range"]), summary):not(.cell-copy, .step-copy) {
+  :where(#root) :is(button, select, input:not([type="checkbox"]), summary):not(.cell-copy, .step-copy) {
     min-height: 2.75rem;
   }
 
+  :where(#root) button:not(.cell-copy, .step-copy),
+  .touch-link {
+    min-width: 2.75rem;
+  }
+
   .index-link,
-  .margin-number {
+  .margin-number,
+  .touch-link,
+  .site-sidebar a {
     min-height: 2.75rem;
+  }
+
+  .touch-link,
+  .site-sidebar a {
+    display: flex;
+    align-items: center;
+  }
+
+  /* These stay small, so that rows keep their height, but react to a finger around them. */
+  .step-copy {
+    position: relative;
+  }
+
+  .step-copy::after,
+  a.margin-number::after {
+    content: "";
+    position: absolute;
+    inset: -0.5625rem;
+  }
+
+  a.margin-number::after {
+    inset: 0 -0.25rem;
   }
 }
 

@@ -5,23 +5,23 @@ const COPY = {
   checking: {
     label: "Connecting…",
     description: "Connecting to solver…",
-    className: "border-line bg-surface-muted text-ink-muted",
+    className: "border-transparent text-ink-muted",
   },
   waking: {
     label: "Waking solver…",
     description:
       "Waking up the solver. This may take a moment on the free hosting plan.",
-    className: "border-warning/20 bg-warning-soft text-warning",
+    className: "border-warning text-warning",
   },
   ready: {
     label: "Connected",
     description: "Solver connected.",
-    className: "border-success/20 bg-success-soft text-success",
+    className: "border-transparent text-success",
   },
   error: {
     label: "Offline",
     description: "Unable to connect to the solver. Please try again.",
-    className: "border-danger/20 bg-danger-soft text-danger",
+    className: "border-danger text-danger",
   },
 } as const;
 
@@ -34,7 +34,7 @@ export function ConnectionStatus() {
   return (
     <div
       title={copy.description}
-      className={`${status === "ready" ? "hidden sm:flex" : "flex"} h-8 items-center gap-1.5 rounded-pill border px-2 transition-colors duration-150 ${copy.className}`}
+      className={`${status === "ready" ? "hidden sm:flex" : "flex"} h-8 items-center gap-1.5 rounded-control border px-2 transition-colors duration-150 ${copy.className}`}
     >
       <span
         role="status"
@@ -63,7 +63,7 @@ export function ConnectionStatus() {
         <button
           type="button"
           onClick={() => void retryBackendConnection()}
-          className="ml-0.5 rounded-pill px-1.5 py-0.5 text-2xs font-semibold underline-offset-2 transition hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
+          className="ml-0.5 rounded-control px-1.5 py-0.5 text-2xs font-semibold underline-offset-2 transition hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
         >
           Retry
         </button>

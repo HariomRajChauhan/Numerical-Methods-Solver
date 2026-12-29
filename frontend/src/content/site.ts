@@ -74,6 +74,7 @@ export const site = {
     "nms.workspace.input-width",
     "nms-sidebar",
     "nms-theme",
+    "nms-display-size",
   ],
 
   legal: {
@@ -137,7 +138,7 @@ export const site = {
         {
           heading: "What is stored in your browser",
           paragraphs: [
-            "Only localStorage is used. The keys are: nms.keypad.open and nms.keypad.numeric.open (keypad visibility), nms.workspace.input-width (divider position), nms-sidebar (sidebar layout, recent and favourite methods) and nms-theme (theme choice). No sessionStorage, IndexedDB or cookies are written by the application code.",
+            "Only localStorage is used. The keys are: nms.keypad.open and nms.keypad.numeric.open (keypad visibility), nms.workspace.input-width (divider position), nms-sidebar (sidebar layout, recent and favourite methods), nms-theme (theme choice) and nms-display-size (text size). No sessionStorage, IndexedDB or cookies are written by the application code.",
             "You can remove every one of those keys with the button below. This does not delete server or proxy logs outside this browser.",
           ],
         },

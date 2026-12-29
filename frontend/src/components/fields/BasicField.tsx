@@ -42,7 +42,7 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
               onChange={(event) => onChange(event.target.checked)}
               className="peer sr-only"
             />
-            <span className="h-5 w-9 rounded-pill bg-line-strong transition duration-150 peer-checked:bg-accent-solid peer-focus-visible:ring-2 peer-focus-visible:ring-accent-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas" />
+            <span className="h-5 w-9 rounded-pill bg-line-strong transition duration-150 peer-checked:bg-accent-solid peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas" />
             <span className="absolute left-0.5 h-4 w-4 rounded-full bg-surface shadow-sm transition duration-150 peer-checked:translate-x-4" />
           </span>
           Enabled

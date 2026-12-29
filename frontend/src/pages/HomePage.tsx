@@ -11,6 +11,7 @@ import { selectChapterMethods, useCatalogStore } from "../store/catalog";
 import { useSidebarStore } from "../store/sidebar";
 import type { MethodMeta } from "../types/api";
 import { chapterVisual } from "../utils/chapters";
+import { openSearch } from "../utils/openSearch";
 import { SHARE_STATE_PARAM, encodeShareState } from "../utils/shareState";
 import { ui } from "../utils/ui";
 
@@ -52,7 +53,7 @@ function OpeningSheet() {
   const methods = useCatalogStore((state) => state.methods);
 
   return (
-    <section className="sheet squared -mx-[var(--page-pad)] !rounded-none sm:mx-0 sm:!rounded-[0.25rem]">
+    <section className="page-sheet sheet squared">
       <div className="grid @[56rem]:grid-cols-2 @[56rem]:grid-rows-[auto_1fr] @[88rem]:grid-cols-[1.2fr_1fr_1fr] @[88rem]:grid-rows-none">
         <div className="px-5 py-8 @[56rem]:px-10">
           <h1 className="max-w-[20ch] text-2xl font-bold text-ink @[40rem]:text-3xl @[88rem]:text-4xl">
@@ -71,11 +72,7 @@ function OpeningSheet() {
             </Link>
             <button
               type="button"
-              onClick={() =>
-                document.dispatchEvent(
-                  new KeyboardEvent("keydown", { key: "k", ctrlKey: true, cancelable: true }),
-                )
-              }
+              onClick={openSearch}
               className={`${ui.btn} min-h-11`}
             >
               <Icon name="search" size={16} />
@@ -251,7 +248,6 @@ function MethodIndex() {
   } else if (chapters.length === 0) {
     content = (
       <EmptyState
-        icon="layers"
         title="No chapters yet"
         description="The list of methods is empty. Load it again to get the latest one."
         action={
@@ -273,7 +269,7 @@ function MethodIndex() {
             <h3 className="mt-1 flex items-baseline justify-between gap-3 text-lg font-bold">
               <Link
                 to={`/chapters/${chapter.id}`}
-                className="text-ink underline-offset-4 hover:underline"
+                className="touch-link text-ink underline-offset-4 hover:underline"
               >
                 {chapter.title}
               </Link>

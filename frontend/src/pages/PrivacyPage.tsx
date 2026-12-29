@@ -33,20 +33,20 @@ export function PrivacyPage() {
     <LegalPage title={site.legal.privacy.title}>
       <LegalSections sections={site.legal.privacy.sections} />
 
-      <section className={`p-5 sm:p-6 ${ui.card}`} aria-labelledby="clear-data-heading">
+      <section aria-labelledby="clear-data-heading">
         <h2
           id="clear-data-heading"
-          className="font-serif-heading text-lg font-semibold text-[color:var(--color-ink)]"
-        >
+          className="text-xl font-bold text-ink"
+       >
           Clear my local data
         </h2>
-        <p className="prose mt-3 text-sm leading-relaxed text-[color:var(--color-ink-muted)]">
+        <p className="reading mt-3">
           Removes only the keys this site writes in this browser&apos;s localStorage:
         </p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {site.storageKeys.map((key) => (
             <li key={key}>
-              <code className="rounded bg-[color:var(--color-surface-2)] px-2 py-1 font-mono text-2xs text-[color:var(--color-ink-muted)]">
+              <code className="rounded bg-surface-2 px-2 py-1 font-mono text-xs text-ink-muted">
                 {key}
               </code>
             </li>

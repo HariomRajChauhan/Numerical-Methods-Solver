@@ -43,7 +43,7 @@ export function Header({
         <Link
           to="/"
           aria-label="Numerical Methods Solver — home"
-          className="group ml-2 flex min-w-0 shrink items-center sm:shrink-0 gap-2 rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] sm:ml-3"
+          className="touch-link group ml-2 flex min-w-0 shrink items-center sm:shrink-0 gap-2 rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] sm:ml-3"
         >
           <BrandMark className="h-8 w-8 shrink-0 transition" />
           <span className="brand-name truncate font-serif text-base font-bold text-ink">

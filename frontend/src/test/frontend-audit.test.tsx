@@ -375,3 +375,49 @@ describe("plot theme", () => {
     expect(screen.getByText("dark")).toBeInTheDocument();
   });
 });
+
+describe("links to one section", () => {
+  it.each(["theory", "flowchart"])("opens the %s section named in the address", async (id) => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this.id);
+    });
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    renderApp(`/methods/first#section-${id}`);
+    await waitFor(() =>
+      expect(document.querySelector(`.section-index [href="#section-${id}"]`)).toHaveAttribute(
+        "aria-current",
+        "true",
+      ),
+    );
+    expect(scrolled.length + scrollTo.mock.calls.length).toBeGreaterThan(0);
+  });
+});
+
+describe("example menu", () => {
+  it("works with the keyboard alone", async () => {
+    const meta: MethodMeta = {
+      ...FIRST,
+      examples: [
+        { name: "Example one", description: "", inputs: { lower_bound: 3 } },
+        { name: "Example two", description: "", inputs: { lower_bound: 4 } },
+      ] as MethodMeta["examples"],
+    };
+    vi.spyOn(api, "getMethod").mockResolvedValue(meta);
+    renderApp();
+    const button = await screen.findByRole("button", { name: "Example" });
+    fireEvent.click(button);
+    const [one, two] = screen.getAllByRole("menuitem");
+    expect(one).toHaveFocus();
+    fireEvent.keyDown(one, { key: "ArrowDown" });
+    expect(two).toHaveFocus();
+    fireEvent.keyDown(two, { key: "ArrowDown" });
+    expect(one).toHaveFocus();
+    fireEvent.click(one);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(button).toHaveFocus();
+    fireEvent.click(button);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(button).toHaveFocus();
+  });
+});

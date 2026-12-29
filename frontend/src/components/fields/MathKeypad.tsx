@@ -89,7 +89,7 @@ export function MathKeypad({ variables = [], onAction }: MathKeypadProps) {
             aria-selected={tab === item.id}
             aria-controls="keypad-panel"
             onClick={() => setTab(item.id)}
-            className={`shrink-0 rounded-control min-h-9 px-2.5 text-xs font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ${
+            className={`shrink-0 rounded-control min-h-9 px-2.5 text-xs font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               tab === item.id
                 ? "bg-accent-solid text-on-accent shadow-sm"
                 : "text-ink-muted hover:bg-surface hover:text-ink"

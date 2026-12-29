@@ -12,7 +12,6 @@ import { ShortcutsSheet } from "./ShortcutsSheet";
 import { Sidebar } from "./Sidebar";
 import { useSidebarMode } from "../../hooks/useSidebarMode";
 import { useSidebarStore } from "../../store/sidebar";
-import { ui } from "../../utils/ui";
 
 /**
  * App shell: header + sidebar (desktop) / drawer (mobile) + routed content.
@@ -155,7 +154,7 @@ export function AppLayout() {
     >
       <a
         href="#main-content"
-        className={`sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-accent-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-accent focus:shadow-lg ${
+        className={`sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-control focus:bg-accent-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-accent ${
           focusMode ? "hidden" : ""
         }`}
       >
@@ -201,12 +200,9 @@ export function AppLayout() {
               }}
             >
               <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[color:var(--color-border)] px-4 py-3">
-                <div className="min-w-0">
-                  <p className={ui.sectionLabel}>Navigation</p>
-                  <p className="truncate text-sm font-semibold text-[color:var(--color-ink)]">
-                    Numerical Methods Solver
-                  </p>
-                </div>
+                <p className="min-w-0 truncate font-serif font-bold text-ink">
+                  Numerical Methods Solver
+                </p>
                 <button
                   ref={drawerCloseRef}
                   type="button"
