@@ -296,7 +296,8 @@ html[data-size="tv"] :focus-visible {
   display: flex;
 }
 
-.toolbar-actions > button {
+.toolbar-actions > button,
+.toolbar-actions > div > button:first-child {
   width: 100%;
   justify-content: flex-start;
 }
@@ -493,7 +494,8 @@ html[data-size="tv"] :focus-visible {
     box-shadow: none;
   }
 
-  .toolbar-actions > button {
+  .toolbar-actions > button,
+  .toolbar-actions > div > button:first-child {
     width: auto;
     justify-content: center;
   }
@@ -995,10 +997,8 @@ html[data-size="tv"] :focus-visible {
   text-align: right;
 }
 
-@media screen {
-  .folded-line {
-    display: none;
-  }
+:root:not([data-printing]) .folded-line {
+  display: none;
 }
 
 /* ---- Table ---- */
@@ -1061,41 +1061,154 @@ html[data-size="tv"] :focus-visible {
   }
 }
 
-/* The flowchart alone, as large as one page allows. */
-@media print {
-  :root[data-print="flowchart"] .paper section[data-section]:not([data-section="flowchart"]) {
+/* ---- Paper: `data-printing` lays the solution out as one column of A4 ---- */
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+:root[data-printing] {
+  color-scheme: light !important;
+
+  .method-page {
+    zoom: var(--paper-zoom);
+  }
+
+  /* Without its name, none of the wide layouts above apply. */
+  .workspace {
+    container: none;
+  }
+
+  .paper {
+    width: calc(180mm / var(--paper-zoom));
+    margin: 0;
+  }
+
+  .paper :is(.no-print, .screen-only),
+  .workspace-toolbar,
+  .problem-pane,
+  .workspace-divider {
     display: none !important;
+  }
+
+  .paper section[data-section] {
+    display: block;
+    padding-block: 0.75rem;
+  }
+
+  .paper section[data-section] > h2 {
+    position: static;
+    break-after: avoid;
+  }
+
+  .squared {
+    background-image: none;
+  }
+
+  .sheet {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .margin-number > span {
+    background: none;
+    color: var(--color-text);
+  }
+
+  .step-in {
+    animation: none;
+  }
+
+  .table-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .table-scroll :is(th, td) {
+    position: static;
+    padding: 0.2rem 0.4rem;
+  }
+
+  .table-scroll th {
+    white-space: normal;
+  }
+
+  .paper section[data-section="answer"] dl {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  /* A step stays whole where it can, and its title never stands alone. */
+  .paper [data-step],
+  .plot-frame,
+  .answer-box,
+  tr {
+    break-inside: avoid;
+  }
+
+  .paper summary,
+  .paper h3,
+  .paper header {
+    break-after: avoid;
+  }
+
+  .plot-frame {
+    border: 0;
+  }
+
+  .plot-frame,
+  .plot-box {
+    height: 26rem;
   }
 
   .flowchart {
     width: auto !important;
     max-width: 100%;
     height: auto !important;
-    max-height: 23cm;
+    max-height: calc(23cm / var(--paper-zoom));
   }
 
   .paper section[data-section="flowchart"] {
     break-inside: avoid;
   }
 
-  :root[data-print="flowchart"] .paper section[data-section="flowchart"] {
-    display: block !important;
+  [data-wrap] .katex {
+    white-space: normal;
+  }
+
+  .modebar-container {
+    display: none;
+  }
+
+  .paper pre {
+    border: 0;
+    padding-block: 0;
   }
 }
 
-@media print {
-  .squared,
-  .solution-sheet {
-    background-image: none;
+/* Theory, pseudocode and code come only with "Everything", or before a problem is solved. */
+:root[data-printing]:not([data-print="everything"]) .workspace[data-solved="true"] {
+  section:is([data-section="theory"], [data-section="pseudocode"], [data-section="code"]) {
+    display: none;
   }
+}
 
-  .sheet {
-    box-shadow: none;
+:root[data-printing]:not([data-print="flowchart"]) .workspace[data-solved="false"] {
+  section:is([data-section="answer"], [data-section="steps"], [data-section="table"], [data-section="graph"]) {
+    display: none;
   }
+}
 
-  .margin-line::before,
-  .solution-sheet::before {
-    background-color: #999999;
+/* The flowchart alone, as large as one page allows. */
+:root[data-printing][data-print="flowchart"] {
+  .print-problem,
+  .paper section[data-section]:not([data-section="flowchart"]) {
+    display: none !important;
   }
 }
 

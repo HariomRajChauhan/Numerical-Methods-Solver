@@ -61,8 +61,11 @@ function changedValues(step: Step, previous?: Step): string[] {
 }
 
 function numericTokens(step: Step): string[] {
-  const latex = step.latex.replace(/_\{[^}]*\}/g, "");
-  const matches = latex.match(/-?\d+(?:\.\d+)?/g) ?? [];
+  // A power of ten belongs to its number: `7.63 \times 10^{-6}` is one value, 7.63e-6.
+  const latex = step.latex
+    .replace(/_\{[^}]*\}/g, "")
+    .replace(/(\d)\s*\\(?:times|cdot)\s*10\^(?:\{\s*(-?\d+)\s*\}|(\d))/g, "$1e$2$3");
+  const matches = latex.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g) ?? [];
   return matches.filter((token) => {
     if (token.includes(".") || token.startsWith("-")) return true;
     return Math.abs(Number(token)) > 100;
@@ -172,7 +175,7 @@ export function StepsPanel({
       )}
 
       {given.length > 0 && (
-        <div className="mb-6">
+        <div className="screen-only mb-6">
           <h3 className="font-serif text-lg font-bold text-ink">Given</h3>
           <GivenList items={given} className="mt-1 text-base" />
         </div>
@@ -339,7 +342,7 @@ const StepItem = memo(function StepItem({
 /** The table row of a step in small form, so the working and the table can be compared. */
 function LinkedRow({ table, row }: { table: DataTable; row: number }) {
   return (
-    <dl className="plain flex w-fit max-w-full flex-wrap gap-x-5 gap-y-1 rounded-control border border-line px-3 py-1.5 text-2xs">
+    <dl className="screen-only plain flex w-fit max-w-full flex-wrap gap-x-5 gap-y-1 rounded-control border border-line px-3 py-1.5 text-2xs">
       {table.rows[row].map((cell, column) => {
         const value = cellNumber(cell);
         const parts = value === null ? null : formatTableNumber(value, columnFormat(table, column));

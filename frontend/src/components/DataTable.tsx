@@ -21,6 +21,7 @@ import { LatexView } from "./LatexView";
 import { NumberText } from "./NumberText";
 import { Icon } from "./ui/Icon";
 import { EdgeShadows } from "./ui/ScrollBox";
+import { usePrinting } from "../utils/print";
 
 interface DataTableProps {
   table: DataTableType;
@@ -69,6 +70,7 @@ export function DataTable({
   linkedRows,
 }: DataTableProps) {
   const [showAll, setShowAll] = useState(false);
+  const printing = usePrinting();
   const csv = useMemo(() => tableToCsv(table, precision), [table, precision]);
   const names = useMemo(() => tableNames(table), [table]);
   const columns = useMemo(() => {
@@ -91,7 +93,10 @@ export function DataTable({
 
   const total = table.rows.length;
   const hidden =
-    total > MAX_ROWS && !showAll && !(activeRow !== undefined && isHidden(activeRow, total));
+    total > MAX_ROWS &&
+    !showAll &&
+    !printing &&
+    !(activeRow !== undefined && isHidden(activeRow, total));
 
   // Bring the row of the chosen step into view inside the table, not the page.
   useEffect(() => {
@@ -186,7 +191,7 @@ export function DataTable({
                     {bar && value !== null && (
                       <span
                         aria-hidden="true"
-                        className="ml-1 inline-block h-2.5 w-16 align-middle"
+                        className="screen-only ml-1 inline-block h-2.5 w-16 align-middle"
                       >
                         <span
                           className="block h-full bg-[color:var(--error-bar)]"
@@ -245,7 +250,9 @@ export function DataTable({
               answer.{" "}
             </>
           )}
-          {bars && "The bars show the error on a logarithmic scale."}
+          {bars && (
+            <span className="screen-only">The bars show the error on a logarithmic scale.</span>
+          )}
           {marked && "An asterisk marks the entries that are used."}
           {boundary.shown && "The shaded cells are the given boundary and starting values."}
         </p>
@@ -274,7 +281,7 @@ export function DataTable({
                     <ColumnName name={name} />
                     {format.powers && <span className={`inline-block ${POWER_WIDTH}`} />}
                     {marks && <span className="inline-block w-3" />}
-                    {bar && <span className="ml-1 inline-block w-16" />}
+                    {bar && <span className="screen-only ml-1 inline-block w-16" />}
                   </th>
                 ))}
               </tr>

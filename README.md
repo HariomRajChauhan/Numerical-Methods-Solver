@@ -61,7 +61,7 @@ one test file — no router or UI changes.
 ├── frontend/
 │   ├── src/
 │   │   ├── api/client.ts   # the only module that knows the backend URL
-│   │   ├── components/     # schema-driven form fields, panels, tabs, export buttons
+│   │   ├── components/     # schema-driven form fields, solution sections, export buttons
 │   │   ├── pages/          # Home, Chapter, MethodSolver, About, NotFound
 │   │   ├── store/          # zustand stores (catalog, solver, theme)
 │   │   ├── hooks/, utils/, types/
@@ -429,7 +429,9 @@ readable, and the API returns `409 method_unavailable` if a solve is attempted.
 
 ## Design system
 
-- **Themes**: Utility Light (default), Academic Paper, Developer Dark, plus System. Controlled by `:root[data-theme]`, persisted in `localStorage` (`nms-theme`).
+The full guide is `frontend/docs/design.md`.
+
+- **Themes**: Light (default), Paper, Dark, plus System. Controlled by `:root[data-theme]`, persisted in `localStorage` (`nms-theme`).
 - **Tokens**: Centralized in `frontend/src/design/tokens.css` (colors, spacing 4px scale, radii, borders, motion, type). Components use token CSS variables.
-- **Typography**: Inter for UI, JetBrains Mono for code/numbers (tabular-nums), Source Serif 4 for Academic Paper headings/prose. All three are self-hosted; the Source Serif 4 files are the unmodified official Adobe WOFF2 releases (URLs, SHA-256 hashes and OFL texts in `docs/audit-evidence/` and `frontend/licenses/`). No remote font host is contacted.
+- **Typography**: Atkinson Hyperlegible Next for the interface, Atkinson Hyperlegible Mono for numbers and code, Andada Pro for headings and prose. All are self-hosted under the SIL Open Font License (texts in `frontend/licenses/`). No remote font host is contacted.
 - **Adding a theme**: Add a `[data-theme="..."]` block in `tokens.css` with the semantic color set, update `ThemeMode` in `frontend/src/store/theme.ts`, and extend the theme toggle/cycle as needed.

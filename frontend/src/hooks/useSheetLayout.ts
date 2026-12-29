@@ -13,6 +13,11 @@ const READING_LINE = 96;
 /** The page moves in several steps while a device turns. Until then the place is kept. */
 const SETTLE_MS = 300;
 
+/** Printing lays the page out for paper and puts it back itself. */
+function isPrinting(): boolean {
+  return document.documentElement.dataset.printing === "true";
+}
+
 function stickyBottom(root: HTMLElement): number {
   const parts = root.querySelectorAll<HTMLElement>(".workspace-toolbar, .section-index, .index-list");
   let bottom = 0;
@@ -53,7 +58,7 @@ export function useSheetLayout(
 
     function read(): void {
       frame = 0;
-      if (!root) return;
+      if (!root || isPrinting()) return;
       const line = stickyBottom(root) + READING_LINE;
       const above = (element: Element): boolean => {
         const box = element.getBoundingClientRect();
@@ -102,13 +107,13 @@ export function useSheetLayout(
      * only the height, and then the browser itself brings the field into view.
      */
     function handleWindow(): void {
-      if (window.innerWidth === windowWidth) return;
+      if (isPrinting() || window.innerWidth === windowWidth) return;
       windowWidth = window.innerWidth;
       settle();
     }
 
     function handleResize(): void {
-      if (!root) return;
+      if (!root || isPrinting()) return;
       setLayout(sheetLayout(remWidth(root)));
       if (Math.abs(root.clientWidth - width) < 1) return;
       width = root.clientWidth;

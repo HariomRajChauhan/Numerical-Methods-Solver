@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { SECTIONS, type OpenEvidence, type SectionId } from "./sections";
+import { usePrinting } from "../../utils/print";
 
 interface SectionProps {
   id: SectionId;
@@ -37,6 +38,7 @@ export function Section({ id, detail, half, children }: SectionProps) {
 export function WhenNear({ reserve, children }: { reserve: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
+  const printing = usePrinting();
 
   useEffect(() => {
     const element = ref.current;
@@ -53,7 +55,7 @@ export function WhenNear({ reserve, children }: { reserve: boolean; children: Re
 
   return (
     <div ref={ref} className={reserve ? "plot-reserve" : undefined}>
-      {near && children}
+      {(near || printing) && children}
     </div>
   );
 }

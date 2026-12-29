@@ -18,6 +18,7 @@ import { applyHighlight, type PlotHighlight } from "../utils/plotHighlight";
 import { ui } from "../utils/ui";
 import { FullScreen } from "./ui/FullScreen";
 import { Icon } from "./ui/Icon";
+import { usePrinting } from "../utils/print";
 
 // Plotly is heavy (~1 MB gzip); keep it out of the initial bundle.
 const Plot = lazy(() => import("react-plotly.js"));
@@ -64,11 +65,24 @@ interface PlotCanvasProps {
   label: string;
 }
 
+/** The size of a printed graph in rem, which fills the width of A4 between its margins. */
+const PRINT_SIZE = { width: 44, height: 26 };
+
 /** The drawing itself, always exactly as large as the box around it. */
 function PlotCanvas({ plot, highlight, zoom, interactive, label }: PlotCanvasProps) {
   const theme = useResolvedTheme();
+  const printing = usePrinting();
   const boxRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0, scale: 1 });
+  const [screenSize, setSize] = useState({ width: 0, height: 0, scale: 1 });
+  const size = useMemo(() => {
+    if (!printing) return screenSize;
+    const rem = screenSize.scale * 16;
+    return {
+      width: PRINT_SIZE.width * rem,
+      height: PRINT_SIZE.height * rem,
+      scale: screenSize.scale,
+    };
+  }, [printing, screenSize]);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -91,9 +105,10 @@ function PlotCanvas({ plot, highlight, zoom, interactive, label }: PlotCanvasPro
   // Both builders read the colour tokens of the active theme from the page, so
   // they depend on the theme itself: light and paper differ but are both "not dark".
   const figure = useMemo(() => {
-    const dark = theme === "dark";
-    const traces = themePlotTraces(plot.traces, dark, size.scale);
-    const layout = buildPlotLayout(plot, dark, size.height, size.scale);
+    const dark = theme === "dark" && !printing;
+    const colours = printing ? PRINT_THEME : undefined;
+    const traces = themePlotTraces(plot.traces, dark, size.scale, colours);
+    const layout = buildPlotLayout(plot, dark, size.height, size.scale, colours);
     layout.width = size.width;
     layout.autosize = false;
     // The title stands above the graph as text. Zoom survives a change of iteration.
@@ -101,9 +116,9 @@ function PlotCanvas({ plot, highlight, zoom, interactive, label }: PlotCanvasPro
     layout.uirevision = "keep";
     layout.dragmode = interactive ? "pan" : false;
     return highlight
-      ? applyHighlight(traces, layout, highlight, resolvePlotTheme(dark).accent, size.scale)
+      ? applyHighlight(traces, layout, highlight, (colours ?? resolvePlotTheme(dark)).accent, size.scale)
       : { traces, layout };
-  }, [plot, theme, size, highlight, interactive]);
+  }, [plot, theme, size, highlight, interactive, printing]);
 
   const config = useMemo(() => ({ ...PLOT_CONFIG, scrollZoom: zoom }), [zoom]);
   const loading = <p className="p-4 text-ink-muted">Loading the graph…</p>;

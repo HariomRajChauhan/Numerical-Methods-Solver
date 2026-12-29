@@ -76,7 +76,6 @@ body {
 h1,
 h2,
 .font-serif,
-.font-serif-heading,
 .prose {
   font-family: var(--font-serif);
   /* The tabular figures of this font also widen its spaces. */
@@ -198,10 +197,6 @@ h2,
   animation: fade-up var(--duration-base) var(--ease-standard) both;
 }
 
-.animate-fade-in {
-  animation: fade-in var(--duration-fast) ease both;
-}
-
 .animate-slide-in {
   animation: slide-in var(--duration-base) var(--ease-standard) both;
 }
@@ -213,11 +208,6 @@ h2,
 .animate-toast-out {
   animation: toast-out var(--duration-fast) var(--ease-standard) both;
 }
-
-.stagger-1 { animation-delay: 60ms; }
-.stagger-2 { animation-delay: 120ms; }
-.stagger-3 { animation-delay: 180ms; }
-.stagger-4 { animation-delay: 240ms; }
 
 .skeleton-shimmer {
   position: relative;
@@ -285,40 +275,65 @@ h2,
   }
 }
 
+/* Black on white, whatever the theme is. Only the margin line stays grey. */
 @media print {
   :root,
-  :root[data-theme="paper"],
-  :root[data-theme="light"],
-  :root[data-theme="dark"] {
+  :root[data-theme] {
+    color-scheme: light !important;
+    --margin-line: #999999;
     --color-canvas: #FFFFFF;
     --color-surface: #FFFFFF;
     --color-surface-2: #FFFFFF;
-    --color-border: #E5E7EB;
-    --color-ink: #111111;
+    --color-surface-muted: #FFFFFF;
+    --color-accent-soft: #FFFFFF;
+    --color-border: #BBBBBB;
+    --color-border-strong: #666666;
+    --color-line: #BBBBBB;
+    --color-line-strong: #666666;
+    --color-text: #000000;
+    --color-text-muted: #333333;
+    --color-text-subtle: #444444;
+    --color-ink: #000000;
     --color-ink-muted: #333333;
+    --color-ink-subtle: #444444;
+    --color-accent: #000000;
+    --color-accent-text: #000000;
+    --color-success: #000000;
+    --color-warning: #000000;
+    --color-danger: #000000;
+    --digit-set: #000000;
+    --digit-open: #444444;
+    --error-bar: #888888;
   }
+
+  body * {
+    print-color-adjust: exact;
+  }
+
+  html,
   body {
-    font-family: var(--font-serif);
     background: #FFFFFF !important;
-    color: #111111 !important;
+    color: #000000 !important;
   }
+
+  .print-only {
+    display: block;
+  }
+
   .site-header,
   .site-sidebar,
+  .site-footer,
   .sidebar-open-handle,
   nav,
-  [role="navigation"],
-  button[aria-label="Search"],
   .no-print {
     display: none !important;
   }
+
   main,
   #main-content {
     width: 100% !important;
     max-width: 100% !important;
-    padding: 0 !important;
     margin: 0 !important;
-  }
-  a[href]::after {
-    content: "";
+    padding: 0 !important;
   }
 }

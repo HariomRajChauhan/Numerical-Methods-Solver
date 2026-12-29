@@ -30,11 +30,9 @@
   --radius-pill: 9999px;
 
   /* Borders */
-  --border-1: 1px;
 
   /* Shadows (e1, e2, e3) */
   --shadow-e1: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-e2: 0 4px 12px rgba(16, 24, 40, 0.08);
   --shadow-e3: 0 12px 32px rgba(16, 24, 40, 0.14);
   --shadow-popover: 0 12px 32px rgba(16, 24, 40, 0.14);
   --shadow-focus: 0 0 0 2px var(--color-focus-ring);
@@ -58,8 +56,6 @@
   --text-3xl--line-height: 1.15;
   --text-4xl: 3rem; /* main answer */
   --text-4xl--line-height: 1.1;
-  --text-display: 2.25rem;
-  --text-display--line-height: 1.2;
 
   /* Motion */
   --duration-fast: 120ms;
@@ -69,8 +65,6 @@
   /* Z-index */
   --z-header: 40;
   --z-sidebar: 40;
-  --z-flyout: 50;
-  --z-overlay: 30;
   --z-popover: 60;
   --z-palette: 70;
 }
@@ -90,7 +84,6 @@
   --color-surface-2: var(--color-surface-2);
   --color-surface-3: var(--color-surface-3);
   --color-surface-muted: var(--color-surface-muted);
-  --color-surface-raised: var(--color-surface-raised);
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
   --color-line: var(--color-line);
@@ -106,32 +99,22 @@
   --color-on-accent: var(--color-on-accent);
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-text: var(--color-accent-text);
-  --color-accent-500: var(--color-accent-500);
-  --color-accent-600: var(--color-accent-600);
-  --color-accent-300: var(--color-accent-300);
   --color-accent-solid: var(--color-accent-solid);
   --color-accent-solid-hover: var(--color-accent-solid-hover);
-  --color-accent-soft-line: var(--color-accent-soft-line);
   --color-success: var(--color-success);
-  --color-success-soft: var(--color-success-soft);
   --color-warning: var(--color-warning);
   --color-warning-soft: var(--color-warning-soft);
   --color-danger: var(--color-danger);
   --color-danger-soft: var(--color-danger-soft);
   --color-info: var(--color-info);
-  --color-info-soft: var(--color-info-soft);
 
   --radius-control: var(--radius-control);
-  --radius-card: var(--radius-card);
   --radius-panel: var(--radius-panel);
 
-  --shadow-card: var(--shadow-card);
   --shadow-popover: var(--shadow-popover);
   --shadow-accent: var(--shadow-accent);
   --shadow-focus: var(--shadow-focus);
 
-  --text-body: var(--text-body);
-  --text-title: var(--text-title);
   --text-heading: var(--text-heading);
 }
 
@@ -276,38 +259,22 @@
   --color-line: var(--color-border);
   --color-line-strong: var(--color-border-strong);
   --color-surface-muted: var(--color-surface-2);
-  --color-surface-raised: var(--color-surface);
   --color-ink: var(--color-text);
   --color-ink-muted: var(--color-text-muted);
   --color-ink-subtle: var(--color-text-subtle);
-  --color-accent-500: var(--color-accent);
   --color-accent-hover: var(--color-accent-solid-hover);
-  --color-accent-600: var(--color-accent-hover);
-  --color-accent-300: color-mix(in oklab, var(--color-accent) 55%, transparent);
   --color-accent-text: var(--color-accent);
   --color-danger: var(--color-error);
   --color-focus-ring: var(--color-accent);
   --digit-set: var(--color-accent);
   --digit-open: var(--color-text-subtle);
-  --brand-gradient: var(--color-accent-solid);
-  --color-success-soft: color-mix(in oklab, var(--color-success) 16%, transparent);
   --color-warning-soft: color-mix(in oklab, var(--color-warning) 16%, transparent);
   --color-danger-soft: color-mix(in oklab, var(--color-error) 16%, transparent);
-  --color-info-soft: color-mix(in oklab, var(--color-info) 16%, transparent);
-  --color-accent-soft-line: color-mix(in oklab, var(--color-accent) 30%, transparent);
-  --shadow-card: var(--shadow-e1);
   --shadow-popover: var(--shadow-e3);
   --shadow-focus: 0 0 0 2px var(--color-focus-ring);
   --shadow-accent: none;
   --radius-control: var(--radius-1);
-  --radius-card: var(--radius-2);
   --radius-panel: var(--radius-3);
-  --duration-slow: 180ms;
-  --ease-emphasized: var(--ease-standard);
-  --text-body: var(--text-sm);
-  --text-body--line-height: var(--text-sm--line-height);
-  --text-title: var(--text-base);
-  --text-title--line-height: var(--text-base--line-height);
   --text-heading: var(--text-lg);
   --text-heading--line-height: var(--text-lg--line-height);
 }

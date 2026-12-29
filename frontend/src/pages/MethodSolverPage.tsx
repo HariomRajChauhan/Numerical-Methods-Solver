@@ -24,7 +24,6 @@ import { PlotPanel } from "../components/PlotPanel";
 import { AnswerBox, ResultPanel } from "../components/ResultPanel";
 import { StepsPanel } from "../components/StepsPanel";
 import { TheoryPanel } from "../components/TheoryPanel";
-import { BrandMark } from "../components/ui/BrandMark";
 import { ErrorState } from "../components/ui/ErrorState";
 import { Icon } from "../components/ui/Icon";
 import { ResizeDivider } from "../components/workspace/ResizeDivider";
@@ -388,18 +387,20 @@ export function MethodSolverPage() {
 
   return (
     <div className="method-page">
-      <div className="print-only method-print-header mb-6">
-        <div className="flex items-start gap-4 border-b-2 border-black pb-4">
-          <BrandMark className="h-12 w-12" iconSize={24} />
-          <div className="min-w-0 flex-1">
-            <p className="text-[9pt]">Numerical Methods Solver</p>
-            <p className="mt-0.5 text-[20pt] font-bold leading-tight">{meta.name}</p>
-            <p className="mt-1 text-[9pt]">
-              Chapter {meta.chapter_number}, {meta.chapter_title}
-            </p>
+      <div className="print-only method-print-header">
+        <p className="flex justify-between gap-4 text-sm">
+          <span>
+            Chapter {meta.chapter_number}, {meta.chapter_title}
+          </span>
+          <span>Printed {printedOn}</span>
+        </p>
+        <p className="font-serif text-2xl font-bold">{meta.name}</p>
+        {response && (
+          <div className="print-problem mt-4">
+            <p className="mb-1 font-serif text-xl font-bold">Problem</p>
+            <GivenList items={given} />
           </div>
-          <p className="shrink-0 text-right text-[8pt]">Printed {printedOn}</p>
-        </div>
+        )}
       </div>
 
       <div className="no-print">
@@ -437,7 +438,7 @@ export function MethodSolverPage() {
         </header>
       </div>
 
-      <div ref={workspaceRef} className="workspace">
+      <div ref={workspaceRef} data-solved={response !== undefined} className="workspace">
         <div className="workspace-flow">
           <WorkspaceToolbar
             formId="method-form"

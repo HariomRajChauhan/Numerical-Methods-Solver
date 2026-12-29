@@ -53,7 +53,7 @@ export function givenItems(meta: MethodMeta, inputs: Record<string, unknown>): G
       return [{ ...base, kind: "text", value: pairs.map((pair) => `(${pair})`).join(", ") }];
     }
     const option = field.options.find((item) => item.value === value);
-    return [{ ...base, kind: "text", value: option?.label ?? listText(value) }];
+    return [{ ...base, kind: "text", value: option?.label ?? listText(value).trim().replace(/\s*\n\s*/g, ", ") }];
   });
 }
 

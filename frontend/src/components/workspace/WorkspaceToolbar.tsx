@@ -1,5 +1,6 @@
 import {
   type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
   type RefObject,
   useCallback,
   useEffect,
@@ -15,6 +16,7 @@ import { ui } from "../../utils/ui";
 import { CopyButton } from "../CopyButton";
 import { ExportButtons } from "../ExportButtons";
 import { Icon } from "../ui/Icon";
+import { printPage } from "../../utils/print";
 
 interface WorkspaceToolbarProps {
   formId: string;
@@ -138,16 +140,15 @@ export function WorkspaceToolbar({
             <>
               <CopyButton text={solutionText} label="Copy" className="!text-sm" />
               <ExportButtons methodId={methodId} inputs={inputs} compact />
-              <button
-                type="button"
-                onClick={() => window.print()}
-                title="Print or save as PDF"
-                aria-label="Print solution"
-                className={ui.btnQuiet}
+              <ToolbarMenu
+                label="What to print"
+                items={PRINT_CHOICES}
+                buttonClass={ui.btnQuiet}
+                menuClass="!left-auto right-0 w-64 max-w-[calc(100vw-2rem)]"
               >
                 <Icon name="printer" size={14} />
                 Print
-              </button>
+              </ToolbarMenu>
             </>
           )}
         </div>
@@ -181,19 +182,36 @@ function useDismiss(
   }, [ref, open, close]);
 }
 
-interface ExampleMenuProps {
-  examples: MethodExample[];
-  onLoadExample: (inputs: MethodExample["inputs"]) => void;
-  disabled?: boolean;
+interface MenuItem {
+  name: string;
+  description?: string;
+  onSelect: () => void;
 }
 
-function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuProps) {
+interface ToolbarMenuProps {
+  /** The name of the list, for screen readers. */
+  label: string;
+  items: MenuItem[];
+  buttonClass: string;
+  className?: string;
+  menuClass: string;
+  children: ReactNode;
+}
+
+/** A button with a short list of choices. The list takes the focus and follows the arrow keys. */
+function ToolbarMenu({
+  label,
+  items,
+  buttonClass,
+  className = "",
+  menuClass,
+  children,
+}: ToolbarMenuProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismiss(containerRef, open, close);
 
-  // A menu takes the focus when it opens.
   useEffect(() => {
     if (open) containerRef.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
   }, [open]);
@@ -203,19 +221,78 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
       setOpen(false);
       return;
     }
-    const items = [...event.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]")];
-    const index = items.indexOf(document.activeElement as HTMLElement);
+    const entries = [...event.currentTarget.querySelectorAll<HTMLElement>("[role=menuitem]")];
+    const index = entries.indexOf(document.activeElement as HTMLElement);
     const next = {
-      ArrowDown: (index + 1) % items.length,
-      ArrowUp: (index - 1 + items.length) % items.length,
+      ArrowDown: (index + 1) % entries.length,
+      ArrowUp: (index - 1 + entries.length) % entries.length,
       Home: 0,
-      End: items.length - 1,
+      End: entries.length - 1,
     }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    items[next].focus();
+    entries[next].focus();
   }
 
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={(event) => {
+          // On phones this button is inside the "More" list, which a press would close.
+          event.stopPropagation();
+          setOpen((value) => !value);
+        }}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={buttonClass}
+      >
+        {children}
+        <Icon
+          name="chevronDown"
+          size={13}
+          className={`transition duration-150 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          aria-label={label}
+          onKeyDown={handleMenuKey}
+          className={`toolbar-menu z-50 rounded-control border border-line-strong bg-surface p-1.5 shadow-popover ${menuClass}`}
+        >
+          {items.map((item) => (
+            <button
+              key={item.name}
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              onClick={() => {
+                containerRef.current?.querySelector("button")?.focus();
+                setOpen(false);
+                item.onSelect();
+              }}
+              className="block w-full rounded-control px-2.5 py-2 text-left text-sm text-ink transition duration-150 hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+            >
+              <span className="font-medium">{item.name}</span>
+              {item.description && (
+                <span className="mt-0.5 block text-2xs text-ink-muted">{item.description}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface ExampleMenuProps {
+  examples: MethodExample[];
+  onLoadExample: (inputs: MethodExample["inputs"]) => void;
+  disabled?: boolean;
+}
+
+function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuProps) {
   if (examples.length === 0 || disabled) {
     return (
       <button
@@ -230,60 +307,37 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
   }
 
   return (
-    <div ref={containerRef} className="toolbar-example relative">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className={ui.btn}
-      >
-        Example
-        <Icon
-          name="chevronDown"
-          size={13}
-          className={`transition duration-150 ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          aria-label="Worked examples"
-          onKeyDown={handleMenuKey}
-          className="toolbar-menu z-50 w-80 max-w-[calc(100vw-2rem)] rounded-control border border-line-strong bg-surface p-1.5 shadow-popover"
-        >
-          {examples.map((example) => (
-            <button
-              key={example.name}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              onClick={() => {
-                containerRef.current?.querySelector("button")?.focus();
-                onLoadExample(example.inputs);
-                setOpen(false);
-                toast({
-                  tone: "info",
-                  title: "Example loaded",
-                  message: example.name,
-                  duration: 3200,
-                });
-              }}
-              className="block w-full rounded-control px-2.5 py-2 text-left text-sm text-ink transition duration-150 hover:bg-surface-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
-            >
-              <span className="font-medium">{example.name}</span>
-              {example.description && (
-                <span className="mt-0.5 block text-2xs text-ink-muted">
-                  {example.description}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <ToolbarMenu
+      label="Worked examples"
+      className="toolbar-example"
+      buttonClass={ui.btn}
+      menuClass="w-80 max-w-[calc(100vw-2rem)]"
+      items={examples.map(({ name, description, inputs }) => ({
+        name,
+        description,
+        onSelect: () => {
+          onLoadExample(inputs);
+          toast({ tone: "info", title: "Example loaded", message: name, duration: 3200 });
+        },
+      }))}
+    >
+      Example
+    </ToolbarMenu>
   );
 }
+
+const PRINT_CHOICES: MenuItem[] = [
+  {
+    name: "Solution",
+    description: "Problem, answer, steps, tables, graph and flowchart",
+    onSelect: () => void printPage("solution"),
+  },
+  {
+    name: "Everything",
+    description: "The solution with the theory, pseudocode and code",
+    onSelect: () => void printPage("everything"),
+  },
+];
 
 interface ShareButtonProps {
   title: string;

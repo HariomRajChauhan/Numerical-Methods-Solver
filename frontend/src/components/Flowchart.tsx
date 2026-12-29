@@ -188,7 +188,7 @@ export function Flowchart({ title, blocks }: FlowchartProps) {
           <Icon name="download" size={13} />
           Save as PNG
         </button>
-        <button type="button" onClick={() => printPage("flowchart")} className={ui.btnGhost}>
+        <button type="button" onClick={() => void printPage("flowchart")} className={ui.btnGhost}>
           <Icon name="printer" size={13} />
           Print
         </button>
