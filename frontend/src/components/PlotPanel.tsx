@@ -16,6 +16,7 @@ import type { PlotPayload } from "../types/api";
 import { slugify } from "../utils/download";
 import { applyHighlight, type PlotHighlight } from "../utils/plotHighlight";
 import { ui } from "../utils/ui";
+import { FullScreen } from "./ui/FullScreen";
 import { Icon } from "./ui/Icon";
 
 // Plotly is heavy (~1 MB gzip); keep it out of the initial bundle.
@@ -134,13 +135,7 @@ export function PlotPanel({ plot, title = "Graph", highlight, slider }: PlotPane
   const touch = useTouch();
   const [interacting, setInteracting] = useState(false);
   const [full, setFull] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const name = plotTitle(plot);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (full && dialog && !dialog.open) dialog.showModal?.();
-  }, [full]);
 
   if (plot.traces.length === 0) {
     return <p className="text-ink-muted">This result has no graph.</p>;
@@ -213,24 +208,12 @@ export function PlotPanel({ plot, title = "Graph", highlight, slider }: PlotPane
       {slider}
 
       {full && (
-        <dialog
-          ref={dialogRef}
-          aria-label={label}
-          onClose={() => setFull(false)}
-          className="plot-dialog"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-serif text-xl font-bold text-ink">{name || title}</h2>
-            <button type="button" onClick={() => dialogRef.current?.close()} className={ui.btn}>
-              <Icon name="close" size={15} />
-              Close
-            </button>
-          </div>
+        <FullScreen title={name || title} label={label} onClose={() => setFull(false)}>
           <div className="min-h-0 flex-1">
             <PlotCanvas plot={plot} highlight={highlight} zoom interactive label={label} />
           </div>
           {slider}
-        </dialog>
+        </FullScreen>
       )}
     </div>
   );

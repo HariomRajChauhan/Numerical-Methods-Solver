@@ -15,6 +15,7 @@ import { CodePanel } from "../components/CodePanel";
 import { ConnectionNotice } from "../components/ConnectionNotice";
 import { DataTable } from "../components/DataTable";
 import { ErrorAlert } from "../components/ErrorAlert";
+import { Flowchart } from "../components/Flowchart";
 import { GivenList } from "../components/GivenList";
 import { LoadingSkeleton } from "../components/LoadingSkeleton";
 import { MethodForm } from "../components/MethodForm";
@@ -39,6 +40,7 @@ import {
   type SectionId,
 } from "../components/workspace/sections";
 import { WorkspaceToolbar } from "../components/workspace/WorkspaceToolbar";
+import { FLOWCHARTS } from "../content/flowcharts";
 import { useMethodMeta } from "../hooks/useMethodMeta";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useSheetLayout } from "../hooks/useSheetLayout";
@@ -652,16 +654,20 @@ export function MethodSolverPage() {
                   </Section>
 
                   <Section id="flowchart" half={half("flowchart")}>
-                    <div className="space-y-3">
-                      <p>The flowchart for this method is not ready yet.</p>
-                      <button
-                        type="button"
-                        onClick={() => openSection("pseudocode")}
-                        className={ui.btn}
-                      >
-                        Read the pseudocode
-                      </button>
-                    </div>
+                    {FLOWCHARTS[meta.id] ? (
+                      <Flowchart title={meta.name} blocks={FLOWCHARTS[meta.id]} />
+                    ) : (
+                      <div className="space-y-3">
+                        <p>The flowchart for this method is not ready yet.</p>
+                        <button
+                          type="button"
+                          onClick={() => openSection("pseudocode")}
+                          className={ui.btn}
+                        >
+                          Read the pseudocode
+                        </button>
+                      </div>
+                    )}
                   </Section>
 
                   <Section id="theory" half={half("theory")}>
