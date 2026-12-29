@@ -15,7 +15,6 @@ import { printPage } from "../utils/print";
 import { svgToPng } from "../utils/svgPicture";
 import { ui } from "../utils/ui";
 import { FullScreen } from "./ui/FullScreen";
-import { Icon } from "./ui/Icon";
 import { ScrollBox } from "./ui/ScrollBox";
 
 function outline({ kind, x, y, width, height }: FlowShape): string {
@@ -181,15 +180,12 @@ export function Flowchart({ title, blocks }: FlowchartProps) {
     <div>
       <div className="no-print -mx-2.5 mb-2 flex flex-wrap items-center">
         <button type="button" onClick={() => setFull(true)} className={ui.btnGhost}>
-          <Icon name="expand" size={13} />
           Full screen
         </button>
         <button type="button" onClick={() => void savePicture()} className={ui.btnGhost}>
-          <Icon name="download" size={13} />
           Save as PNG
         </button>
         <button type="button" onClick={() => void printPage("flowchart")} className={ui.btnGhost}>
-          <Icon name="printer" size={13} />
           Print
         </button>
       </div>

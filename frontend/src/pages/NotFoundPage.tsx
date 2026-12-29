@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 
-import { Icon } from "../components/ui/Icon";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { openSearch } from "../utils/openSearch";
 import { ui } from "../utils/ui";
@@ -23,7 +22,6 @@ export function NotFoundPage({ message = "There is no page at this address." }: 
             Home
           </Link>
           <button type="button" onClick={openSearch} className={`${ui.btn} min-h-11`}>
-            <Icon name="search" size={16} />
             Search
           </button>
         </div>

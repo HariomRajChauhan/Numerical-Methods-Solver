@@ -5,6 +5,8 @@ import { searchMethods, useCatalogStore } from "../../store/catalog";
 import { ui } from "../../utils/ui";
 import { Icon } from "../ui/Icon";
 
+const SEARCH_KEYS = /Mac|iP(?:hone|ad|od)/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
+
 /**
  * Global method search with a command-palette feel: click, ⌘K / Ctrl-K or “/”
  * to focus, arrow keys to move, Enter to open and Esc to dismiss.
@@ -136,8 +138,8 @@ export function SearchBar() {
           className={`${ui.input} !py-2 pl-10 pr-10 sm:pr-16 [&::-webkit-search-cancel-button]:hidden`}
         />
         {trimmed === "" ? (
-          <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center gap-0.5 rounded-control border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-2xs font-semibold text-ink-muted sm:flex">
-            ⌘K
+          <kbd className="search-keys pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center gap-0.5 rounded-control border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-2xs font-semibold text-ink-muted sm:flex">
+            {SEARCH_KEYS}
           </kbd>
         ) : (
           <button

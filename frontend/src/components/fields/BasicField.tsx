@@ -74,7 +74,7 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
 
   if (field.type === "text" && field.rows) {
     return (
-      <FieldWrapper field={field} error={error}>
+      <FieldWrapper action={<KeypadToggle open={keypad.show} onToggle={keypad.toggle} />} field={field} error={error}>
         <textarea
           ref={textareaRef}
           id={field.key}
@@ -87,9 +87,6 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
           aria-describedby={field.help ? `${field.key}-help` : undefined}
           className={`${ui.input} font-mono ${error ? ui.inputError : ""}`}
         />
-        <div className="mt-1">
-          <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
-        </div>
         {keypad.show && (
           <MathKeypad variables={keypadVariables} onAction={keypad.handleAction} />
         )}
@@ -98,7 +95,7 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
   }
 
   return (
-    <FieldWrapper field={field} error={error}>
+    <FieldWrapper action={<KeypadToggle open={keypad.show} onToggle={keypad.toggle} />} field={field} error={error}>
       <input
         ref={inputRef}
         id={field.key}
@@ -110,9 +107,6 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
         aria-describedby={field.help ? `${field.key}-help` : undefined}
         className={`${ui.input} ${error ? ui.inputError : ""}`}
       />
-      <div className="mt-1">
-        <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
-      </div>
       {keypad.show && (
         <MathKeypad variables={keypadVariables} onAction={keypad.handleAction} />
       )}

@@ -38,7 +38,7 @@ export function FunctionField({ field, value, onChange, error, variables }: Func
   const preview = useExpressionLatex(text);
 
   return (
-    <FieldWrapper
+    <FieldWrapper action={<KeypadToggle open={keypad.show} onToggle={keypad.toggle} />}
       field={field}
       error={error}
       preview={
@@ -72,9 +72,6 @@ export function FunctionField({ field, value, onChange, error, variables }: Func
         aria-describedby={field.help ? `${field.key}-help` : undefined}
         className={`${ui.input} font-mono ${error ? ui.inputError : ""}`}
       />
-      <div className="mt-1">
-        <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
-      </div>
       {keypad.show && (
         <MathKeypad variables={keypadVariables} onAction={keypad.handleAction} />
       )}

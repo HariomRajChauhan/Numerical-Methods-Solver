@@ -31,10 +31,19 @@ export function ConnectionStatus() {
   const copy = COPY[status];
   const busy = status === "checking" || status === "waking";
 
+  // Nothing to say while everything works, except to a screen reader after a change.
+  if (status === "ready") {
+    return (
+      <span role="status" aria-live="polite" className="sr-only">
+        {copy.description}
+      </span>
+    );
+  }
+
   return (
     <div
       title={copy.description}
-      className={`${status === "ready" ? "hidden sm:flex" : "flex"} h-8 items-center gap-1.5 rounded-control border px-2 transition-colors duration-150 ${copy.className}`}
+      className={`flex h-8 items-center gap-1.5 rounded-control border px-2 transition-colors duration-150 ${copy.className}`}
     >
       <span
         role="status"
@@ -44,17 +53,10 @@ export function ConnectionStatus() {
       >
         {busy ? (
           <Icon name="loader" size={12} className="shrink-0 animate-spin" aria-hidden="true" />
-        ) : status === "ready" ? (
-          <Icon name="check" size={12} className="shrink-0" aria-hidden="true" />
         ) : (
           <Icon name="alert" size={12} className="shrink-0" aria-hidden="true" />
         )}
-        <span
-          aria-hidden="true"
-          className={`text-2xs font-medium ${
-            status === "ready" ? "hidden lg:inline" : "hidden sm:inline"
-          }`}
-        >
+        <span aria-hidden="true" className="hidden text-2xs font-medium sm:inline">
           {copy.label}
         </span>
         <span className="sr-only">{copy.description}</span>

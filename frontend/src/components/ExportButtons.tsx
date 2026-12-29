@@ -71,7 +71,6 @@ export function ExportButtons({ methodId, inputs, compact = false }: ExportButto
     <div className={compact ? "contents" : "flex flex-wrap items-center gap-1.5"}>
       {!compact && (
         <span className="hidden items-center gap-1 text-2xs font-medium text-ink-muted sm:inline-flex">
-          <Icon name="download" size={13} />
           Export
         </span>
       )}
@@ -84,11 +83,7 @@ export function ExportButtons({ methodId, inputs, compact = false }: ExportButto
           aria-label={`Download ${format.toUpperCase()} report`}
           className={compact ? ui.btnQuiet : ui.btn}
         >
-          <Icon
-            name={busy === format ? "loader" : "file"}
-            size={13}
-            className={busy === format ? "animate-spin" : undefined}
-          />
+          {busy === format && <Icon name="loader" size={13} className="animate-spin" />}
           {format.toUpperCase()}
         </button>
       ))}

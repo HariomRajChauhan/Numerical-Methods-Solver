@@ -207,7 +207,7 @@ interface KeypadToggleProps {
 /** Show/hide button for the keypad (state is shared across all fields). */
 export function KeypadToggle({ open, onToggle }: KeypadToggleProps) {
   return (
-    <button type="button" onClick={onToggle} aria-expanded={open} className={ui.btnGhost}>
+    <button type="button" onClick={onToggle} aria-expanded={open} className={`${ui.btnGhost} keypad-toggle -mr-2.5 !min-h-0 !py-0`}>
       {open ? "Hide keypad" : "Keypad"}
     </button>
   );

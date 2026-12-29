@@ -6,7 +6,7 @@ export const ui = {
   btnQuiet:
     "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent",
   btnGhost:
-    "inline-flex min-h-10 items-center gap-1.5 rounded-control px-2.5 py-1.5 text-xs font-medium text-[color:var(--color-ink-muted)] transition duration-150 hover:bg-[color:var(--color-surface-2)] hover:text-[color:var(--color-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex min-h-10 items-center gap-1.5 rounded-control px-2.5 py-1.5 text-sm text-ink-muted underline decoration-line-strong underline-offset-4 transition hover:text-ink hover:decoration-current focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50",
   input:
     "w-full min-h-10 rounded-control border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface)] px-3.5 py-2.5 text-sm text-[color:var(--color-ink)] transition duration-150 placeholder:text-[color:var(--color-ink-muted)] focus:border-[color:var(--color-accent)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-focus-ring)]",
   inputError: "border-[color:var(--color-error)] focus:border-[color:var(--color-error)] focus:ring-[color:var(--color-error)]",

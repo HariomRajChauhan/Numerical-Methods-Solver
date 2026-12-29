@@ -19,7 +19,6 @@ import { ColumnName } from "./ColumnName";
 import { CopyButton } from "./CopyButton";
 import { LatexView } from "./LatexView";
 import { NumberText } from "./NumberText";
-import { Icon } from "./ui/Icon";
 import { EdgeShadows } from "./ui/ScrollBox";
 import { usePrinting } from "../utils/print";
 
@@ -236,7 +235,6 @@ export function DataTable({
             }}
             className={ui.btnGhost}
           >
-            <Icon name="download" size={13} />
             Download CSV
           </button>
         </div>

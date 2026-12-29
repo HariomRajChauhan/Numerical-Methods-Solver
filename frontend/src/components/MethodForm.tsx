@@ -1,7 +1,7 @@
 import { type ReactElement, useState } from "react";
 
 import { ApiError } from "../api/client";
-import type { InputField, MethodExample, MethodMeta } from "../types/api";
+import type { InputField, MethodMeta } from "../types/api";
 import { ui } from "../utils/ui";
 import { validateInputs } from "../utils/validation";
 import { ErrorAlert } from "./ErrorAlert";
@@ -20,7 +20,6 @@ interface MethodFormProps {
   onChange: (key: string, value: unknown) => void;
   onSubmit: () => void;
   onClear: () => void;
-  onLoadExample: (inputs: MethodExample["inputs"]) => void;
   /** Called when validation fails, before the first bad field gets focus. */
   onInvalid?: () => void;
   /** Let a sticky workspace toolbar own the primary action. */
@@ -141,44 +140,38 @@ export function MethodForm({
   onChange,
   onSubmit,
   onClear,
-  onLoadExample,
   onInvalid,
   showSubmit = true,
   formId = "method-form",
 }: MethodFormProps) {
   const busy = status === "loading";
   const variables = methodVariables(meta, inputs);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [found, setFound] = useState<{ errors: Record<string, string>; inputs: typeof inputs }>({
+    errors: {},
+    inputs,
+  });
+  // A message goes when its value changes, also when an example replaces all of them.
+  const fieldErrors = Object.fromEntries(
+    Object.entries(found.errors).filter(
+      ([key, message]) => message && found.inputs[key] === inputs[key],
+    ),
+  );
   const errorCount = Object.keys(fieldErrors).length;
-
-  function clearFieldError(key: string): void {
-    setFieldErrors((current) => {
-      if (!current[key]) return current;
-      const next = { ...current };
-      delete next[key];
-      return next;
-    });
-  }
 
   function handleChange(key: string, value: unknown): void {
     onChange(key, value);
-    clearFieldError(key);
-  }
-
-  function handleLoadExample(exampleInputs: MethodExample["inputs"]): void {
-    setFieldErrors({});
-    onLoadExample(exampleInputs);
+    setFound({ ...found, errors: { ...fieldErrors, [key]: "" } });
   }
 
   function handleClear(): void {
-    setFieldErrors({});
+    setFound({ errors: {}, inputs });
     onClear();
   }
 
   function submit(): void {
     if (busy) return;
     const next = validateInputs(meta, inputs);
-    setFieldErrors(next);
+    setFound({ errors: next, inputs });
     if (Object.keys(next).length > 0) {
       onInvalid?.();
       const firstKey = meta.input_schema.find((field) => next[field.key])?.key;
@@ -227,30 +220,6 @@ export function MethodForm({
             </span>{" "}
             The solver needs valid inputs before it can run.
           </p>
-        </div>
-      )}
-
-      {meta.examples.length > 0 && (
-        <div>
-          <label htmlFor="example-select" className={ui.label}>
-            Worked examples
-          </label>
-          <select
-            id="example-select"
-            value=""
-            onChange={(event) => {
-              const example = meta.examples.find((item) => item.name === event.target.value);
-              if (example) handleLoadExample(example.inputs);
-            }}
-            className={`${ui.input} mt-1.5`}
-          >
-            <option value="">Choose an example</option>
-            {meta.examples.map((example) => (
-              <option key={example.name} value={example.name}>
-                {example.name}
-              </option>
-            ))}
-          </select>
         </div>
       )}
 

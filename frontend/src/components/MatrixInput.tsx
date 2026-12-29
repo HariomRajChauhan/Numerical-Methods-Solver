@@ -226,7 +226,7 @@ export function MatrixInput({ field, value, onChange, error, rightSide }: Matrix
       <p className={ui.help}>
         {matrix.length} × {width} matrix. Use the arrow keys or Enter to move between cells.
       </p>
-      <div className="mt-1">
+      <div className="-ml-2.5 mt-1">
         <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
       </div>
       {keypad.show && <NumericKeypad onAction={keypad.handleAction} />}

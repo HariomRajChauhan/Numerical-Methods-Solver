@@ -162,7 +162,6 @@ export function StepsPanel({
           className={ui.btnGhost}
           aria-label={allOpen ? "Collapse all steps" : "Expand all steps"}
         >
-          <Icon name={allOpen ? "chevronUp" : "chevronDown"} size={13} />
           {allOpen ? "Collapse all" : "Expand all"}
         </button>
         <CopyButton text={asText} label="Copy all steps" />
@@ -301,7 +300,7 @@ const StepItem = memo(function StepItem({
                 if (ok) toast({ tone: "success", title: `Step ${number} copied`, duration: 2000 });
               });
             }}
-            className="step-copy no-print shrink-0 rounded-control p-1.5 text-ink-subtle transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="step-tool step-copy no-print shrink-0 rounded-control p-1.5 text-ink-subtle transition hover:bg-surface-2 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             aria-label={`Copy step ${number}`}
             title="Copy step"
           >
@@ -310,7 +309,7 @@ const StepItem = memo(function StepItem({
           <Icon
             name="chevronDown"
             size={15}
-            className="no-print shrink-0 text-ink-subtle transition group-open:rotate-180"
+            className="step-tool no-print shrink-0 text-ink-subtle transition group-open:rotate-180"
           />
         </summary>
         <div className="mt-1.5 space-y-2">

@@ -13,7 +13,7 @@ describe("ShortcutsSheet", () => {
     render(<ShortcutsSheet open onClose={vi.fn()} />);
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveAttribute("aria-modal", "true");
-    expect(screen.getByRole("heading", { name: /work faster with shortcuts/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^keyboard shortcuts$/i })).toBeInTheDocument();
     expect(screen.getByText(/solve from an input field/i)).toBeInTheDocument();
     expect(screen.getByText(/go to answer, steps, table, graph/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /close keyboard shortcuts/i })).toHaveFocus();

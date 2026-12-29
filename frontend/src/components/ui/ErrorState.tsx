@@ -41,7 +41,6 @@ export function ErrorState({
       )}
       {onRetry && (
         <button type="button" onClick={onRetry} className={`${ui.btn} mt-3`}>
-          <Icon name="refresh" size={14} />
           {retryLabel}
         </button>
       )}

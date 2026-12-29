@@ -293,8 +293,11 @@ describe("shell", () => {
     expect(useSidebarStore.getState().focusMode).toBe(true);
   });
 
-  it("opens the search from the sidebar button", async () => {
+  it("opens the search from the button in the drawer", async () => {
     renderApp("/");
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    fireEvent.click(screen.getByRole("button", { name: /toggle navigation menu/i }));
+    vi.unstubAllGlobals();
     fireEvent.click(screen.getByRole("button", { name: /search methods/i }));
     await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
   });

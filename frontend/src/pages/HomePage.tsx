@@ -1,27 +1,20 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { type FormEvent, type ReactNode, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { LatexView } from "../components/LatexView";
 import { LoadingSkeleton } from "../components/LoadingSkeleton";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
-import { Icon } from "../components/ui/Icon";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { selectChapterMethods, useCatalogStore } from "../store/catalog";
 import { useSidebarStore } from "../store/sidebar";
 import type { MethodMeta } from "../types/api";
-import { chapterVisual } from "../utils/chapters";
-import { openSearch } from "../utils/openSearch";
+import { chapterProblem } from "../utils/chapters";
 import { SHARE_STATE_PARAM, encodeShareState } from "../utils/shareState";
 import { ui } from "../utils/ui";
 
 /** The first worked example of the Bisection Method, with the solver's own values. */
-const EXAMPLE = {
-  method: "bisection",
-  inputs: { function: "x^3 - x - 1", a: 1, b: 2, tolerance: 1e-6, max_iterations: 50 },
-  tab: "answer",
-};
-const EXAMPLE_URL = `/methods/${EXAMPLE.method}?${SHARE_STATE_PARAM}=${encodeShareState(EXAMPLE)}`;
+const EXAMPLE = { function: "x^3 - x - 1", a: "1", b: "2" };
 
 const EXAMPLE_STEPS = [
   {
@@ -36,54 +29,217 @@ const EXAMPLE_STEPS = [
   },
 ];
 
-/** Home: one solved example, then every method by the kind of problem it solves. */
+/** Home: the contents page of the notebook, then one problem to try. */
 export function HomePage() {
   usePageTitle();
 
   return (
-    <div className="@container space-y-10">
-      <OpeningSheet />
-      <OwnMethods />
-      <MethodIndex />
+    <div className="@container space-y-6">
+      <Contents />
+      <Example />
     </div>
   );
 }
 
-function OpeningSheet() {
+/** Every method in the order of the course, under the kind of problem its chapter solves. */
+function Contents() {
+  return (
+    <section id="chapters" className="page-sheet sheet squared margin-line">
+      <div className="margin-content pb-8 pt-7">
+        <h1 className="text-2xl font-bold text-ink @[40rem]:text-3xl">Numerical Methods</h1>
+        <p className="reading mt-2 text-ink-muted">
+          For ENSH 252 at IOE, Tribhuvan University. Pick a method, type your problem, and read every
+          step of the working.
+        </p>
+        <OwnMethods />
+        <ChapterList />
+      </div>
+    </section>
+  );
+}
+
+/** Recent and favourite methods, once the student has any. */
+function OwnMethods() {
   const methods = useCatalogStore((state) => state.methods);
+  const recent = useSidebarStore((state) => state.recent);
+  const favorites = useSidebarStore((state) => state.favorites);
+  const find = (ids: string[]): MethodMeta[] =>
+    ids.flatMap((id) => methods.find((method) => method.id === id) ?? []);
+  const groups = [
+    { title: "Favorites", items: find(favorites) },
+    { title: "Recent", items: find(recent) },
+  ].filter(({ items }) => items.length > 0);
+  if (groups.length === 0) return null;
 
   return (
-    <section className="page-sheet sheet squared">
-      <div className="grid @[56rem]:grid-cols-2 @[56rem]:grid-rows-[auto_1fr] @[88rem]:grid-cols-[1.2fr_1fr_1fr] @[88rem]:grid-rows-none">
-        <div className="px-5 py-8 @[56rem]:px-10">
-          <h1 className="max-w-[20ch] text-2xl font-bold text-ink @[40rem]:text-3xl @[88rem]:text-4xl">
-            Numerical methods, solved step by step
-          </h1>
-          <p className="reading mt-4 text-ink-muted">
-            Enter your problem and read the answer, every step of the working, the table and the
-            graph.
-          </p>
-          <p className="mt-6 text-lg text-ink">
-            <LatexView latex="f(x) = x^3 - x - 1" /> on <LatexView latex="[1,\,2]" />
-          </p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Link to={EXAMPLE_URL} className={`${ui.btnPrimary} min-h-11`}>
-              Open this example
-            </Link>
-            <button
-              type="button"
-              onClick={openSearch}
-              className={`${ui.btn} min-h-11`}
-            >
-              <Icon name="search" size={16} />
-              {methods.length > 0 ? `Search ${methods.length} methods` : "Search methods"}
-            </button>
+    <dl className="mt-4">
+      {groups.map(({ title, items }) => (
+        <div key={title} className="flex flex-wrap items-baseline gap-x-5">
+          <dt className="text-sm font-bold text-ink">{title}</dt>
+          {items.map((method) => (
+            <dd key={method.id}>
+              <MethodLink method={method} />
+            </dd>
+          ))}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function MethodLink({ method }: { method: MethodMeta }) {
+  return (
+    <Link
+      to={`/methods/${method.id}`}
+      className="inline-flex min-h-11 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-current sm:min-h-8"
+    >
+      {method.name.replace(/(?<!'s) Method$/, "")}
+    </Link>
+  );
+}
+
+function ChapterList() {
+  const chapters = useCatalogStore((state) => state.chapters);
+  const methods = useCatalogStore((state) => state.methods);
+  const status = useCatalogStore((state) => state.status);
+  const error = useCatalogStore((state) => state.error);
+  const load = useCatalogStore((state) => state.load);
+
+  if (status === "loading" || status === "idle") {
+    return <LoadingSkeleton lines={8} className="mt-8 max-w-3xl" />;
+  }
+  if (status === "error" && error) {
+    return (
+      <ErrorState
+        title="The methods could not load"
+        error={error}
+        onRetry={() => void load(true)}
+        retryLabel="Try again"
+        className="mt-8"
+      />
+    );
+  }
+  if (chapters.length === 0) {
+    return (
+      <EmptyState
+        title="No chapters yet"
+        description="The list of methods is empty. Load it again to get the latest one."
+        action={
+          <button type="button" onClick={() => void load(true)} className={ui.btn}>
+            Load again
+          </button>
+        }
+      />
+    );
+  }
+
+  return (
+    <ol className="mt-6">
+      {chapters.map((chapter) => (
+        <li
+          key={chapter.id}
+          className="relative grid gap-x-10 gap-y-1 border-t border-line-strong py-4 @[56rem]:grid-cols-[15rem_1fr]"
+        >
+          <span
+            aria-hidden="true"
+            className="margin-number pt-4 font-serif text-lg font-bold leading-7 text-accent"
+          >
+            {chapter.number}
+          </span>
+          <div>
+            <h2 className="text-lg font-bold leading-7">
+              <Link
+                to={`/chapters/${chapter.id}`}
+                className="touch-link text-ink underline-offset-4 hover:underline"
+              >
+                {chapter.title}
+              </Link>
+            </h2>
+            <p className="text-ink">
+              <LatexView latex={chapterProblem(chapter.id)} />
+            </p>
+          </div>
+          <ul className="gap-x-8 @[40rem]:columns-[19rem]">
+            {selectChapterMethods(methods, chapter.id).map((method) => (
+              <li key={method.id} className="break-inside-avoid">
+                <MethodLink method={method} />
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A real problem in the real style. The three values can be changed before it is opened. */
+function Example() {
+  const navigate = useNavigate();
+  const [problem, setProblem] = useState(EXAMPLE);
+
+  function solve(event: FormEvent): void {
+    event.preventDefault();
+    const number = (text: string): number | string =>
+      text.trim() === "" || Number.isNaN(Number(text)) ? text : Number(text);
+    const state = encodeShareState({
+      method: "bisection",
+      inputs: {
+        function: problem.function,
+        a: number(problem.a),
+        b: number(problem.b),
+        tolerance: 1e-6,
+        max_iterations: 50,
+      },
+      tab: "answer",
+    });
+    void navigate(`/methods/bisection?${SHARE_STATE_PARAM}=${state}`);
+  }
+
+  const field = (key: keyof typeof EXAMPLE, name: string, width: string): ReactNode => (
+    <input
+      type="text"
+      aria-label={name}
+      spellCheck={false}
+      autoComplete="off"
+      value={problem[key]}
+      onChange={(event) => setProblem({ ...problem, [key]: event.target.value })}
+      className={`${ui.input} ${width} !w-auto min-w-0 font-mono`}
+    />
+  );
+
+  return (
+    <section aria-labelledby="example-heading" className="page-sheet sheet squared">
+      <div className="grid @[56rem]:grid-cols-2">
+        <div className="px-5 py-7 @[56rem]:px-10">
+          <h2 id="example-heading" className="text-xl font-bold text-ink">
+            Find where a curve crosses zero
+          </h2>
+          <form onSubmit={solve} className="mt-4 space-y-3">
+            <p className="flex items-center gap-3">
+              <LatexView latex="f(x) =" />
+              {field("function", "Function f(x)", "max-w-64 flex-1")}
+            </p>
+            <p className="flex flex-wrap items-center gap-3">
+              between
+              {field("a", "Lower bound a", "max-w-20")}
+              and
+              {field("b", "Upper bound b", "max-w-20")}
+              <button type="submit" className={`${ui.btnPrimary} min-h-11`}>
+                Solve
+              </button>
+            </p>
+          </form>
+          <div className="mt-6">
+            <ExampleGraph />
           </div>
         </div>
 
-        <div className="margin-line relative @[56rem]:row-span-2 @[88rem]:row-span-1">
-          <div className="margin-content py-8">
-            <ol className="space-y-5">
+        <div className="margin-line relative">
+          <div className="margin-content py-7">
+            <p className="reading text-ink-muted">
+              Bisection on <LatexView latex="x^3 - x - 1" /> begins like this:
+            </p>
+            <ol className="mt-4 space-y-5">
               {EXAMPLE_STEPS.map((step, index) => (
                 <li key={index} className="relative">
                   <span
@@ -92,9 +248,7 @@ function OpeningSheet() {
                   >
                     {index + 1}
                   </span>
-                  <h2 className="font-serif text-lg font-bold text-ink">
-                    Iteration {index + 1}
-                  </h2>
+                  <h3 className="font-serif text-lg font-bold text-ink">Iteration {index + 1}</h3>
                   <div className="working mt-1">
                     <LatexView latex={step.latex} display />
                   </div>
@@ -102,16 +256,11 @@ function OpeningSheet() {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 text-sm text-ink-muted">After 20 iterations</p>
-            <p className="answer-box mt-2 text-2xl font-bold text-ink">
-              <span className="font-serif">Root = </span>
-              <span className="font-mono">1.324718</span>
+            <p className="reading mt-5 text-ink-muted">and ends after 20 iterations:</p>
+            <p className="answer-box mt-2 font-serif text-2xl font-bold text-ink">
+              Root = <span className="figures">1.324718</span>
             </p>
           </div>
-        </div>
-
-        <div className="px-5 pb-8 @[56rem]:col-start-1 @[56rem]:px-10 @[88rem]:col-start-auto @[88rem]:pt-10">
-          <ExampleGraph />
         </div>
       </div>
     </section>
@@ -180,114 +329,5 @@ function ExampleGraph() {
         1.324718
       </text>
     </svg>
-  );
-}
-
-/** Recent and favourite methods, once the student has any. */
-function OwnMethods() {
-  const methods = useCatalogStore((state) => state.methods);
-  const recent = useSidebarStore((state) => state.recent);
-  const favorites = useSidebarStore((state) => state.favorites);
-  const find = (ids: string[]): MethodMeta[] =>
-    ids.flatMap((id) => methods.find((method) => method.id === id) ?? []);
-  const groups = [
-    { title: "Favorites", items: find(favorites) },
-    { title: "Recent", items: find(recent) },
-  ].filter(({ items }) => items.length > 0);
-  if (groups.length === 0) return null;
-
-  return (
-    <section aria-label="Your methods" className="grid gap-6 @[56rem]:grid-cols-2">
-      {groups.map(({ title, items }) => (
-        <div key={title}>
-          <h2 className="text-xl font-bold text-ink">{title}</h2>
-          <MethodLinks methods={items} />
-        </div>
-      ))}
-    </section>
-  );
-}
-
-function MethodLinks({ methods }: { methods: MethodMeta[] }) {
-  return (
-    <ul className="mt-1 flex flex-wrap gap-x-5">
-      {methods.map((method) => (
-        <li key={method.id}>
-          <Link
-            to={`/methods/${method.id}`}
-            className="inline-flex min-h-11 items-center text-accent underline decoration-transparent underline-offset-4 transition hover:decoration-current sm:min-h-8"
-          >
-            {method.name.replace(/ Method$/, "")}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Every method, under the kind of problem its chapter solves. */
-function MethodIndex() {
-  const chapters = useCatalogStore((state) => state.chapters);
-  const methods = useCatalogStore((state) => state.methods);
-  const status = useCatalogStore((state) => state.status);
-  const error = useCatalogStore((state) => state.error);
-  const load = useCatalogStore((state) => state.load);
-
-  let content: ReactNode;
-  if (status === "loading" || status === "idle") {
-    content = <LoadingSkeleton lines={8} className="max-w-3xl" />;
-  } else if (status === "error" && error) {
-    content = (
-      <ErrorState
-        title="The methods could not load"
-        error={error}
-        onRetry={() => void load(true)}
-        retryLabel="Try again"
-      />
-    );
-  } else if (chapters.length === 0) {
-    content = (
-      <EmptyState
-        title="No chapters yet"
-        description="The list of methods is empty. Load it again to get the latest one."
-        action={
-          <button type="button" onClick={() => void load(true)} className={ui.btn}>
-            <Icon name="refresh" size={14} />
-            Load again
-          </button>
-        }
-      />
-    );
-  } else {
-    content = (
-      <div className="grid gap-x-12 gap-y-8 @[40rem]:grid-cols-2 @[88rem]:grid-cols-3">
-        {chapters.map((chapter) => (
-          <section key={chapter.id} className="border-t-2 border-line-strong pt-3">
-            <p className="flex min-h-10 items-center text-xl text-ink">
-              <LatexView latex={chapterVisual(chapter.id).problem} />
-            </p>
-            <h3 className="mt-1 flex items-baseline justify-between gap-3 text-lg font-bold">
-              <Link
-                to={`/chapters/${chapter.id}`}
-                className="touch-link text-ink underline-offset-4 hover:underline"
-              >
-                {chapter.title}
-              </Link>
-              <span className="shrink-0 text-sm font-normal text-ink-muted">
-                {chapter.method_count} methods
-              </span>
-            </h3>
-            <MethodLinks methods={selectChapterMethods(methods, chapter.id)} />
-          </section>
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <section id="chapters" className="scroll-mt-24">
-      <h2 className="mb-5 text-2xl font-bold text-ink">What do you need to solve?</h2>
-      {content}
-    </section>
   );
 }

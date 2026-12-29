@@ -17,7 +17,6 @@ import { slugify } from "../utils/download";
 import { applyHighlight, type PlotHighlight } from "../utils/plotHighlight";
 import { ui } from "../utils/ui";
 import { FullScreen } from "./ui/FullScreen";
-import { Icon } from "./ui/Icon";
 import { usePrinting } from "../utils/print";
 
 // Plotly is heavy (~1 MB gzip); keep it out of the initial bundle.
@@ -201,11 +200,9 @@ export function PlotPanel({ plot, title = "Graph", highlight, slider }: PlotPane
             </button>
           )}
           <button type="button" onClick={() => setFull(true)} className={ui.btnGhost}>
-            <Icon name="expand" size={13} />
             Full screen
           </button>
           <button type="button" onClick={() => void savePicture()} className={ui.btnGhost}>
-            <Icon name="download" size={13} />
             Save as PNG
           </button>
         </div>

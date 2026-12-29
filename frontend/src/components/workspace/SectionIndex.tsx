@@ -5,6 +5,8 @@ import { EVIDENCE, isEvidenceId, SECTIONS, type EvidenceId, type SectionId } fro
 interface SectionIndexProps {
   isCurrent: (id: SectionId) => boolean;
   counts: Partial<Record<SectionId, number>>;
+  /** False for a section that has nothing to show before the problem is solved. */
+  isShown?: (id: SectionId) => boolean;
   onOpen: (id: SectionId) => void;
 }
 
@@ -35,10 +37,10 @@ function IndexLink({
   );
 }
 
-/** The names of the eight sections, as paper tabs that stick out from the sheet. */
-export function SectionIndex({ isCurrent, counts, onOpen }: SectionIndexProps) {
+/** The names of the sections, as paper tabs that stick out from the sheet. */
+export function SectionIndex({ isCurrent, counts, isShown = () => true, onOpen }: SectionIndexProps) {
   const navRef = useRef<HTMLElement>(null);
-  const ids = Object.keys(SECTIONS) as SectionId[];
+  const ids = (Object.keys(SECTIONS) as SectionId[]).filter(isShown);
   const current = ids.filter(isCurrent).join();
 
   // On a phone the index is one row that scrolls sideways.
@@ -51,7 +53,7 @@ export function SectionIndex({ isCurrent, counts, onOpen }: SectionIndexProps) {
 
   return (
     <nav ref={navRef} aria-label="Sections of the solution" className="section-index no-print">
-      {[ids.filter((id) => !isEvidenceId(id)), EVIDENCE].map((group, index) => (
+      {[ids.filter((id) => !isEvidenceId(id)), EVIDENCE.filter(isShown)].map((group, index) => (
         <ul key={index} className={`index-list ${index === 1 ? "index-evidence" : ""}`}>
           {group.map((id) => (
             <li key={id} className="shrink-0">
@@ -68,16 +70,18 @@ export function SectionIndex({ isCurrent, counts, onOpen }: SectionIndexProps) {
 export function LowerIndex({
   selected,
   upper,
+  isShown,
   onOpen,
 }: {
   selected: EvidenceId;
   upper: EvidenceId;
+  isShown: (id: SectionId) => boolean;
   onOpen: (id: EvidenceId) => void;
 }) {
   return (
     <nav aria-label="Lower half of the evidence sheet" className="lower-index no-print">
       <ul className="index-list">
-        {EVIDENCE.filter((id) => id !== upper).map((id) => (
+        {EVIDENCE.filter((id) => id !== upper && isShown(id)).map((id) => (
           <li key={id} className="shrink-0">
             <IndexLink id={id} current={id === selected} onOpen={() => onOpen(id)} />
           </li>

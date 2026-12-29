@@ -3,7 +3,6 @@ import { useState } from "react";
 import { toast } from "../store/toast";
 import { copyText } from "../utils/download";
 import { ui } from "../utils/ui";
-import { Icon } from "./ui/Icon";
 
 interface CopyButtonProps {
   text: string;
@@ -26,7 +25,6 @@ export function CopyButton({ text, label = "Copy", className = "" }: CopyButtonP
       return;
     }
     setCopied(true);
-    toast({ tone: "success", title: "Copied to clipboard", duration: 2600 });
     window.setTimeout(() => setCopied(false), 1500);
   }
 
@@ -37,7 +35,6 @@ export function CopyButton({ text, label = "Copy", className = "" }: CopyButtonP
       className={`${ui.btnGhost} ${className}`}
       aria-live="polite"
     >
-      <Icon name={copied ? "check" : "copy"} size={13} />
       {copied ? "Copied" : label}
     </button>
   );

@@ -44,6 +44,21 @@ describe("section index", () => {
     expect(onOpen).toHaveBeenCalledWith("flowchart");
   });
 
+  it("leaves out sections that have nothing to show yet", () => {
+    render(
+      <SectionIndex
+        isCurrent={(id: SectionId) => id === "answer"}
+        counts={{}}
+        isShown={(id: SectionId) => id === "answer" || id === "theory"}
+        onOpen={vi.fn()}
+      />,
+    );
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "Answer",
+      "Theory",
+    ]);
+  });
+
   it("keeps Alt 1 to 7 and adds Alt 8 for the flowchart", () => {
     expect(
       [1, 2, 3, 4, 5, 6, 7, 8, 9].map((number) => sectionForKey(`Digit${number}`)),

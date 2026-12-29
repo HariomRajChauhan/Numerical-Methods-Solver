@@ -10,7 +10,7 @@ import { ScrollBox } from "../components/ui/ScrollBox";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { selectChapter, selectChapterMethods, useCatalogStore } from "../store/catalog";
 import type { ChapterInfo, MethodMeta } from "../types/api";
-import { chapterVisual } from "../utils/chapters";
+import { chapterProblem } from "../utils/chapters";
 import { ui } from "../utils/ui";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -55,7 +55,6 @@ export function ChapterPage() {
           retryLabel="Try again"
         />
         <Link to="/" className={`${ui.btnQuiet} mt-4`}>
-          <Icon name="arrowLeft" size={14} />
           Back to Home
         </Link>
       </div>
@@ -65,7 +64,6 @@ export function ChapterPage() {
   if (!chapter) return <NotFoundPage message="That chapter does not exist." />;
 
   const index = chapters.findIndex((item) => item.id === chapter.id);
-  const { problem, text } = chapterVisual(chapter.id);
 
   return (
     <div className="@container">
@@ -93,10 +91,10 @@ export function ChapterPage() {
 
       <Sheet>
         <header>
-          <p className={`font-semibold ${text}`}>Chapter {chapter.number}</p>
+          <p className="font-semibold text-accent">Chapter {chapter.number}</p>
           <h1 className="text-2xl font-bold text-ink lg:text-3xl">{chapter.title}</h1>
           <p className="mt-3 text-xl text-ink">
-            <LatexView latex={problem} />
+            <LatexView latex={chapterProblem(chapter.id)} />
           </p>
           <p className="reading mt-3">{chapter.description}</p>
         </header>
@@ -113,7 +111,7 @@ export function ChapterPage() {
             }
           />
         ) : (
-          <ol className="mt-2 grid gap-x-14 @[72rem]:grid-cols-2">
+          <ol className="mt-2">
             {chapterMethods.map((method, position) => (
               <MethodEntry key={method.id} method={method} number={position + 1} />
             ))}
@@ -141,55 +139,56 @@ function Sheet({ children }: { children: ReactNode }) {
 }
 
 const LINK = "inline-flex min-h-11 items-center text-accent underline underline-offset-4 sm:min-h-8";
+const QUIET_LINK =
+  "inline-flex min-h-11 items-center text-ink-muted underline-offset-4 hover:text-ink hover:underline sm:min-h-8";
 
+/** A method as the course notes would list it: what it is on the left, its formula on the right. */
 function MethodEntry({ method, number }: { method: MethodMeta; number: number }) {
   const page = `/methods/${method.id}`;
   const formula = method.formulas[0];
   return (
-    <li className="relative border-t border-line py-5">
+    <li className="relative grid items-center gap-x-12 gap-y-2 border-t border-line-strong py-5 @[60rem]:grid-cols-2">
       <span
         aria-hidden="true"
-        className="margin-number pt-5 text-sm font-bold leading-7 text-accent @[72rem]:hidden"
+        className="margin-number pt-5 text-sm font-bold leading-7 text-accent"
       >
         {number}
       </span>
-      <h3 className="font-serif text-lg font-bold">
-        <span aria-hidden="true" className="mr-2 hidden text-accent @[72rem]:inline">
-          {number}.
-        </span>
-        <Link to={page} className="text-ink underline-offset-4 hover:underline">
-          {method.name}
-        </Link>
-      </h3>
-      <p className="reading mt-1">{method.summary}</p>
+      <div>
+        <h3 className="font-serif text-lg font-bold">
+          <Link
+            to={page}
+            className="touch-link text-ink underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-current"
+          >
+            {method.name}
+          </Link>
+          {method.status !== "available" && (
+            <span className="ml-3 font-sans text-sm font-normal text-ink-muted">Coming soon</span>
+          )}
+        </h3>
+        <p className="reading mt-1">{method.summary}</p>
+        <p className="mt-1 flex flex-wrap gap-x-5 text-sm">
+          <Link
+            to={`${page}#section-theory`}
+            aria-label={`Theory of ${method.name}`}
+            className={QUIET_LINK}
+          >
+            Theory
+          </Link>
+          <Link
+            to={`${page}#section-flowchart`}
+            aria-label={`Flowchart of ${method.name}`}
+            className={QUIET_LINK}
+          >
+            Flowchart
+          </Link>
+        </p>
+      </div>
       {formula && (
-        <ScrollBox label={`Formula: ${formula.label}`} className="working mt-2">
+        <ScrollBox label={`Formula: ${formula.label}`} className="working min-w-0">
           <LatexView latex={formula.latex} display />
         </ScrollBox>
       )}
-      <p className="mt-2 flex flex-wrap gap-x-6">
-        {method.status === "available" ? (
-          <Link to={page} aria-label={`Solve with ${method.name}`} className={`touch-link ${LINK} font-bold`}>
-            Solve
-          </Link>
-        ) : (
-          <span className="inline-flex items-center text-ink-muted">Coming soon</span>
-        )}
-        <Link
-          to={`${page}#section-theory`}
-          aria-label={`Theory of ${method.name}`}
-          className={LINK}
-        >
-          Theory
-        </Link>
-        <Link
-          to={`${page}#section-flowchart`}
-          aria-label={`Flowchart of ${method.name}`}
-          className={LINK}
-        >
-          Flowchart
-        </Link>
-      </p>
     </li>
   );
 }

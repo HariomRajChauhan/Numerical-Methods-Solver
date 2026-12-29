@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { MethodForm } from "../components/MethodForm";
+import { WorkspaceToolbar } from "../components/workspace/WorkspaceToolbar";
 import type { MethodMeta } from "../types/api";
 
 /** A bisection-shaped schema — copied from GET /api/methods/bisection. */
@@ -111,7 +112,6 @@ function renderForm(overrides: Partial<Parameters<typeof MethodForm>[0]> = {}) {
     onChange: vi.fn(),
     onSubmit: vi.fn(),
     onClear: vi.fn(),
-    onLoadExample: vi.fn(),
     ...overrides,
   };
   render(<MethodForm {...props} />);
@@ -135,8 +135,41 @@ describe("MethodForm (schema-driven)", () => {
   });
 
   it("lists examples from the metadata", () => {
-    renderForm();
-    expect(screen.getByRole("option", { name: /Cubic: x³ - x - 1/ })).toBeInTheDocument();
+    const onLoadExample = vi.fn();
+    render(
+      <WorkspaceToolbar
+        formId="method-form"
+        busy={false}
+        canSolve
+        backendStatus="ready"
+        methodId={BISECTION.id}
+        methodName={BISECTION.name}
+        shareUrl=""
+        solutionText=""
+        inputs={{}}
+        examples={BISECTION.examples}
+        hasResult={false}
+        inputsCollapsed={false}
+        onToggleInputs={vi.fn()}
+        onLoadExample={onLoadExample}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Example" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Cubic: x³ - x - 1/ }));
+    expect(onLoadExample).toHaveBeenCalledWith(BISECTION.examples[0].inputs);
+  });
+
+  it("clears a field error when an example fills the form", () => {
+    const props = { meta: BISECTION, status: "idle" as const, onChange: vi.fn(), onClear: vi.fn() };
+    const { rerender } = render(
+      <MethodForm {...props} inputs={{ function: "", a: 1, b: 2 }} onSubmit={vi.fn()} />,
+    );
+    fireEvent.submit(screen.getByRole("button", { name: "Solve" }).closest("form")!);
+    expect(screen.getByText(/Function f\(x\) is required/i)).toBeInTheDocument();
+    rerender(
+      <MethodForm {...props} inputs={BISECTION.examples[0].inputs} onSubmit={vi.fn()} />,
+    );
+    expect(screen.queryByText(/Function f\(x\) is required/i)).not.toBeInTheDocument();
   });
 
   it("reports edits with the field key", () => {

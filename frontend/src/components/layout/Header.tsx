@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { ConnectionStatus } from "./ConnectionStatus";
 import { DisplayMenu } from "./DisplayControls";
 import { SearchBar } from "./SearchBar";
-import { BrandMark } from "../ui/BrandMark";
 import { ui } from "../../utils/ui";
 import { Icon } from "../ui/Icon";
 
@@ -42,10 +41,9 @@ export function Header({
 
         <Link
           to="/"
-          aria-label="Numerical Methods Solver — home"
-          className="touch-link group ml-2 flex min-w-0 shrink items-center sm:shrink-0 gap-2 rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] sm:ml-3"
+          aria-label="Numerical Methods Solver, home"
+          className="touch-link group ml-2 flex min-w-0 shrink items-center rounded-control focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)] sm:ml-3"
         >
-          <BrandMark className="h-8 w-8 shrink-0 transition" />
           <span className="brand-name truncate font-serif text-base font-bold text-ink">
             Numerical Methods Solver
           </span>
@@ -66,8 +64,7 @@ export function Header({
               title={focusMode ? "Exit focus mode (F)" : "Focus mode (F)"}
               className={ui.btnQuiet}
             >
-              <Icon name="expand" size={16} />
-              <span className="hidden lg:inline">Focus</span>
+              Focus
             </button>
             <button
               type="button"
@@ -75,11 +72,11 @@ export function Header({
               aria-label="Keyboard shortcuts"
               aria-keyshortcuts="?"
               title="Keyboard shortcuts (?)"
-              className={ui.btnQuiet}
+              className={`${ui.btnQuiet} header-extra`}
             >
-              <Icon name="keyboard" size={16} />
+              Shortcuts
             </button>
-            <Link to="/about" className={`${ui.btnQuiet} hidden lg:inline-flex`}>
+            <Link to="/about" className={`${ui.btnQuiet} header-extra`}>
               About
             </Link>
           </nav>

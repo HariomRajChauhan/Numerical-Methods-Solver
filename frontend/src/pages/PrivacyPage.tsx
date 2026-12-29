@@ -3,7 +3,6 @@ import { useState } from "react";
 import { LegalBackLink, LegalPage, LegalSections } from "../components/legal/LegalPage";
 import { site } from "../content/site";
 import { ui } from "../utils/ui";
-import { Icon } from "../components/ui/Icon";
 
 export function PrivacyPage() {
   const [status, setStatus] = useState<string | null>(null);
@@ -53,7 +52,6 @@ export function PrivacyPage() {
           ))}
         </ul>
         <button type="button" onClick={clearLocalData} className={`${ui.btn} mt-4`}>
-          <Icon name="refresh" size={15} />
           Clear my local data
         </button>
         <p role="status" aria-live="polite" className={`${ui.help} min-h-5`}>

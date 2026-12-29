@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { site } from "../../content/site";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { ui } from "../../utils/ui";
-import { Icon } from "../ui/Icon";
 
 interface LegalPageProps {
   /** Short title used both in the heading and the document title. */
@@ -75,7 +74,6 @@ function slug(value: string): string {
 export function LegalBackLink() {
   return (
     <Link to={site.links.about} className={`touch-link ${ui.btnGhost} w-fit`}>
-      <Icon name="arrowLeft" size={14} />
       Back to the app
     </Link>
   );

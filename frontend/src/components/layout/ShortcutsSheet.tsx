@@ -108,7 +108,7 @@ export function ShortcutsSheet({ open, onClose }: ShortcutsSheetProps) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id={titleId} className="text-xl font-bold text-ink">
-              Work faster with shortcuts
+              Keyboard shortcuts
             </h2>
             <p id={descriptionId} className="mt-1 text-sm text-ink-muted">
               Shortcuts work when you are not typing in a text field. Press{" "}

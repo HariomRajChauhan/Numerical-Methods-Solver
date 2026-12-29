@@ -103,11 +103,7 @@ export function WorkspaceToolbar({
         title={solveTitle}
         className={`${ui.btnPrimary} toolbar-solve`}
       >
-        <Icon
-          name={busy ? "loader" : backendStatus === "error" ? "refresh" : "play"}
-          size={15}
-          className={busy ? "animate-spin" : undefined}
-        />
+        {busy && <Icon name="loader" size={15} className="animate-spin" />}
         {solveLabel}
       </button>
 
@@ -122,7 +118,6 @@ export function WorkspaceToolbar({
           aria-controls="toolbar-actions"
           className={`${ui.btn} toolbar-more`}
         >
-          <Icon name="dots" size={17} />
           More
         </button>
         <div
@@ -132,13 +127,16 @@ export function WorkspaceToolbar({
           className="toolbar-actions"
         >
           <button type="reset" form={formId} disabled={busy || !hasResult} className={ui.btnQuiet}>
-            <Icon name="refresh" size={14} />
             Clear
           </button>
           <ShareButton title={`${methodName} · Numerical Methods Solver`} url={shareUrl} />
           {hasResult && (
             <>
-              <CopyButton text={solutionText} label="Copy" className="!text-sm" />
+              <CopyButton
+                text={solutionText}
+                label="Copy"
+                className="font-medium !no-underline"
+              />
               <ExportButtons methodId={methodId} inputs={inputs} compact />
               <ToolbarMenu
                 label="What to print"
@@ -146,7 +144,6 @@ export function WorkspaceToolbar({
                 buttonClass={ui.btnQuiet}
                 menuClass="!left-auto right-0 w-64 max-w-[calc(100vw-2rem)]"
               >
-                <Icon name="printer" size={14} />
                 Print
               </ToolbarMenu>
             </>
@@ -317,7 +314,6 @@ function ExampleMenu({ examples, onLoadExample, disabled = false }: ExampleMenuP
         description,
         onSelect: () => {
           onLoadExample(inputs);
-          toast({ tone: "info", title: "Example loaded", message: name, duration: 3200 });
         },
       }))}
     >
@@ -418,7 +414,6 @@ function ShareButton({ title, url }: ShareButtonProps) {
       aria-live="polite"
       title="Share this solver"
     >
-      <Icon name={state === "copied" || state === "shared" ? "check" : "share"} size={14} />
       {label}
     </button>
   );

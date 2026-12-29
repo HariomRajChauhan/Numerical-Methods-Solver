@@ -71,7 +71,7 @@ function EntryName({ entry }: { entry: AnswerEntry }) {
 function EntryValue({ entry }: { entry: AnswerEntry }) {
   if (entry.valueLatex) return <LatexView latex={entry.valueLatex} />;
   return (
-    <span className="max-w-full break-words font-mono tabular-nums">
+    <span className="figures max-w-full break-words">
       <NumberText text={entry.value ?? ""} />
     </span>
   );

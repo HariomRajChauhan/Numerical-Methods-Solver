@@ -11,6 +11,7 @@ The app is an open numerical notebook. The problem is on one sheet and the compl
 3. **Everything is linked.** Choosing iteration 4 shows it in the steps, the table and the graph.
 4. **It fits every screen**, from a 320 px phone to a 4K TV.
 5. **Paper, not decoration.** The paper look organises the page and never makes text harder to read.
+6. **Nothing twice, nothing empty.** A control, a list or a fact has one place on a screen. A part with nothing to show is not on the page.
 
 Every one of the 51 methods uses the same page and the same schema-driven form. Never build a page for one method.
 
@@ -41,11 +42,11 @@ Separate parts with space and headings, not with cards. Do not use gradient text
 | Andada Pro | Headings, step titles and prose (`.reading`, at most 75 characters a line) |
 | Atkinson Hyperlegible Next | Interface |
 | Atkinson Hyperlegible Mono | Numbers and code, always with tabular figures |
-| KaTeX | Every formula |
+| KaTeX | Every formula, and the figures of the final answer (`.figures`) |
 
 Sizes are in `rem`. The root size grows with the window and with the student's choice of Normal, Large or TV (`src/store/display.ts`), so nothing may be sized in `px` except lines.
 
-Icons are first-party outline paths in `src/components/ui/Icon.tsx`. Do not use emoji.
+Icons are first-party outline paths in `src/components/ui/Icon.tsx`. Do not use emoji. An icon replaces a word or shows a state: menu, close, search, star, player, an open list, a warning. A button that has a word has no icon.
 
 ## 4. Layout of a method page
 
@@ -63,6 +64,13 @@ The layout depends on the width of the workspace, not of the window, through con
 - Turning a device or changing the text size keeps the reader's place (`src/hooks/useSheetLayout.ts`).
 - Touch targets are at least 44 px with a coarse pointer. The copyable values inside dense tables are the one exception.
 
+### The other pages
+
+- **Home** is the contents page of the notebook: every chapter with its problem and its methods, then one problem to try. No slogan, no illustration and no second list of the same links.
+- Methods stand in the order of the course, from `src/content/methodOrder.ts`. Add a new method there. Without a place it comes last.
+- The header shows the state of the server only while the server is not ready.
+- The footer is one line.
+
 ## 5. Sections
 
 The ids `answer`, `steps`, `table`, `graph`, `flowchart`, `theory`, `pseudocode` and `code` are used by shared links, the index and `Alt 1–8`. A link such as `/methods/bisection#section-theory` opens at that section.
@@ -75,6 +83,8 @@ The ids `answer`, `steps`, `table`, `graph`, `flowchart`, `theory`, `pseudocode`
 | Graph | `PlotPanel.tsx` | Plotly loads only near the screen. The chosen iteration is marked |
 | Flowchart | `Flowchart.tsx` | Drawn from data, see below |
 | Theory, pseudocode, code | `TheoryPanel.tsx`, `CodePanel.tsx` | Line numbers are never copied |
+
+Before a problem is solved, only Answer, Flowchart, Theory and Pseudocode are on the page and in the index.
 
 Every state has a design: empty, loading, solved, stopped at the limit, diverged, failed, request error, server waking and server offline. An error says what went wrong and what to do next.
 
@@ -98,7 +108,7 @@ After a solve, the steps appear from top to bottom within 400 ms in total. Every
 
 ## 9. Words
 
-Use the words of the course: iteration, tolerance, error, root, interval, node, step size. Use sentence case and plain verbs. A button says what it does and keeps that name everywhere. Read names and counts of chapters and methods from the catalogue store, and never type them into a component.
+Use the words of the course: iteration, tolerance, error, root, interval, node, step size. Use sentence case and plain verbs. A button says what it does and keeps that name everywhere. Read names and counts of chapters and methods from the catalogue store, and never type them into a component. Do not praise the site: write what it does, not that it is good.
 
 ## 10. Before you commit
 

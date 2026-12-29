@@ -1,7 +1,6 @@
 import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -68,6 +67,10 @@ function clampInputWidth(value: number): number {
 
 const NO_LINKS: ReadonlySet<number> = new Set();
 
+/** These have nothing to show before a problem is solved, so they are not on the page until then. */
+const RESULT_SECTIONS: readonly SectionId[] = ["steps", "table", "graph", "code"];
+const SOLVING = <p className="text-ink-muted">Solving…</p>;
+
 /** Method page: the problem, the solution and the evidence, on one sheet or side by side. */
 export function MethodSolverPage() {
   const { methodId } = useParams();
@@ -129,12 +132,6 @@ export function MethodSolverPage() {
       );
       loadExample(restored, meta);
       sharedSection.current = isSectionId(shared.tab) ? shared.tab : null;
-      toast({
-        tone: "info",
-        title: "Shared setup restored",
-        message: "Re-solving the shared inputs now.",
-        duration: 3600,
-      });
       void run(meta);
       return;
     }
@@ -188,16 +185,24 @@ export function MethodSolverPage() {
   }
 
   const layout = useSheetLayout(workspaceRef, meta !== undefined, setCurrent);
+  const tableCount = response?.tables.length ?? 0;
   const noTable = response !== undefined && response.tables.length === 0;
-  const evidence = useMemo<OpenEvidence>(
-    () =>
-      chosenEvidence ??
-      (noTable ? { upper: "graph", lower: "theory" } : { upper: "table", lower: "graph" }),
-    [chosenEvidence, noTable],
+  const solvedOrBusy = response !== undefined || status === "loading";
+  const isShown = useCallback(
+    (id: SectionId): boolean => solvedOrBusy || !RESULT_SECTIONS.includes(id),
+    [solvedOrBusy],
   );
+  const evidence = useMemo<OpenEvidence>(() => {
+    if (chosenEvidence && isShown(chosenEvidence.upper) && isShown(chosenEvidence.lower)) {
+      return chosenEvidence;
+    }
+    if (!solvedOrBusy) return { upper: "flowchart", lower: "theory" };
+    return noTable ? { upper: "graph", lower: "theory" } : { upper: "table", lower: "graph" };
+  }, [chosenEvidence, isShown, solvedOrBusy, noTable]);
 
   const openSection = useCallback(
     (id: SectionId, half: keyof OpenEvidence = "upper"): void => {
+      if (!isShown(id)) return;
       setCurrent(id);
       if (layout !== "one-sheet" && isEvidenceId(id)) {
         setChosenEvidence(openEvidence(evidence, id, half));
@@ -209,7 +214,7 @@ export function MethodSolverPage() {
       }
       document.getElementById(`heading-${id}`)?.focus({ preventScroll: true });
     },
-    [layout, evidence],
+    [layout, evidence, isShown],
   );
 
   useEffect(() => {
@@ -300,7 +305,6 @@ export function MethodSolverPage() {
             to="/"
             className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
           >
-            <Icon name="arrowLeft" size={13} />
             Back to all chapters
           </Link>
         </div>
@@ -357,11 +361,6 @@ export function MethodSolverPage() {
         answer.scrollIntoView({ block: "start", behavior: "instant" });
       }
     }
-  }
-
-  /** The message of a section that has no result to show yet. */
-  function waiting(text: string): ReactNode {
-    return <p className="text-ink-muted">{busy ? "Solving…" : text}</p>;
   }
 
   function selectRow(table: number, row: number): void {
@@ -497,7 +496,6 @@ export function MethodSolverPage() {
                         onClick={() => openSection("theory")}
                         className={ui.btn}
                       >
-                        <Icon name="book" size={15} />
                         Read the theory
                       </button>
                     </div>
@@ -517,7 +515,6 @@ export function MethodSolverPage() {
                           setFolded(false);
                         })
                       }
-                      onLoadExample={(exampleInputs) => loadExample(exampleInputs, meta)}
                     />
                   )}
                 </div>
@@ -542,9 +539,10 @@ export function MethodSolverPage() {
             <div className="paper">
               <SectionIndex
                 isCurrent={isCurrent}
+                isShown={isShown}
                 counts={{
                   steps: response?.steps.length,
-                  table: response?.tables.length || undefined,
+                  table: tableCount > 1 ? tableCount : undefined,
                 }}
                 onOpen={openSection}
               />
@@ -591,6 +589,7 @@ export function MethodSolverPage() {
                     )}
                   </Section>
 
+                  {isShown("steps") && (
                   <Section id="steps">
                     {response ? (
                       <StepsPanel
@@ -609,15 +608,17 @@ export function MethodSolverPage() {
                         onSelect={setActiveStep}
                       />
                     ) : (
-                      waiting("The working appears here, step by step.")
+                      SOLVING
                     )}
                   </Section>
+                  )}
                 </div>
 
                 <div className="evidence-sheet margin-content">
+                  {isShown("table") && (
                   <Section id="table" half={half("table")}>
                     {!response ? (
-                      waiting("The values of every step appear here.")
+                      SOLVING
                     ) : response.tables.length === 0 ? (
                       <p className="text-ink-muted">This method has no table.</p>
                     ) : (
@@ -635,13 +636,16 @@ export function MethodSolverPage() {
                       </div>
                     )}
                   </Section>
+                  )}
 
                   <LowerIndex
                     selected={evidence.lower}
                     upper={evidence.upper}
+                    isShown={isShown}
                     onOpen={(id) => openSection(id, "lower")}
                   />
 
+                  {isShown("graph") && (
                   <Section id="graph" half={half("graph")}>
                     {response ? (
                       <WhenNear reserve={response.plot.traces.length > 0}>
@@ -663,9 +667,10 @@ export function MethodSolverPage() {
                         />
                       </WhenNear>
                     ) : (
-                      waiting("The graph appears here.")
+                      SOLVING
                     )}
                   </Section>
+                  )}
 
                   <Section id="flowchart" half={half("flowchart")}>
                     {FLOWCHARTS[meta.id] ? (
@@ -706,6 +711,7 @@ export function MethodSolverPage() {
                     />
                   </Section>
 
+                  {isShown("code") && (
                   <Section id="code" half={half("code")}>
                     {response ? (
                       <CodePanel
@@ -727,15 +733,15 @@ export function MethodSolverPage() {
                             }
                             className={ui.btnGhost}
                           >
-                            <Icon name="download" size={13} />
                             Download .py
                           </button>
                         }
                       />
                     ) : (
-                      waiting("Solve the problem to see the Python source.")
+                      SOLVING
                     )}
                   </Section>
+                  )}
                 </div>
               </div>
             </div>

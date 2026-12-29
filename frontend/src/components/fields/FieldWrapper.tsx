@@ -9,22 +9,22 @@ interface FieldWrapperProps {
   children: ReactNode;
   /** Extra element shown right below the control (e.g. a live preview). */
   preview?: ReactNode;
+  /** A small button at the end of the label's line. */
+  action?: ReactNode;
 }
 
 /** Shared label / help / error chrome for every input field. */
-export function FieldWrapper({ field, error, children, preview }: FieldWrapperProps) {
+export function FieldWrapper({ field, error, children, preview, action }: FieldWrapperProps) {
   const helpId = `${field.key}-help`;
   const errorId = `${field.key}-error`;
   return (
     <div>
-      <label htmlFor={field.key} className={ui.label}>
-        {field.label}
-        {field.required && (
-          <span aria-hidden="true" className="ml-0.5 text-danger">
-            *
-          </span>
-        )}
-      </label>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={field.key} className={ui.label}>
+          {field.label}
+        </label>
+        {action}
+      </div>
       <div className="mt-1.5">{children}</div>
       <div>
         {preview}

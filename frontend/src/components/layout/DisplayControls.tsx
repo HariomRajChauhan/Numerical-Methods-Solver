@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { useDisplayStore, type DisplaySize } from "../../store/display";
 import { useThemeStore, type ThemeMode } from "../../store/theme";
 import { ui } from "../../utils/ui";
-import { Icon, type IconName } from "../ui/Icon";
 
-const THEMES: { id: ThemeMode; label: string; icon: IconName }[] = [
-  { id: "light", label: "Light", icon: "sun" },
-  { id: "paper", label: "Paper", icon: "book" },
-  { id: "dark", label: "Dark", icon: "moon" },
-  { id: "system", label: "System", icon: "monitor" },
+const THEMES: { id: ThemeMode; label: string }[] = [
+  { id: "light", label: "Light" },
+  { id: "paper", label: "Paper" },
+  { id: "dark", label: "Dark" },
+  { id: "system", label: "System" },
 ];
 
 const SIZES: { id: DisplaySize; label: string; title: string }[] = [
@@ -43,7 +42,6 @@ export function DisplayControls() {
               onClick={() => setMode(option.id)}
               className={`${OPTION} ${mode === option.id ? CHOSEN : OPEN}`}
             >
-              <Icon name={option.icon} size={15} />
               {option.label}
             </button>
           ))}
@@ -105,7 +103,6 @@ export function DisplayMenu() {
         title="Theme and display size"
         className={ui.btnQuiet}
       >
-        <Icon name="monitor" size={16} />
         Display
       </button>
       {open && (

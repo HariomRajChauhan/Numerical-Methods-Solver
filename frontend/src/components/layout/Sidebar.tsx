@@ -281,31 +281,21 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
           style={contentWidth}
           inert={isHidden ? true : undefined}
         >
-          {/* Fixed part: search field (opens Ctrl-K palette) */}
-          <div className="shrink-0 px-3 pt-4" style={{ minWidth: 0 }}>
-            <button
-              type="button"
-              onClick={() => {
-                if (isDrawer) onNavigate?.();
-                // After the drawer has closed and returned focus to its trigger.
-                window.setTimeout(openSearch, 0);
-              }}
-              aria-keyshortcuts="Control+K"
-              title="Search methods — Ctrl+K / ⌘K"
-              className="flex w-full min-w-0 items-center gap-2 rounded-control border border-line-strong bg-[color:var(--color-surface)] px-3.5 py-2.5 text-sm text-left text-[color:var(--color-ink)] transition hover:bg-[color:var(--color-surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-accent)]"
-            >
-              <Icon name="search" size={16} className="text-[color:var(--color-ink-muted)]" />
-              <span className="flex-1 truncate">
-                Search <span className="sr-only">methods</span>
-              </span>
-              <kbd
-                aria-hidden="true"
-                className="shrink-0 rounded border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] px-1 font-mono text-2xs text-[color:var(--color-ink-muted)]"
+          {isDrawer && (
+            <div className="shrink-0 px-3 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigate?.();
+                  // After the drawer has closed and returned focus to its trigger.
+                  window.setTimeout(openSearch, 0);
+                }}
+                className={`${ui.btn} w-full !justify-start`}
               >
-                Ctrl+K
-              </kbd>
-            </button>
-          </div>
+                Search methods
+              </button>
+            </div>
+          )}
 
           {/* Scrollable navigation tree */}
           <nav
@@ -327,7 +317,6 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                       onClick={() => void load(true)}
                       className={ui.btn}
                     >
-                      <Icon name="refresh" size={13} />
                       Load again
                     </button>
                   }
@@ -435,14 +424,15 @@ export function Sidebar({ onNavigate, variant = "desktop", className }: SidebarP
                 Hide sidebar
               </button>
             )}
-            <NavLink
-              to="/about"
-              onClick={onNavigate}
-              className="flex items-center gap-2 rounded-control px-2.5 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink"
-            >
-              <Icon name="info" size={14} />
-              About
-            </NavLink>
+            {isDrawer && (
+              <NavLink
+                to="/about"
+                onClick={onNavigate}
+                className="flex items-center rounded-control px-2.5 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-2 hover:text-ink"
+              >
+                About
+              </NavLink>
+            )}
           </div>
         </div>
       </aside>

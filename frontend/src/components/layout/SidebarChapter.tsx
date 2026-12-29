@@ -3,7 +3,6 @@ import { NavLink } from "react-router-dom";
 
 import type { ChapterInfo, MethodMeta } from "../../types/api";
 import { selectChapterMethods } from "../../store/catalog";
-import { chapterVisual } from "../../utils/chapters";
 import { Icon } from "../ui/Icon";
 
 interface SidebarChapterProps {
@@ -26,7 +25,6 @@ export function SidebarChapter({
   onMethodClick,
   onNavigate,
 }: SidebarChapterProps) {
-  const { text } = chapterVisual(chapter.id);
   const [expanded, setExpanded] = useState(activeChapterId === chapter.id);
 
   const isActiveChapter = activeChapterId === chapter.id;
@@ -52,7 +50,7 @@ export function SidebarChapter({
           setExpanded((prev) => !prev);
         }}
       >
-        <span aria-hidden="true" className={`w-4 shrink-0 text-center font-bold ${text}`}>
+        <span aria-hidden="true" className="w-4 shrink-0 text-center font-bold text-accent">
           {chapter.number}
         </span>
         <span className="min-w-0 flex-1 leading-snug">{chapter.title}</span>
@@ -95,14 +93,7 @@ export function SidebarChapter({
             >
               <span className="min-w-0 flex-1">{method.name}</span>
               {method.status === "coming_soon" && (
-                <>
-                  <Icon
-                    name="clock"
-                    size={12}
-                    className="shrink-0 text-ink-subtle"
-                  />
-                  <span className="sr-only">Coming soon</span>
-                </>
+                <span className="shrink-0 text-2xs">Coming soon</span>
               )}
             </NavLink>
           </li>
