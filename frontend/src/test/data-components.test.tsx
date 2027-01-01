@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { StepsPanel } from "../components/StepsPanel";
 import { DataTable } from "../components/DataTable";
 import { CodePanel } from "../components/CodePanel";
-import { ResultHeader } from "../components/ResultHeader";
+import { ResultPanel } from "../components/ResultPanel";
 import { IterationPlayer } from "../components/IterationPlayer";
 import type { SolveResponse } from "../types/api";
 
@@ -75,11 +75,12 @@ describe("Phase 4 Comprehensive Data Components", () => {
     expect(screen.getByRole("button", { name: /copy code/i })).toBeInTheDocument();
   });
 
-  it("renders result header with headline answer, stat row, summary and warning alert", () => {
-    render(<ResultHeader response={MOCK_SOLVE_RESPONSE} />);
-    expect(screen.getByTestId("result-headline")).toBeInTheDocument();
-    expect(screen.getByTestId("stat-row")).toBeInTheDocument();
-    expect(screen.getByTestId("result-summary")).toBeInTheDocument();
+  it("renders the main answer, the status, the error values and every warning", () => {
+    const response = { ...MOCK_SOLVE_RESPONSE, result: { root: 1.414213, iterations: 8 } };
+    render(<ResultPanel response={response} inputs={{}} tolerance={0.01} />);
+    expect(screen.getByText("1.414213")).toBeInTheDocument();
+    expect(screen.getByText(/^Converged/)).toBeInTheDocument();
+    expect(screen.getByText(/smaller than the tolerance/)).toBeInTheDocument();
     expect(screen.getByText("Function changes sign.")).toBeInTheDocument();
     expect(screen.getByText("Gauss-Seidel matrix is not strictly diagonally dominant.")).toBeInTheDocument();
   });

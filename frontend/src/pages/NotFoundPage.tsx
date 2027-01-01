@@ -1,39 +1,31 @@
 import { Link } from "react-router-dom";
 
-import { Icon } from "../components/ui/Icon";
 import { usePageTitle } from "../hooks/usePageTitle";
+import { openSearch } from "../utils/openSearch";
 import { ui } from "../utils/ui";
 
 interface NotFoundPageProps {
   message?: string;
 }
 
-export function NotFoundPage({ message = "We could not find that page." }: NotFoundPageProps) {
+export function NotFoundPage({ message = "There is no page at this address." }: NotFoundPageProps) {
   usePageTitle("Page not found");
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center py-14 text-center sm:py-20">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500 ring-1 ring-inset ring-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-300 dark:ring-indigo-400/20">
-        <Icon name="search" size={25} />
-      </span>
-      <p className="mt-6 bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-500 bg-clip-text text-6xl font-extrabold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-teal-300">
-        404
-      </p>
-      <h1 className="mt-3 text-xl font-bold text-slate-900 dark:text-white">
-        This page isn&apos;t in the syllabus
-      </h1>
-      <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-        {message}
-      </p>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-        <Link to="/" className={ui.btnPrimary}>
-          <Icon name="home" size={15} />
-          Back to home
-        </Link>
-        <Link to="/about" className={ui.btn}>
-          <Icon name="info" size={14} />
-          About the project
-        </Link>
+    <article className="page-sheet sheet squared margin-line">
+      <div className="margin-content py-10">
+        <h1 className="text-2xl font-bold text-ink lg:text-3xl">Page not found</h1>
+        <p className="reading mt-3">
+          {message} Go to Home for all methods, or search for the one you need.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/" className={`${ui.btnPrimary} min-h-11`}>
+            Home
+          </Link>
+          <button type="button" onClick={openSearch} className={`${ui.btn} min-h-11`}>
+            Search
+          </button>
+        </div>
       </div>
-    </div>
+    </article>
   );
 }

@@ -53,15 +53,14 @@ export function ResizeDivider({
           onReset();
         }
       }}
-      className={`group relative hidden w-3 shrink-0 cursor-col-resize touch-none select-none items-center justify-center rounded-pill focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 lg:flex ${
+      className={`workspace-divider group relative w-5 shrink-0 cursor-col-resize touch-none select-none items-center justify-center rounded-pill focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         resizing ? "bg-accent-soft" : ""
       }`}
     >
-      <span aria-hidden="true" className="h-full w-px bg-line" />
       <span
         aria-hidden="true"
-        className={`absolute top-1/2 flex h-10 w-2 -translate-y-1/2 items-center justify-center rounded-pill border border-line bg-surface shadow-sm transition duration-150 group-hover:border-accent-300 group-hover:bg-accent-soft group-focus-visible:border-accent-300 ${
-          resizing ? "border-accent-300 bg-accent-soft" : ""
+        className={`absolute top-1/2 flex h-10 w-2 -translate-y-1/2 items-center justify-center rounded-pill border border-line bg-surface shadow-sm transition duration-150 group-hover:border-accent group-hover:bg-accent-soft group-focus-visible:border-accent ${
+          resizing ? "border-accent bg-accent-soft" : ""
         }`}
       >
         <span className="h-4 w-px rounded-pill bg-line-strong" />

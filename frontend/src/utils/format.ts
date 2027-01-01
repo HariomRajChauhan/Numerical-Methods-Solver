@@ -13,6 +13,11 @@ export function formatNumber(value: number, precision = 6): string {
   return fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
 }
 
+/** A number without filler zeros: `1.000000e-6` becomes `1e-6`. */
+export function shortNumber(value: number, digits = 10): string {
+  return formatNumber(Number(value.toPrecision(digits)), 10).replace(/\.?0+e/, "e");
+}
+
 /** Solver text shown without KaTeX: `2.3\times 10^{-7}` becomes `2.3e-7`, `l_{11}` becomes `l11`. */
 export function plainText(text: string): string {
   return text

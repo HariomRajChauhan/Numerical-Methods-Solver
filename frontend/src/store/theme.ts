@@ -37,9 +37,9 @@ export function applyTheme(mode: ThemeMode): void {
   document.documentElement.style.colorScheme = resolved === "dark" ? "dark" : "light";
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    if (resolved === "dark") meta.setAttribute("content", "#0B0D12");
-    else if (resolved === "paper") meta.setAttribute("content", "#FAF7F0");
-    else meta.setAttribute("content", "#FBFBFC");
+    if (resolved === "dark") meta.setAttribute("content", "#111722");
+    else if (resolved === "paper") meta.setAttribute("content", "#D9D5C8");
+    else meta.setAttribute("content", "#E7ECEA");
   }
 }
 

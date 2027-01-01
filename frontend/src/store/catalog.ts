@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import { api, ApiError } from "../api/client";
 import { backendUnavailableError, waitForBackendReady } from "./connection";
+import { coursePlace } from "../content/methodOrder";
 import type { ChapterInfo, MethodCatalog, MethodMeta } from "../types/api";
 
 interface CatalogState {
@@ -49,13 +50,13 @@ export const useCatalogStore = create<CatalogState>()((set, get) => ({
   },
 }));
 
-/** Methods belonging to one chapter (sorted: available first, then name). */
+/** Methods belonging to one chapter (available first, then in the order of the course). */
 export function selectChapterMethods(methods: MethodMeta[], chapterId: string): MethodMeta[] {
   return methods
     .filter((method) => method.chapter === chapterId)
     .sort((a, b) => {
       if (a.status !== b.status) return a.status === "available" ? -1 : 1;
-      return a.name.localeCompare(b.name);
+      return coursePlace(a.id) - coursePlace(b.id) || a.name.localeCompare(b.name);
     });
 }
 

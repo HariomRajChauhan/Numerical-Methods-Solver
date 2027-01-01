@@ -251,13 +251,13 @@ for (const viewport of DESKTOP_VIEWPORTS) {
     await expectItemInsideNav(nav, nav.getByText(LAST_METHOD, { exact: true }));
     expect(await page.evaluate(() => window.scrollY)).toBe(pageScrollBeforeKeyboard);
 
-    // Tab from the sidebar search control enters the nav without jumping the page.
+    // Tab from the last control of the header enters the nav without jumping the page.
     await page.evaluate(() => window.scrollTo(0, 0));
     await nav.evaluate((element) => {
       element.scrollTop = 0;
     });
     const pageScrollBeforeTab = await page.evaluate(() => window.scrollY);
-    await page.getByRole("button", { name: /Search methods/i }).first().focus();
+    await page.locator("header").getByRole("link", { name: "About" }).focus();
     await page.keyboard.press("Tab");
     await page.waitForTimeout(100);
 

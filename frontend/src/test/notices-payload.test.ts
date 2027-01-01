@@ -47,7 +47,7 @@ describe("Phase B — generated third-party notices", () => {
   });
 
   it("records every shipped font with a real checksum and an upstream URL", () => {
-    expect(notices.shippedFonts).toHaveLength(5);
+    expect(notices.shippedFonts).toHaveLength(4);
     for (const font of notices.shippedFonts) {
       expect(font.sha256).toMatch(/^[a-f0-9]{64}$/);
       expect(font.sourceUrl.startsWith("https://")).toBe(true);
@@ -56,7 +56,7 @@ describe("Phase B — generated third-party notices", () => {
       const actual = createHash("sha256").update(readFileSync(path.join(frontendDir, "public", font.path))).digest("hex");
       expect(font.sha256).toBe(actual);
     }
-    expect(notices.shippedFonts.filter((font) => font.name.startsWith("Source Serif 4"))).toHaveLength(3);
+    expect(notices.shippedFonts.filter((font) => font.name.startsWith("Andada Pro"))).toHaveLength(2);
   });
 
   it("carries the verified Okabe–Ito citation and the Lucide/Feather notices", () => {

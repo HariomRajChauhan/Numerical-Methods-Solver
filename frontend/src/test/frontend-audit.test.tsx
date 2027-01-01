@@ -103,7 +103,7 @@ beforeEach(() => {
     ],
     methods: [FIRST, SECOND],
   });
-  useSidebarStore.setState({ mode: "expanded", recent: [], favorites: [], focusMode: false });
+  useSidebarStore.setState({ mode: "expanded", chosen: true, recent: [], favorites: [], focusMode: false });
   useSolverStore.setState({
     methodId: "",
     inputs: {},
@@ -214,7 +214,10 @@ describe("late answers", () => {
 /** Open the first method and wait until its default inputs are loaded. */
 async function openMethod(): Promise<HTMLElement> {
   renderApp();
-  await waitFor(() => expect(screen.getByLabelText(/Lower bound/)).toHaveValue(1));
+  // The first test also loads the page's code, which can take over a second on a busy machine.
+  await waitFor(() => expect(screen.getByLabelText(/Lower bound/)).toHaveValue(1), {
+    timeout: 5000,
+  });
   return screen.getByLabelText(/Lower bound/);
 }
 
@@ -224,7 +227,12 @@ describe("workspace", () => {
     const report = vi.spyOn(api, "exportReport").mockRejectedValue(new Error("stop here"));
     const input = await openMethod();
     fireEvent.submit(input.closest("form") as HTMLFormElement);
-    const button = await screen.findByRole("button", { name: "Download CSV report" });
+    const button = await screen.findByRole(
+      "button",
+      { name: "Download CSV report" },
+      // The whole page renders here, which can take over a second on a busy machine.
+      { timeout: 5000 },
+    );
     fireEvent.change(input, { target: { value: "7" } });
     fireEvent.click(button);
     await waitFor(() => expect(report).toHaveBeenCalledWith("first", { a: 1 }, "csv"));
@@ -285,8 +293,11 @@ describe("shell", () => {
     expect(useSidebarStore.getState().focusMode).toBe(true);
   });
 
-  it("opens the search from the sidebar button", async () => {
+  it("opens the search from the button in the drawer", async () => {
     renderApp("/");
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    fireEvent.click(screen.getByRole("button", { name: /toggle navigation menu/i }));
+    vi.unstubAllGlobals();
     fireEvent.click(screen.getByRole("button", { name: /search methods/i }));
     await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
   });
@@ -365,5 +376,51 @@ describe("plot theme", () => {
     dark = true;
     act(() => listeners.forEach((listener) => listener()));
     expect(screen.getByText("dark")).toBeInTheDocument();
+  });
+});
+
+describe("links to one section", () => {
+  it.each(["theory", "flowchart"])("opens the %s section named in the address", async (id) => {
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this.id);
+    });
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    renderApp(`/methods/first#section-${id}`);
+    await waitFor(() =>
+      expect(document.querySelector(`.section-index [href="#section-${id}"]`)).toHaveAttribute(
+        "aria-current",
+        "true",
+      ),
+    );
+    expect(scrolled.length + scrollTo.mock.calls.length).toBeGreaterThan(0);
+  });
+});
+
+describe("example menu", () => {
+  it("works with the keyboard alone", async () => {
+    const meta: MethodMeta = {
+      ...FIRST,
+      examples: [
+        { name: "Example one", description: "", inputs: { lower_bound: 3 } },
+        { name: "Example two", description: "", inputs: { lower_bound: 4 } },
+      ] as MethodMeta["examples"],
+    };
+    vi.spyOn(api, "getMethod").mockResolvedValue(meta);
+    renderApp();
+    const button = await screen.findByRole("button", { name: "Example" });
+    fireEvent.click(button);
+    const [one, two] = screen.getAllByRole("menuitem");
+    expect(one).toHaveFocus();
+    fireEvent.keyDown(one, { key: "ArrowDown" });
+    expect(two).toHaveFocus();
+    fireEvent.keyDown(two, { key: "ArrowDown" });
+    expect(one).toHaveFocus();
+    fireEvent.click(one);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(button).toHaveFocus();
+    fireEvent.click(button);
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(button).toHaveFocus();
   });
 });

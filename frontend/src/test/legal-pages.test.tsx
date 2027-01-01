@@ -73,8 +73,11 @@ describe("Phase B — legal pages", () => {
     await waitFor(() => expect(screen.getByText("Components in the browser bundle")).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith(site.license.noticeJsonPath, expect.anything());
     expect(screen.getByText(new RegExp(`${notices.browserPackages.length} npm packages`))).toBeInTheDocument();
-    expect(screen.getByText(/Source Serif 4 Regular/)).toBeInTheDocument();
-    expect(screen.getAllByText(/Reserved Font Name/).length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText(/Andada Pro Regular/)).toBeInTheDocument();
+    for (const font of notices.shippedFonts) {
+      expect(font.copyright).toMatch(/^Copyright /);
+      expect(screen.getByText(font.name).closest("li")).toHaveTextContent(font.copyright);
+    }
     expect(screen.getByRole("heading", { name: /Backend runtime components/ })).toBeInTheDocument();
     expect(screen.getByText(new RegExp(`${notices.backend.runtimePackageCount} packages resolved`))).toBeInTheDocument();
     expect(screen.getByText("@babel/runtime")).toBeInTheDocument();

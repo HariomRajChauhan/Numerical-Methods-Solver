@@ -206,7 +206,6 @@ describe("MethodForm variable wiring", () => {
         onChange={vi.fn()}
         onSubmit={vi.fn()}
         onClear={vi.fn()}
-        onLoadExample={vi.fn()}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Keypad" }));
@@ -242,7 +241,6 @@ describe("MethodForm variable wiring", () => {
         onChange={vi.fn()}
         onSubmit={vi.fn()}
         onClear={vi.fn()}
-        onLoadExample={vi.fn()}
       />,
     );
     fireEvent.click(screen.getAllByRole("button", { name: "Keypad" })[0]);

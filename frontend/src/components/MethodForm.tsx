@@ -1,7 +1,7 @@
 import { type ReactElement, useState } from "react";
 
 import { ApiError } from "../api/client";
-import type { InputField, MethodExample, MethodMeta } from "../types/api";
+import type { InputField, MethodMeta } from "../types/api";
 import { ui } from "../utils/ui";
 import { validateInputs } from "../utils/validation";
 import { ErrorAlert } from "./ErrorAlert";
@@ -9,7 +9,7 @@ import { BasicField } from "./fields/BasicField";
 import { FunctionField } from "./fields/FunctionField";
 import { ListField } from "./fields/ListField";
 import { ScalarField } from "./fields/ScalarField";
-import { MatrixInput } from "./MatrixInput";
+import { MatrixInput, type RightSide } from "./MatrixInput";
 import { Icon } from "./ui/Icon";
 
 interface MethodFormProps {
@@ -20,7 +20,6 @@ interface MethodFormProps {
   onChange: (key: string, value: unknown) => void;
   onSubmit: () => void;
   onClear: () => void;
-  onLoadExample: (inputs: MethodExample["inputs"]) => void;
   /** Called when validation fails, before the first bad field gets focus. */
   onInvalid?: () => void;
   /** Let a sticky workspace toolbar own the primary action. */
@@ -64,6 +63,7 @@ function renderField(
   onChange: (value: unknown) => void,
   variables: string[],
   error?: string,
+  rightSide?: RightSide,
 ): ReactElement {
   switch (field.type) {
     case "function":
@@ -77,7 +77,15 @@ function renderField(
         />
       );
     case "matrix":
-      return <MatrixInput field={field} value={value} onChange={onChange} error={error} />;
+      return (
+        <MatrixInput
+          field={field}
+          value={value}
+          onChange={onChange}
+          error={error}
+          rightSide={rightSide}
+        />
+      );
     case "vector":
     case "data_points":
       return <ListField field={field} value={value} onChange={onChange} error={error} />;
@@ -103,6 +111,23 @@ function renderField(
   }
 }
 
+/** A matrix and the required vector after it are one system: [A | b]. */
+function rightSideOf(fields: InputField[], index: number): InputField | undefined {
+  const next = fields[index + 1];
+  return fields[index]?.type === "matrix" && next?.type === "vector" && next.required
+    ? next
+    : undefined;
+}
+
+/** Fields for one number or word stand side by side, such as a and b. */
+const SHORT_FIELDS = new Set<InputField["type"]>([
+  "number",
+  "integer",
+  "tolerance",
+  "max_iterations",
+  "precision",
+]);
+
 /**
  * Auto-generated input form: one control per schema field.
  * Adding a backend method needs NO change here — the schema drives everything.
@@ -115,51 +140,46 @@ export function MethodForm({
   onChange,
   onSubmit,
   onClear,
-  onLoadExample,
   onInvalid,
   showSubmit = true,
   formId = "method-form",
 }: MethodFormProps) {
   const busy = status === "loading";
   const variables = methodVariables(meta, inputs);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [found, setFound] = useState<{ errors: Record<string, string>; inputs: typeof inputs }>({
+    errors: {},
+    inputs,
+  });
+  // A message goes when its value changes, also when an example replaces all of them.
+  const fieldErrors = Object.fromEntries(
+    Object.entries(found.errors).filter(
+      ([key, message]) => message && found.inputs[key] === inputs[key],
+    ),
+  );
   const errorCount = Object.keys(fieldErrors).length;
-
-  function clearFieldError(key: string): void {
-    setFieldErrors((current) => {
-      if (!current[key]) return current;
-      const next = { ...current };
-      delete next[key];
-      return next;
-    });
-  }
 
   function handleChange(key: string, value: unknown): void {
     onChange(key, value);
-    clearFieldError(key);
-  }
-
-  function handleLoadExample(exampleInputs: MethodExample["inputs"]): void {
-    setFieldErrors({});
-    onLoadExample(exampleInputs);
+    setFound({ ...found, errors: { ...fieldErrors, [key]: "" } });
   }
 
   function handleClear(): void {
-    setFieldErrors({});
+    setFound({ errors: {}, inputs });
     onClear();
   }
 
   function submit(): void {
     if (busy) return;
     const next = validateInputs(meta, inputs);
-    setFieldErrors(next);
+    setFound({ errors: next, inputs });
     if (Object.keys(next).length > 0) {
       onInvalid?.();
       const firstKey = meta.input_schema.find((field) => next[field.key])?.key;
       if (!firstKey) return;
       const field = document.getElementById(`field-${firstKey}`);
       field?.scrollIntoView?.({ block: "center" });
-      field?.querySelector<HTMLElement>("input, textarea, select, button")?.focus();
+      const controls = "input, textarea, select";
+      field?.querySelector<HTMLElement>(controls)?.focus();
       return;
     }
     onSubmit();
@@ -172,6 +192,11 @@ export function MethodForm({
       onSubmit={(event) => {
         event.preventDefault();
         submit();
+      }}
+      onReset={(event) => {
+        // The toolbar's Clear button resets the form from outside.
+        event.preventDefault();
+        handleClear();
       }}
       onKeyDown={(event) => {
         if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
@@ -198,60 +223,44 @@ export function MethodForm({
         </div>
       )}
 
-      {meta.examples.length > 0 && (
-        <div className={`${ui.surface} p-3`}>
-          <label htmlFor="example-select" className={ui.label}>
-            <span className="flex items-center gap-1.5">
-              <Icon name="sparkles" size={13} className="text-accent-text" />
-              Worked examples
-            </span>
-          </label>
-          <select
-            id="example-select"
-            value=""
-            onChange={(event) => {
-              const example = meta.examples.find((item) => item.name === event.target.value);
-              if (example) handleLoadExample(example.inputs);
-            }}
-            className={`${ui.input} mt-1.5`}
-          >
-            <option value="">— choose a worked example —</option>
-            {meta.examples.map((example) => (
-              <option key={example.name} value={example.name}>
-                {example.name}
-              </option>
-            ))}
-          </select>
-          <p className="mt-1.5 text-2xs leading-relaxed text-ink-muted">
-            Loads a ready-made problem so you can see the full solution immediately.
-          </p>
-        </div>
-      )}
-
-      {meta.input_schema.map((field) => (
-        <div key={field.key} id={`field-${field.key}`}>
-          {renderField(
+      <div className="problem-fields">
+        {meta.input_schema.map((field, index) => {
+          // The right side stands inside the matrix before it.
+          if (rightSideOf(meta.input_schema, index - 1)) return null;
+          const right = rightSideOf(meta.input_schema, index);
+          const control = renderField(
             field,
             inputs[field.key],
             (value) => handleChange(field.key, value),
             variables,
             fieldErrors[field.key],
-          )}
-        </div>
-      ))}
+            right && {
+              field: right,
+              value: inputs[right.key],
+              onChange: (value) => handleChange(right.key, value),
+              error: fieldErrors[right.key],
+            },
+          );
+          return (
+            <div
+              key={field.key}
+              id={`field-${field.key}`}
+              className={SHORT_FIELDS.has(field.type) ? "short-field" : "col-span-full"}
+            >
+              {right ? <div id={`field-${right.key}`}>{control}</div> : control}
+            </div>
+          );
+        })}
+      </div>
 
-      <div
-        className={`flex flex-wrap gap-2 border-t border-line pt-4 ${
-          showSubmit ? "" : "justify-end"
-        }`}
-      >
-        {showSubmit && (
+      {showSubmit && (
+        <div className="flex flex-wrap gap-2 border-t border-line pt-4">
           <button
             type="submit"
             disabled={busy}
             aria-busy={busy}
             aria-keyshortcuts="Control+Enter Meta+Enter"
-            className={`${ui.btnPrimary} min-w-[8rem] flex-1`}
+            className={`${ui.btnPrimary} min-w-32 flex-1`}
           >
             <Icon
               name={busy ? "loader" : "play"}
@@ -260,12 +269,12 @@ export function MethodForm({
             />
             {busy ? "Solving…" : "Solve"}
           </button>
-        )}
-        <button type="button" onClick={handleClear} disabled={busy} className={ui.btn}>
-          <Icon name="refresh" size={14} />
-          Clear result
-        </button>
-      </div>
+          <button type="reset" disabled={busy} className={ui.btn}>
+            <Icon name="refresh" size={14} />
+            Clear result
+          </button>
+        </div>
+      )}
     </form>
   );
 }

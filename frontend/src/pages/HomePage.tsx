@@ -1,406 +1,333 @@
-import { Link } from "react-router-dom";
+import { type FormEvent, type ReactNode, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
+import { LatexView } from "../components/LatexView";
 import { LoadingSkeleton } from "../components/LoadingSkeleton";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
-import { Icon, type IconName } from "../components/ui/Icon";
 import { usePageTitle } from "../hooks/usePageTitle";
-import { useCatalogStore } from "../store/catalog";
-import { chapterVisual } from "../utils/chapters";
+import { selectChapterMethods, useCatalogStore } from "../store/catalog";
+import { useSidebarStore } from "../store/sidebar";
+import type { MethodMeta } from "../types/api";
+import { chapterProblem } from "../utils/chapters";
+import { SHARE_STATE_PARAM, encodeShareState } from "../utils/shareState";
 import { ui } from "../utils/ui";
 
-const FEATURES: { icon: IconName; title: string; text: string }[] = [
+/** The first worked example of the Bisection Method, with the solver's own values. */
+const EXAMPLE = { function: "x^3 - x - 1", a: "1", b: "2" };
+
+const EXAMPLE_STEPS = [
   {
-    icon: "list",
-    title: "Exam-style working",
-    text: "Every iteration written out in rendered LaTeX — ready to copy into your answer sheet.",
+    latex:
+      "\\begin{aligned}c_1 &= \\frac{1 + 2}{2} = 1.5\\\\ f(c_1) &= 0.875\\end{aligned}",
+    note: "The root is in the left half, so b becomes 1.5.",
   },
   {
-    icon: "chart",
-    title: "Interactive graphs",
-    text: "Zoom, pan and inspect curves, roots and convergence without leaving the page.",
-  },
-  {
-    icon: "file",
-    title: "One-click reports",
-    text: "Download a formatted PDF or a clean CSV of the iteration table for your lab file.",
-  },
-  {
-    icon: "shield",
-    title: "Safe by design",
-    text: "Formulas are parsed with a whitelist — nothing you type is ever executed as code.",
+    latex:
+      "\\begin{aligned}c_2 &= \\frac{1 + 1.5}{2} = 1.25\\\\ f(c_2) &= -0.296875\\end{aligned}",
+    note: "The root is in the right half, so a becomes 1.25.",
   },
 ];
 
-const POPULAR_METHODS = [
-  { id: "newton_raphson", name: "Newton–Raphson" },
-  { id: "simpson_13", name: "Simpson 1/3" },
-  { id: "runge_kutta_4", name: "Runge–Kutta 4" },
-  { id: "lagrange", name: "Lagrange" },
-  { id: "gauss_seidel", name: "Gauss–Seidel" },
-];
-
-/** Keep the hero and closing call-to-action stable while the catalogue loads. */
-const STARTER_METHOD = { id: "bisection", name: "Bisection Method" };
-
-/** Landing page: hero, feature overview and the six syllabus chapter cards. */
+/** Home: the contents page of the notebook, then one problem to try. */
 export function HomePage() {
   usePageTitle();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 sm:space-y-12">
-      <section className="relative overflow-hidden rounded-panel border border-[color:var(--color-border)] bg-[color:var(--color-surface)] p-6 sm:p-9 lg:p-12">
-        <div aria-hidden="true" className="bg-grid absolute inset-0 opacity-80" />
-
-        <div className="relative grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr]">
-          <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[color:var(--color-border)] bg-[color:var(--color-surface-2)] px-3 py-1.5 text-[11px] font-semibold text-[color:var(--color-accent)]">
-              <Icon name="cap" size={13} />
-              ENSH 252 · IOE / Tribhuvan University
-            </span>
-
-            <h1 className="mt-5 text-balance text-4xl font-extrabold leading-[1.04] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.35rem] dark:text-white">
-              Numerical methods,{" "}
-              <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-teal-300">
-                solved step by step.
-              </span>
-            </h1>
-
-            <p className="mt-4 max-w-xl text-pretty text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-              Pick a chapter, enter your problem and get the final answer, exam-style working,
-              iteration tables, an interactive graph, convergence details and a downloadable
-              report.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-2.5">
-              <a href="#chapters" className={ui.btnPrimary}>
-                <Icon name="bookOpen" size={16} />
-                Explore chapters
-                <Icon name="arrowRight" size={15} />
-              </a>
-              <Link to={`/methods/${STARTER_METHOD.id}`} className={ui.btn}>
-                <Icon name="play" size={14} />
-                Try {STARTER_METHOD.name.replace(/ Method$/, "")}
-              </Link>
-            </div>
-
-            <CatalogueStats />
-
-            <div className="mt-5 flex min-h-7 flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-[11px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                Popular
-              </span>
-              {POPULAR_METHODS.map((method) => (
-                <Link key={method.id} to={`/methods/${method.id}`} className={ui.chip}>
-                  {method.name}
-                  <Icon name="arrowUpRight" size={12} />
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <SamplePreview />
-        </div>
-      </section>
-
-      <section aria-label="What you get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {FEATURES.map((feature, index) => (
-          <div
-            key={feature.title}
-            className={`animate-fade-up p-4 ${ui.card} stagger-${index + 1}`}
-          >
-            <span className={`${ui.iconBox} h-9 w-9`}>
-              <Icon name={feature.icon} size={17} />
-            </span>
-            <h2 className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
-              {feature.title}
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              {feature.text}
-            </p>
-          </div>
-        ))}
-      </section>
-
-      <ChapterCatalogue />
-
-      <section className="relative overflow-hidden rounded-panel border border-slate-800/80 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-6 shadow-card sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl"
-        />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-indigo-300">
-              Start here
-            </p>
-            <h2 className="mt-1.5 text-xl font-bold text-white">
-              See a complete solution in under a minute
-            </h2>
-            <p className="mt-1.5 max-w-lg text-sm text-slate-300">
-              Load a worked example, press solve, then explore the steps, table, graph and
-              theory — no setup required.
-            </p>
-          </div>
-          <Link
-            to={`/methods/${STARTER_METHOD.id}`}
-            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-control bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-          >
-            Open {STARTER_METHOD.name.replace(/ Method$/, "")}
-            <Icon name="arrowRight" size={15} />
-          </Link>
-        </div>
-      </section>
+    <div className="@container space-y-6">
+      <Contents />
+      <Example />
     </div>
   );
 }
 
-function CatalogueStats() {
-  const chapters = useCatalogStore((state) => state.chapters);
-  const status = useCatalogStore((state) => state.status);
-  const ready = status === "ready";
-  const available = chapters.reduce((sum, chapter) => sum + chapter.available_count, 0);
-  const total = chapters.reduce((sum, chapter) => sum + chapter.method_count, 0);
+/** Every method in the order of the course, under the kind of problem its chapter solves. */
+function Contents() {
+  return (
+    <section id="chapters" className="page-sheet sheet squared margin-line">
+      <div className="margin-content pb-8 pt-7">
+        <h1 className="text-2xl font-bold text-ink @[40rem]:text-3xl">Numerical Methods</h1>
+        <p className="reading mt-2 text-ink-muted">
+          For ENSH 252 at IOE, Tribhuvan University. Pick a method, type your problem, and read every
+          step of the working.
+        </p>
+        <OwnMethods />
+        <ChapterList />
+      </div>
+    </section>
+  );
+}
+
+/** Recent and favourite methods, once the student has any. */
+function OwnMethods() {
+  const methods = useCatalogStore((state) => state.methods);
+  const recent = useSidebarStore((state) => state.recent);
+  const favorites = useSidebarStore((state) => state.favorites);
+  const find = (ids: string[]): MethodMeta[] =>
+    ids.flatMap((id) => methods.find((method) => method.id === id) ?? []);
+  const groups = [
+    { title: "Favorites", items: find(favorites) },
+    { title: "Recent", items: find(recent) },
+  ].filter(({ items }) => items.length > 0);
+  if (groups.length === 0) return null;
 
   return (
-    <dl className="mt-8 grid max-w-md grid-cols-3 gap-3">
-      {[
-        { value: ready ? `${available}/${total}` : "—", label: "Methods ready" },
-        { value: ready ? String(chapters.length) : "—", label: "Chapters" },
-        { value: "PDF + CSV", label: "Report exports" },
-      ].map((stat) => (
-        <div
-          key={stat.label}
-          className="rounded-xl border border-slate-200/70 bg-white/60 px-3 py-2.5 backdrop-blur dark:border-white/[0.07] dark:bg-white/[0.03]"
-        >
-          <dt className="text-[10px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            {stat.label}
-          </dt>
-          <dd className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">
-            {stat.value}
-          </dd>
+    <dl className="mt-4">
+      {groups.map(({ title, items }) => (
+        <div key={title} className="flex flex-wrap items-baseline gap-x-5">
+          <dt className="text-sm font-bold text-ink">{title}</dt>
+          {items.map((method) => (
+            <dd key={method.id}>
+              <MethodLink method={method} />
+            </dd>
+          ))}
         </div>
       ))}
     </dl>
   );
 }
 
-function ChapterCatalogue() {
+function MethodLink({ method }: { method: MethodMeta }) {
+  return (
+    <Link
+      to={`/methods/${method.id}`}
+      className="inline-flex min-h-11 items-center text-ink underline decoration-line-strong underline-offset-4 hover:text-accent hover:decoration-current sm:min-h-8"
+    >
+      {method.name.replace(/(?<!'s) Method$/, "")}
+    </Link>
+  );
+}
+
+function ChapterList() {
   const chapters = useCatalogStore((state) => state.chapters);
+  const methods = useCatalogStore((state) => state.methods);
   const status = useCatalogStore((state) => state.status);
   const error = useCatalogStore((state) => state.error);
   const load = useCatalogStore((state) => state.load);
-  const loading = status === "loading" || status === "idle";
-  const total = chapters.reduce((sum, chapter) => sum + chapter.method_count, 0);
+
+  if (status === "loading" || status === "idle") {
+    return <LoadingSkeleton lines={8} className="mt-8 max-w-3xl" />;
+  }
+  if (status === "error" && error) {
+    return (
+      <ErrorState
+        title="The methods could not load"
+        error={error}
+        onRetry={() => void load(true)}
+        retryLabel="Try again"
+        className="mt-8"
+      />
+    );
+  }
+  if (chapters.length === 0) {
+    return (
+      <EmptyState
+        title="No chapters yet"
+        description="The list of methods is empty. Load it again to get the latest one."
+        action={
+          <button type="button" onClick={() => void load(true)} className={ui.btn}>
+            Load again
+          </button>
+        }
+      />
+    );
+  }
 
   return (
-    <section id="chapters" className="scroll-mt-24">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className={ui.sectionLabel}>Syllabus</p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Browse by chapter
-          </h2>
-        </div>
-        {!loading && (
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            {total} methods across {chapters.length} chapters
-          </p>
-        )}
-      </div>
-
-      {status === "error" && error && (
-        <ErrorState
-          title="The syllabus could not load"
-          error={error}
-          onRetry={() => void load(true)}
-          retryLabel="Reload catalogue"
-          className="mb-4"
-        />
-      )}
-
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className={`min-h-[13.5rem] p-5 ${ui.card}`}>
-              <LoadingSkeleton lines={3} />
-            </div>
-          ))}
-        </div>
-      ) : chapters.length === 0 ? (
-        status === "error" ? null : (
-          <EmptyState
-            icon="layers"
-            title="No chapters yet"
-            description="The syllabus catalogue is empty. Reload it to pull the latest chapter list."
-            action={
-              <button type="button" onClick={() => void load(true)} className={ui.btn}>
-                <Icon name="refresh" size={14} />
-                Reload catalogue
-              </button>
-            }
-          />
-        )
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {chapters.map((chapter) => {
-            const visual = chapterVisual(chapter.id);
-            const percent =
-              chapter.method_count === 0
-                ? 0
-                : Math.round((chapter.available_count / chapter.method_count) * 100);
-            return (
+    <ol className="mt-6">
+      {chapters.map((chapter) => (
+        <li
+          key={chapter.id}
+          className="relative grid gap-x-10 gap-y-1 border-t border-line-strong py-4 @[56rem]:grid-cols-[15rem_1fr]"
+        >
+          <span
+            aria-hidden="true"
+            className="margin-number pt-4 font-serif text-lg font-bold leading-7 text-accent"
+          >
+            {chapter.number}
+          </span>
+          <div>
+            <h2 className="text-lg font-bold leading-7">
               <Link
-                key={chapter.id}
                 to={`/chapters/${chapter.id}`}
-                className={`group relative flex min-h-[13.5rem] flex-col overflow-hidden p-5 ${ui.card} ${ui.cardHover}`}
+                className="touch-link text-ink underline-offset-4 hover:underline"
               >
-                <div className="flex items-start justify-between">
-                  <span
-                    className={`flex h-11 w-11 items-center justify-center rounded-2xl ${visual.tint}`}
-                  >
-                    <Icon name={visual.icon} size={21} />
-                  </span>
-                  <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {String(chapter.number).padStart(2, "0")}
-                  </span>
-                </div>
-
-                <h3 className="mt-4 text-[15px] font-semibold text-slate-900 dark:text-slate-100">
-                  {chapter.title}
-                </h3>
-                <p className="mt-1.5 flex-1 text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
-                  {chapter.description}
-                </p>
-
-                <div className="mt-4 flex items-center justify-between text-[11px]">
-                  <span className="font-medium text-slate-500 dark:text-slate-400">
-                    {chapter.available_count} of {chapter.method_count} available
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-semibold text-slate-600 transition group-hover:text-indigo-600 dark:text-slate-300 dark:group-hover:text-indigo-300">
-                    Open
-                    <Icon
-                      name="arrowRight"
-                      size={13}
-                      className="transition group-hover:translate-x-0.5"
-                    />
-                  </span>
-                </div>
-                <div className="mt-2 h-1 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.06]">
-                  <div
-                    className={`h-full rounded-full bg-gradient-to-r ${visual.gradient}`}
-                    style={{ width: `${percent}%` }}
-                  />
-                </div>
+                {chapter.title}
               </Link>
-            );
-          })}
+            </h2>
+            <p className="text-ink">
+              <LatexView latex={chapterProblem(chapter.id)} />
+            </p>
+          </div>
+          <ul className="gap-x-8 @[40rem]:columns-[19rem]">
+            {selectChapterMethods(methods, chapter.id).map((method) => (
+              <li key={method.id} className="break-inside-avoid">
+                <MethodLink method={method} />
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A real problem in the real style. The three values can be changed before it is opened. */
+function Example() {
+  const navigate = useNavigate();
+  const [problem, setProblem] = useState(EXAMPLE);
+
+  function solve(event: FormEvent): void {
+    event.preventDefault();
+    const number = (text: string): number | string =>
+      text.trim() === "" || Number.isNaN(Number(text)) ? text : Number(text);
+    const state = encodeShareState({
+      method: "bisection",
+      inputs: {
+        function: problem.function,
+        a: number(problem.a),
+        b: number(problem.b),
+        tolerance: 1e-6,
+        max_iterations: 50,
+      },
+      tab: "answer",
+    });
+    void navigate(`/methods/bisection?${SHARE_STATE_PARAM}=${state}`);
+  }
+
+  const field = (key: keyof typeof EXAMPLE, name: string, width: string): ReactNode => (
+    <input
+      type="text"
+      aria-label={name}
+      spellCheck={false}
+      autoComplete="off"
+      value={problem[key]}
+      onChange={(event) => setProblem({ ...problem, [key]: event.target.value })}
+      className={`${ui.input} ${width} !w-auto min-w-0 font-mono`}
+    />
+  );
+
+  return (
+    <section aria-labelledby="example-heading" className="page-sheet sheet squared">
+      <div className="grid @[56rem]:grid-cols-2">
+        <div className="px-5 py-7 @[56rem]:px-10">
+          <h2 id="example-heading" className="text-xl font-bold text-ink">
+            Find where a curve crosses zero
+          </h2>
+          <form onSubmit={solve} className="mt-4 space-y-3">
+            <p className="flex items-center gap-3">
+              <LatexView latex="f(x) =" />
+              {field("function", "Function f(x)", "max-w-64 flex-1")}
+            </p>
+            <p className="flex flex-wrap items-center gap-3">
+              between
+              {field("a", "Lower bound a", "max-w-20")}
+              and
+              {field("b", "Upper bound b", "max-w-20")}
+              <button type="submit" className={`${ui.btnPrimary} min-h-11`}>
+                Solve
+              </button>
+            </p>
+          </form>
+          <div className="mt-6">
+            <ExampleGraph />
+          </div>
         </div>
-      )}
+
+        <div className="margin-line relative">
+          <div className="margin-content py-7">
+            <p className="reading text-ink-muted">
+              Bisection on <LatexView latex="x^3 - x - 1" /> begins like this:
+            </p>
+            <ol className="mt-4 space-y-5">
+              {EXAMPLE_STEPS.map((step, index) => (
+                <li key={index} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="margin-number text-sm font-bold leading-7 text-accent"
+                  >
+                    {index + 1}
+                  </span>
+                  <h3 className="font-serif text-lg font-bold text-ink">Iteration {index + 1}</h3>
+                  <div className="working mt-1">
+                    <LatexView latex={step.latex} display />
+                  </div>
+                  <p className="reading mt-1">{step.note}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="reading mt-5 text-ink-muted">and ends after 20 iterations:</p>
+            <p className="answer-box mt-2 font-serif text-2xl font-bold text-ink">
+              Root = <span className="figures">1.324718</span>
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
 
-/** Decorative sample result card for the hero (static, not connected to the API). */
-function SamplePreview() {
+const GRAPH = { width: 320, height: 200, left: 0.7, right: 2.1, bottom: -2, top: 5.6 };
+const plotX = (x: number): number =>
+  ((x - GRAPH.left) / (GRAPH.right - GRAPH.left)) * GRAPH.width;
+const plotY = (y: number): number =>
+  ((GRAPH.top - y) / (GRAPH.top - GRAPH.bottom)) * GRAPH.height;
+const CURVE = Array.from({ length: 41 }, (_, index) => {
+  const x = GRAPH.left + (index / 40) * (GRAPH.right - GRAPH.left);
+  return `${plotX(x).toFixed(1)},${plotY(x ** 3 - x - 1).toFixed(1)}`;
+}).join(" ");
+
+/** The curve of the example, drawn as plain SVG so that Home stays light. */
+function ExampleGraph() {
+  const zero = plotY(0);
   return (
-    <div className="relative hidden animate-fade-up sm:block stagger-2">
-      <div
-        aria-hidden="true"
-        className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-indigo-500/10 via-violet-500/10 to-teal-400/10 blur-2xl"
+    <svg
+      viewBox={`0 0 ${GRAPH.width} ${GRAPH.height}`}
+      role="img"
+      aria-label="The curve x³ − x − 1 crosses the x-axis at 1.324718, between 1 and 2"
+      className="plain w-full max-w-[28rem] border border-line"
+    >
+      <line
+        x1="0"
+        x2={GRAPH.width}
+        y1={zero}
+        y2={zero}
+        stroke="var(--color-border-strong)"
+        strokeWidth="1.5"
       />
-      <div className="relative rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-2xl shadow-slate-900/10 backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/80 dark:shadow-black/30">
-        <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
-            <Icon name="sparkles" size={13} />
-            Live preview
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Converged
-          </span>
-        </div>
-
-        <div className="mt-4 rounded-xl border border-slate-200/70 bg-slate-50/70 px-3.5 py-3 dark:border-white/[0.06] dark:bg-slate-950/40">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            Solve for the root of
-          </p>
-          <p className="mt-1 font-mono text-sm text-slate-700 dark:text-slate-200">
-            f(x) = x³ − x − 1
-          </p>
-        </div>
-
-        <div className="mt-4 flex items-end justify-between gap-3">
-          <div>
-            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Approximate root
-            </p>
-            <p className="mt-0.5 font-mono text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              1.324718
-            </p>
-          </div>
-          <span className="rounded-lg bg-indigo-50 px-2 py-1 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
-            20 iterations
-          </span>
-        </div>
-
-        <svg
-          viewBox="0 0 280 104"
-          className="mt-4 h-24 w-full text-indigo-500 dark:text-indigo-400"
-          role="img"
-          aria-label="Illustrative curve crossing the x-axis at the root"
-        >
-          <defs>
-            <linearGradient id="hero-curve" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <g stroke="currentColor" strokeOpacity="0.12" strokeWidth="1">
-            <path d="M0 78h280" />
-            <path d="M0 26h280" />
-            <path d="M188 0v104" />
-          </g>
-          <path
-            d="M8 96C42 92 56 82 74 64s20-44 38-46 26 24 38 40 24 18 58 10"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
+      {[1, 1.5, 2].map((x) => (
+        <g key={x}>
+          <line
+            x1={plotX(x)}
+            x2={plotX(x)}
+            y1={zero - 4}
+            y2={zero + 4}
+            stroke="var(--color-border-strong)"
+            strokeWidth="1.5"
           />
-          <path
-            d="M8 96C42 92 56 82 74 64s20-44 38-46 26 24 38 40 24 18 58 10v36H8Z"
-            fill="url(#hero-curve)"
-          />
-          <g>
-            <line
-              x1="188"
-              y1="18"
-              x2="188"
-              y2="86"
-              stroke="currentColor"
-              strokeDasharray="3 4"
-              strokeOpacity="0.5"
-            />
-            <circle cx="188" cy="66" r="4.5" fill="currentColor" />
-            <circle cx="188" cy="66" r="9" fill="currentColor" fillOpacity="0.14" />
-          </g>
-        </svg>
-
-        <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-[11px] dark:border-white/[0.06]">
-          <span className="text-slate-600 dark:text-slate-400">Absolute error</span>
-          <span className="font-mono font-medium text-slate-700 dark:text-slate-200">
-            9.5 × 10⁻⁷
-          </span>
-        </div>
-      </div>
-
-      <div className="absolute -bottom-4 -left-4 flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2 text-[11px] font-medium text-slate-600 shadow-lg backdrop-blur dark:border-white/10 dark:bg-slate-900/95 dark:text-slate-300">
-        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
-          <Icon name="list" size={13} />
-        </span>
-        Step-by-step working
-      </div>
-    </div>
+          <text
+            x={plotX(x)}
+            y={zero + 20}
+            textAnchor="middle"
+            fontSize="13"
+            fill="var(--color-text-muted)"
+          >
+            {x}
+          </text>
+        </g>
+      ))}
+      <polyline points={CURVE} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" />
+      <circle cx={plotX(1.324718)} cy={zero} r="5" fill="var(--margin-line)" />
+      <text
+        x={plotX(1.324718) - 6}
+        y={zero - 14}
+        textAnchor="end"
+        fontSize="14"
+        fontWeight="700"
+        fill="var(--color-text)"
+      >
+        1.324718
+      </text>
+    </svg>
   );
 }

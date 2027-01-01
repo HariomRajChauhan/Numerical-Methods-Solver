@@ -1,9 +1,13 @@
 @import "tailwindcss";
 @import "./design/tokens.css";
+@import "./design/notebook.css";
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  min-width: 0;
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    min-width: 0;
+    border-color: var(--color-border);
+  }
 }
 
 img, video, canvas, svg {
@@ -13,59 +17,50 @@ img, video, canvas, svg {
 
 /* Self-hosted so the first paint never waits on a third-party font host. */
 @font-face {
-  font-family: "Inter";
+  font-family: "Atkinson Hyperlegible Next";
   font-style: normal;
-  font-weight: 100 900;
+  font-weight: 200 800;
   font-display: swap;
-  src: url("/fonts/inter-latin.woff2") format("woff2");
+  src: url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
+  font-family: "Atkinson Hyperlegible Mono";
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 200 800;
   font-display: swap;
-  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  src: url("/fonts/atkinson-hyperlegible-mono.woff2") format("woff2");
 }
 
-/* Academic Paper theme. These are the unmodified official Adobe WOFF2
-   releases (see docs/audit-evidence/README.md for URLs, hashes and licence).
-   Not preloaded: only the Paper theme uses them, so Light/Dark users never
-   download these files. */
 @font-face {
-  font-family: "Source Serif 4";
+  font-family: "Andada Pro";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/source-serif-4-Regular.woff2") format("woff2");
+  src: url("/fonts/andada-pro-Regular.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Source Serif 4";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/source-serif-4-Semibold.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Source Serif 4";
+  font-family: "Andada Pro";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/fonts/source-serif-4-Bold.woff2") format("woff2");
+  src: url("/fonts/andada-pro-Bold.woff2") format("woff2");
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --header-height: 4rem;
   color-scheme: light;
 }
 
+/* Text keeps its normal size up to 1920px wide, then grows with the screen. The
+   display size is the student's own choice (see store/display.ts). Everything
+   else is in rem, so spacing and layout follow. */
 html {
+  font-size: calc(clamp(100%, 62.5% + 0.3125vw, 150%) * var(--display-scale, 1));
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+
   -webkit-text-size-adjust: 100%;
 }
 
@@ -75,16 +70,16 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-theme="paper"] h1,
-:root[data-theme="paper"] h2,
-:root[data-theme="paper"] h3,
-:root[data-theme="paper"] .font-serif-heading,
-:root[data-theme="paper"] .prose {
+h1,
+h2,
+.font-serif,
+.prose {
   font-family: var(--font-serif);
+  /* The tabular figures of this font also widen its spaces. */
+  font-variant-numeric: normal;
 }
 
 #root {
@@ -94,16 +89,6 @@ body {
 ::selection {
   background: color-mix(in oklab, var(--color-accent) 22%, transparent);
   color: var(--color-ink);
-}
-
-/* Subtle graph-paper texture used behind hero headers. */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 2rem 2rem;
-  mask-image: radial-gradient(ellipse 90% 75% at 50% 0%, black 20%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 0%, black 20%, transparent 78%);
 }
 
 .no-scrollbar {
@@ -138,6 +123,10 @@ body {
 .katex-display {
   margin: 0.4rem 0;
   padding: 0.125rem 0;
+}
+
+.katex {
+  font-size: 1.1em;
 }
 
 .katex-display > .katex {
@@ -208,10 +197,6 @@ body {
   animation: fade-up var(--duration-base) var(--ease-standard) both;
 }
 
-.animate-fade-in {
-  animation: fade-in var(--duration-fast) ease both;
-}
-
 .animate-slide-in {
   animation: slide-in var(--duration-base) var(--ease-standard) both;
 }
@@ -223,11 +208,6 @@ body {
 .animate-toast-out {
   animation: toast-out var(--duration-fast) var(--ease-standard) both;
 }
-
-.stagger-1 { animation-delay: 60ms; }
-.stagger-2 { animation-delay: 120ms; }
-.stagger-3 { animation-delay: 180ms; }
-.stagger-4 { animation-delay: 240ms; }
 
 .skeleton-shimmer {
   position: relative;
@@ -271,11 +251,8 @@ body {
 }
 
 [data-focus="true"] #main-content {
-  min-height: 100dvh !important;
-  width: 100% !important;
-  max-width: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
+  min-height: 100dvh;
+  width: 100%;
 }
 
 /* Sidebar transitions respect reduced motion. */
@@ -298,43 +275,65 @@ body {
   }
 }
 
+/* Black on white, whatever the theme is. Only the margin line stays grey. */
 @media print {
   :root,
-  :root[data-theme="paper"],
-  :root[data-theme="light"],
-  :root[data-theme="dark"] {
+  :root[data-theme] {
+    color-scheme: light !important;
+    --margin-line: #999999;
     --color-canvas: #FFFFFF;
     --color-surface: #FFFFFF;
     --color-surface-2: #FFFFFF;
-    --color-border: #E5E7EB;
-    --color-ink: #111111;
+    --color-surface-muted: #FFFFFF;
+    --color-accent-soft: #FFFFFF;
+    --color-border: #BBBBBB;
+    --color-border-strong: #666666;
+    --color-line: #BBBBBB;
+    --color-line-strong: #666666;
+    --color-text: #000000;
+    --color-text-muted: #333333;
+    --color-text-subtle: #444444;
+    --color-ink: #000000;
     --color-ink-muted: #333333;
+    --color-ink-subtle: #444444;
+    --color-accent: #000000;
+    --color-accent-text: #000000;
+    --color-success: #000000;
+    --color-warning: #000000;
+    --color-danger: #000000;
+    --digit-set: #000000;
+    --digit-open: #444444;
+    --error-bar: #888888;
   }
+
+  body * {
+    print-color-adjust: exact;
+  }
+
+  html,
   body {
-    font-family: var(--font-serif);
     background: #FFFFFF !important;
-    color: #111111 !important;
+    color: #000000 !important;
   }
+
+  .print-only {
+    display: block;
+  }
+
   .site-header,
   .site-sidebar,
+  .site-footer,
   .sidebar-open-handle,
   nav,
-  [role="navigation"],
-  button[aria-label="Search"],
   .no-print {
     display: none !important;
   }
+
   main,
   #main-content {
     width: 100% !important;
     max-width: 100% !important;
-    padding: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
   }
-  a[href]::after {
-    content: "";
-  }
-}
-*, *::before, *::after {
-  border-color: var(--color-border);
 }

@@ -40,9 +40,9 @@ const FUNCTIONS = [
 
 const BUTTON_BASE =
   "inline-flex h-10 min-w-10 items-center justify-center rounded-control border border-line " +
-  "bg-surface px-2 font-mono text-sm text-ink-muted shadow-sm transition duration-150 " +
-  "hover:border-accent-300 hover:bg-accent-soft hover:text-accent-text " +
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 active:scale-95";
+  "bg-surface px-2 font-mono text-sm text-ink transition duration-150 " +
+  "hover:border-line-strong hover:bg-accent-soft " +
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 interface KeypadButtonProps {
   label: string;
@@ -73,7 +73,7 @@ export function MathKeypad({ variables = [], onAction }: MathKeypadProps) {
     <div
       role="group"
       aria-label="Mathematical keypad"
-      className="mt-2 max-w-full overflow-hidden rounded-panel border border-line bg-surface-muted p-2"
+      className="mt-2 max-w-full overflow-hidden rounded-control border border-line bg-surface-2 p-2"
     >
       <div
         role="tablist"
@@ -89,9 +89,9 @@ export function MathKeypad({ variables = [], onAction }: MathKeypadProps) {
             aria-selected={tab === item.id}
             aria-controls="keypad-panel"
             onClick={() => setTab(item.id)}
-            className={`shrink-0 rounded-control px-2.5 py-1.5 text-2xs font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 ${
+            className={`shrink-0 rounded-control min-h-9 px-2.5 text-xs font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               tab === item.id
-                ? "bg-accent-solid text-white shadow-sm"
+                ? "bg-accent-solid text-on-accent shadow-sm"
                 : "text-ink-muted hover:bg-surface hover:text-ink"
             }`}
           >
@@ -169,7 +169,7 @@ export function MathKeypad({ variables = [], onAction }: MathKeypadProps) {
         {tab === "edit" && (
           <>
             <KeypadButton
-              label="\u232b"
+              label="⌫"
               ariaLabel="Backspace"
               wide
               onClick={() => onAction({ type: "backspace" })}
@@ -181,13 +181,13 @@ export function MathKeypad({ variables = [], onAction }: MathKeypadProps) {
               onClick={() => onAction({ type: "clear" })}
             />
             <KeypadButton
-              label="\u2190"
+              label="←"
               ariaLabel="Move cursor left"
               wide
               onClick={() => onAction({ type: "left" })}
             />
             <KeypadButton
-              label="\u2192"
+              label="→"
               ariaLabel="Move cursor right"
               wide
               onClick={() => onAction({ type: "right" })}
@@ -207,7 +207,7 @@ interface KeypadToggleProps {
 /** Show/hide button for the keypad (state is shared across all fields). */
 export function KeypadToggle({ open, onToggle }: KeypadToggleProps) {
   return (
-    <button type="button" onClick={onToggle} aria-expanded={open} className={ui.btnGhost}>
+    <button type="button" onClick={onToggle} aria-expanded={open} className={`${ui.btnGhost} keypad-toggle -mr-2.5 !min-h-0 !py-0`}>
       {open ? "Hide keypad" : "Keypad"}
     </button>
   );

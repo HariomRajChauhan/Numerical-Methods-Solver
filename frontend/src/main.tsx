@@ -4,10 +4,12 @@ import { BrowserRouter } from "react-router-dom";
 
 import App from "./App";
 import "./index.css";
+import { applyDisplaySize, useDisplayStore } from "./store/display";
 import { applyTheme, initThemeListener, useThemeStore } from "./store/theme";
 
 applyTheme(useThemeStore.getState().mode);
 initThemeListener();
+applyDisplaySize(useDisplayStore.getState().size);
 
 const container = document.getElementById("root");
 if (!container) {

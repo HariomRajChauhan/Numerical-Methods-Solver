@@ -1,90 +1,93 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
-import { CopyButton } from "./CopyButton";
+import { type CodeToken, codeTokens } from "../utils/codeTokens";
 import { ui } from "../utils/ui";
-import { Icon, type IconName } from "./ui/Icon";
+import { CopyButton } from "./CopyButton";
 
 interface CodePanelProps {
   title: string;
-  icon?: IconName;
-  language?: string;
+  language: "pseudocode" | "python";
   code: string;
   emptyMessage?: string;
-  /** Buttons rendered on the right side of the panel header. */
+  /** Show only this many lines until the student opens the rest. */
+  foldAfter?: number;
+  /** Buttons beside the copy button. */
   actions?: ReactNode;
 }
 
-/** Dark code block with line numbers, labelled header, copy button and per-theme syntax tokens. */
+const TONE: Record<CodeToken["kind"], string> = {
+  plain: "",
+  keyword: "font-bold text-accent",
+  comment: "text-ink-muted",
+};
+
+/** Code on a plain ground. Line numbers are never copied, and long lines never wrap. */
 export function CodePanel({
   title,
-  icon = "code",
   language,
   code,
   emptyMessage = "Nothing to show yet.",
+  foldAfter,
   actions,
 }: CodePanelProps) {
-  const lines = code.trim() ? code.trim().split("\n") : [];
+  const [open, setOpen] = useState(false);
+  const text = code.replace(/^\s*\n|\s+$/g, "");
+  const lines = useMemo(
+    () => (text ? codeTokens(text.split("\n"), language) : []),
+    [text, language],
+  );
+
+  if (lines.length === 0) return <p className="text-ink-muted">{emptyMessage}</p>;
+
+  // Hiding two or three lines behind a button would help nobody.
+  const folds = foldAfter !== undefined && lines.length > foldAfter + 3;
+  const folded = folds && !open;
 
   return (
-    <section className={`overflow-hidden ${ui.card}`}>
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[color:var(--color-border)] px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className={`${ui.iconBox} h-7 w-7`}>
-            <Icon name={icon} size={14} />
-          </span>
-          <h2 className="truncate text-sm font-semibold text-[color:var(--color-text)]">{title}</h2>
-          {language && (
-            <span className="rounded-md bg-[color:var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--color-text-muted)]">
-              {language}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-1">
-          {lines.length > 0 && <CopyButton text={code.trim()} label="Copy code" />}
+    <div>
+      <header className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h3 className="font-serif text-lg font-bold text-ink">{title}</h3>
+        <div className="no-print -mr-2.5 flex flex-wrap items-center">
+          <CopyButton text={text} label={language === "python" ? "Copy code" : "Copy pseudocode"} />
           {actions}
         </div>
       </header>
-
-      {lines.length > 0 ? (
-        <div className="relative">
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[color:color-mix(in_oklab,var(--color-accent)_40%,transparent)] to-transparent"
-          />
-          <pre
-            role="region"
-            tabIndex={0}
-            aria-label={`${title} code`}
-            className="max-h-[36rem] overflow-auto bg-[color:var(--color-surface-2)] p-0 font-mono text-xs leading-relaxed text-[color:var(--color-text)] scroll-slim focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[color:var(--color-accent)]"
-          >
-            <table className="w-full border-collapse" role="presentation">
-              <tbody>
-                {lines.map((line, i) => (
-                  <tr key={i} className="hover:bg-[color:color-mix(in_oklab,var(--color-accent)_5%,transparent)]">
-                    <td
-                      aria-hidden="true"
-                      className="select-none border-r border-[color:var(--color-border)] px-3 py-0.5 text-right text-[color:var(--color-text-subtle)] opacity-50"
-                      style={{ minWidth: "3rem" }}
-                    >
-                      {i + 1}
-                    </td>
-                    <td className="px-4 py-0.5 whitespace-pre">
-                      <code>{line}</code>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </pre>
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-          <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-1)] bg-[color:var(--color-surface-2)] text-[color:var(--color-text-subtle)]">
-            <Icon name={icon} size={19} />
-          </span>
-          <p className="text-sm text-[color:var(--color-text-muted)]">{emptyMessage}</p>
-        </div>
+      <pre
+        role="region"
+        tabIndex={0}
+        aria-label={title}
+        className="plain overflow-x-auto border border-line py-3 font-mono text-sm leading-relaxed text-ink scroll-slim focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+      >
+        <code className="code-lines">
+          {lines.map((tokens, index) => (
+            <span
+              key={index}
+              className={`code-line ${folded && index >= (foldAfter ?? 0) ? "folded-line" : ""}`}
+            >
+              {tokens.map((token, part) =>
+                token.kind === "plain" ? (
+                  token.text
+                ) : (
+                  <span key={part} className={TONE[token.kind]}>
+                    {token.text}
+                  </span>
+                ),
+              )}
+              {"\n"}
+            </span>
+          ))}
+        </code>
+      </pre>
+      {folds && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          className={`${ui.btn} no-print mt-3`}
+        >
+          {open ? `Show the first ${foldAfter} lines` : `Show all ${lines.length} lines`}
+        </button>
       )}
-    </section>
+    </div>
   );
 }

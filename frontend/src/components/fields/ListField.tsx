@@ -49,7 +49,7 @@ export function ListField({ field, value, onChange, error }: ListFieldProps) {
   );
 
   return (
-    <FieldWrapper
+    <FieldWrapper action={<KeypadToggle open={keypad.show} onToggle={keypad.toggle} />}
       field={field}
       error={error}
       preview={
@@ -87,9 +87,6 @@ export function ListField({ field, value, onChange, error }: ListFieldProps) {
           className={`${ui.input} font-mono ${error ? ui.inputError : ""}`}
         />
       )}
-      <div className="mt-1">
-        <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
-      </div>
       {keypad.show && <NumericKeypad list={isPoints ? "points" : "vector"} onAction={keypad.handleAction} />}
     </FieldWrapper>
   );

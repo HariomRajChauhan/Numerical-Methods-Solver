@@ -34,11 +34,12 @@ describe("Phase B — site content configuration", () => {
     expect(site.license.statement).toContain(site.owner.name);
   });
 
-  it("lists exactly the five localStorage keys audited in Phase A", () => {
+  it("lists exactly the six localStorage keys that the app writes", () => {
     expect([...site.storageKeys].sort()).toEqual(
       [
         "nms.keypad.numeric.open",
         "nms.keypad.open",
+        "nms-display-size",
         "nms-sidebar",
         "nms-theme",
         "nms.workspace.input-width",

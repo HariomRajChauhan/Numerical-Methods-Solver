@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { site } from "../../content/site";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { ui } from "../../utils/ui";
-import { Icon } from "../ui/Icon";
 
 interface LegalPageProps {
   /** Short title used both in the heading and the document title. */
@@ -18,29 +17,27 @@ export function LegalPage({ title, intro, children }: LegalPageProps) {
   usePageTitle(title);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <header className={`p-6 sm:p-8 ${ui.card}`}>
-        <p className={ui.sectionLabel}>
-          {site.name} · version {site.version}
-        </p>
-        <p className="mt-1 text-xs text-[color:var(--color-ink-muted)]">
-          Last updated: <time dateTime={site.buildDate}>{site.buildDate}</time>
-        </p>
-        <h1 className="font-serif-heading mt-2 text-3xl font-bold tracking-tight text-[color:var(--color-ink)] sm:text-4xl">
-          {title}
-        </h1>
-        {intro && <p className="prose mt-3 text-sm leading-relaxed text-[color:var(--color-ink-muted)]">{intro}</p>}
-      </header>
+    <article className="page-sheet sheet">
+      <div className="space-y-9 break-words px-5 py-8 sm:px-10">
+        <header>
+          <h1 className="text-2xl font-bold text-ink lg:text-3xl">{title}</h1>
+          <p className="mt-2 text-sm text-ink-muted">
+            {site.name}, version {site.version}. Last updated:{" "}
+            <time dateTime={site.buildDate}>{site.buildDate}</time>
+          </p>
+          {intro && <p className="reading mt-4">{intro}</p>}
+        </header>
 
-      {children}
+        {children}
 
-      <footer className={`p-5 ${ui.card}`}>
-        <p className="text-xs leading-relaxed text-[color:var(--color-ink-muted)]">
-          © {site.year} {site.owner.name}. {site.license.mode.replace(/-/g, " ")}. These pages are a
-          drafting aid, not legal advice. Source: {site.repoUrl}
-        </p>
-      </footer>
-    </div>
+        <footer className="border-t border-line pt-4 text-sm text-ink-muted">
+          <p className="max-w-[75ch]">
+            © {site.year} {site.owner.name}. {site.license.mode.replace(/-/g, " ")}. These pages are
+            a drafting aid, not legal advice. Source: {site.repoUrl}
+          </p>
+        </footer>
+      </div>
+    </article>
   );
 }
 
@@ -52,14 +49,14 @@ export function LegalSections({ sections }: LegalSectionsProps) {
   return (
     <>
       {sections.map((section) => (
-        <section key={section.heading} className={`p-5 sm:p-6 ${ui.card}`} aria-labelledby={`legal-${slug(section.heading)}`}>
+        <section key={section.heading} aria-labelledby={`legal-${slug(section.heading)}`}>
           <h2
             id={`legal-${slug(section.heading)}`}
-            className="font-serif-heading text-lg font-semibold tracking-tight text-[color:var(--color-ink)]"
-          >
+            className="text-xl font-bold text-ink"
+         >
             {section.heading}
           </h2>
-          <div className="prose mt-3 space-y-3 text-sm leading-relaxed text-[color:var(--color-ink-muted)]">
+          <div className="reading mt-3 space-y-3">
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -76,8 +73,7 @@ function slug(value: string): string {
 
 export function LegalBackLink() {
   return (
-    <Link to={site.links.about} className={`${ui.btnGhost} w-fit`}>
-      <Icon name="arrowLeft" size={14} />
+    <Link to={site.links.about} className={`touch-link ${ui.btnGhost} w-fit`}>
       Back to the app
     </Link>
   );

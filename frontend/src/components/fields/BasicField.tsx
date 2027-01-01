@@ -42,7 +42,7 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
               onChange={(event) => onChange(event.target.checked)}
               className="peer sr-only"
             />
-            <span className="h-5 w-9 rounded-pill bg-line-strong transition duration-150 peer-checked:bg-accent-solid peer-focus-visible:ring-2 peer-focus-visible:ring-accent-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas" />
+            <span className="h-5 w-9 rounded-pill bg-line-strong transition duration-150 peer-checked:bg-accent-solid peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-canvas" />
             <span className="absolute left-0.5 h-4 w-4 rounded-full bg-surface shadow-sm transition duration-150 peer-checked:translate-x-4" />
           </span>
           Enabled
@@ -74,7 +74,7 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
 
   if (field.type === "text" && field.rows) {
     return (
-      <FieldWrapper field={field} error={error}>
+      <FieldWrapper action={<KeypadToggle open={keypad.show} onToggle={keypad.toggle} />} field={field} error={error}>
         <textarea
           ref={textareaRef}
           id={field.key}
@@ -87,9 +87,6 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
           aria-describedby={field.help ? `${field.key}-help` : undefined}
           className={`${ui.input} font-mono ${error ? ui.inputError : ""}`}
         />
-        <div className="mt-1">
-          <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
-        </div>
         {keypad.show && (
           <MathKeypad variables={keypadVariables} onAction={keypad.handleAction} />
         )}
@@ -98,7 +95,7 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
   }
 
   return (
-    <FieldWrapper field={field} error={error}>
+    <FieldWrapper action={<KeypadToggle open={keypad.show} onToggle={keypad.toggle} />} field={field} error={error}>
       <input
         ref={inputRef}
         id={field.key}
@@ -110,9 +107,6 @@ export function BasicField({ field, value, onChange, error, variables }: BasicFi
         aria-describedby={field.help ? `${field.key}-help` : undefined}
         className={`${ui.input} ${error ? ui.inputError : ""}`}
       />
-      <div className="mt-1">
-        <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
-      </div>
       {keypad.show && (
         <MathKeypad variables={keypadVariables} onAction={keypad.handleAction} />
       )}

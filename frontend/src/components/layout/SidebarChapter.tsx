@@ -3,7 +3,6 @@ import { NavLink } from "react-router-dom";
 
 import type { ChapterInfo, MethodMeta } from "../../types/api";
 import { selectChapterMethods } from "../../store/catalog";
-import { chapterVisual } from "../../utils/chapters";
 import { Icon } from "../ui/Icon";
 
 interface SidebarChapterProps {
@@ -26,7 +25,6 @@ export function SidebarChapter({
   onMethodClick,
   onNavigate,
 }: SidebarChapterProps) {
-  const visual = chapterVisual(chapter.id);
   const [expanded, setExpanded] = useState(activeChapterId === chapter.id);
 
   const isActiveChapter = activeChapterId === chapter.id;
@@ -45,39 +43,32 @@ export function SidebarChapter({
     >
       <summary
         data-active-chapter={isActiveChapter ? "true" : undefined}
-        className="flex cursor-pointer list-none items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/4"
+        className="flex cursor-pointer list-none items-center gap-2.5 rounded-control px-2 py-2 text-sm font-semibold text-ink transition hover:bg-surface-2"
         onClick={(event) => {
           event.preventDefault();
           onChapterClick(chapter.id);
           setExpanded((prev) => !prev);
         }}
       >
-        <span
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${visual.tint}`}
-        >
-          <Icon name={visual.icon} size={16} />
+        <span aria-hidden="true" className="w-4 shrink-0 text-center font-bold text-accent">
+          {chapter.number}
         </span>
-        <div className="min-w-0 flex-1 overflow-hidden">
-          <span className="block truncate leading-tight">{chapter.title}</span>
-          <span className="block text-[10px] font-normal text-slate-600 dark:text-slate-400">
-            Chapter {chapter.number} · {chapter.available_count}/{chapter.method_count}
-          </span>
-        </div>
+        <span className="min-w-0 flex-1 leading-snug">{chapter.title}</span>
         <Icon
           name="chevronDown"
           size={14}
-          className={`shrink-0 text-slate-400 transition ${
+          className={`shrink-0 text-ink-subtle transition ${
             isOpen ? "rotate-180" : ""
           }`}
         />
       </summary>
 
-      <ul className="ml-3.5 mt-1 space-y-0.5 border-l border-slate-200/80 pl-2.5 dark:border-white/6">
+      <ul className="mb-2 ml-4 border-l border-line">
         <li>
           <NavLink
             to={`/chapters/${chapter.id}`}
             onClick={onNavigate}
-            className="block rounded-lg px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-wide transition text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/4"
+            className="block py-1.5 pl-3.5 pr-2 text-sm text-ink-muted transition hover:bg-surface-2 hover:text-ink"
           >
             Chapter overview
           </NavLink>
@@ -92,24 +83,17 @@ export function SidebarChapter({
               }}
               title={method.summary}
               className={({ isActive }) =>
-                `flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] transition ${
+                `flex items-center gap-1.5 py-1.5 pl-3.5 pr-2 text-sm transition ${
                   isActive
-                    ? "bg-indigo-50 font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200"
-                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/4 dark:hover:text-white"
+                    ? "bg-accent-soft font-semibold text-accent shadow-[inset_4px_0_0_0_var(--color-accent)]"
+                    : "text-ink-muted hover:bg-surface-2 hover:text-ink"
                 }`
               }
               aria-current={activeMethodId === method.id ? "page" : undefined}
             >
-              <span className="min-w-0 flex-1 truncate">{method.name}</span>
+              <span className="min-w-0 flex-1">{method.name}</span>
               {method.status === "coming_soon" && (
-                <>
-                  <Icon
-                    name="clock"
-                    size={12}
-                    className="shrink-0 text-slate-400 dark:text-slate-500"
-                  />
-                  <span className="sr-only">Coming soon</span>
-                </>
+                <span className="shrink-0 text-2xs">Coming soon</span>
               )}
             </NavLink>
           </li>

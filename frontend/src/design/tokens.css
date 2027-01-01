@@ -1,13 +1,12 @@
 /**
- * Design tokens — Design System v2 ("Modern Scholar")
+ * Design tokens: the Numerical Notebook. See design.md in the project root.
  */
 @theme {
   --font-sans:
-    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono:
-    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-serif:
-    "Source Serif 4", "Newsreader", ui-serif, Georgia, serif;
+    "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: "Andada Pro", ui-serif, Georgia, serif;
 
   /* Spacing 4px base */
   --spacing-0: 0;
@@ -21,39 +20,42 @@
   --spacing-16: 4rem;   /* 64 */
   --spacing-24: 6rem;   /* 96 */
 
-  /* Radius */
-  --radius-1: 0.5rem;   /* 8 */
-  --radius-2: 0.75rem;  /* 12 */
-  --radius-3: 1rem;     /* 16 */
+  /* Radius: sheets 4px, controls 6px. */
+  --radius-1: 0.375rem;
+  --radius-2: 0.25rem;
+  --radius-3: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.375rem;
   --radius-pill: 9999px;
 
   /* Borders */
-  --border-1: 1px;
 
   /* Shadows (e1, e2, e3) */
   --shadow-e1: 0 1px 2px rgba(16, 24, 40, 0.04);
-  --shadow-e2: 0 4px 12px rgba(16, 24, 40, 0.08);
   --shadow-e3: 0 12px 32px rgba(16, 24, 40, 0.14);
   --shadow-popover: 0 12px 32px rgba(16, 24, 40, 0.14);
   --shadow-focus: 0 0 0 2px var(--color-focus-ring);
 
-  /* Type scale */
-  --text-2xs: 0.75rem;   /* 12 */
+  /* Type scale, in rem so that everything grows with the display size. */
+  --text-2xs: 0.8125rem; /* small notes, the smallest size allowed */
   --text-2xs--line-height: 1.5;
-  --text-xs: 0.8125rem;  /* 13 */
+  --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
-  --text-sm: 0.875rem;   /* 14 */
+  --text-sm: 0.9375rem; /* interface and tables */
   --text-sm--line-height: 1.5;
-  --text-base: 1rem;     /* 16 */
-  --text-base--line-height: 1.5;
-  --text-lg: 1.25rem;    /* 20 */
-  --text-lg--line-height: 1.3;
-  --text-xl: 1.5rem;     /* 24 */
+  --text-base: 1.0625rem; /* reading */
+  --text-base--line-height: 1.65;
+  --text-lg: 1.125rem; /* step titles */
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.375rem; /* section headings */
   --text-xl--line-height: 1.3;
-  --text-2xl: 2rem;      /* 32 */
-  --text-2xl--line-height: 1.25;
-  --text-display: 3.5rem; /* 56 */
-  --text-display--line-height: 1.07;
+  --text-2xl: 1.75rem; /* page title on phones */
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.25rem; /* page title */
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 3rem; /* main answer */
+  --text-4xl--line-height: 1.1;
 
   /* Motion */
   --duration-fast: 120ms;
@@ -63,8 +65,6 @@
   /* Z-index */
   --z-header: 40;
   --z-sidebar: 40;
-  --z-flyout: 50;
-  --z-overlay: 30;
   --z-popover: 60;
   --z-palette: 70;
 }
@@ -84,7 +84,6 @@
   --color-surface-2: var(--color-surface-2);
   --color-surface-3: var(--color-surface-3);
   --color-surface-muted: var(--color-surface-muted);
-  --color-surface-raised: var(--color-surface-raised);
   --color-border: var(--color-border);
   --color-border-strong: var(--color-border-strong);
   --color-line: var(--color-line);
@@ -97,159 +96,142 @@
   --color-ink-subtle: var(--color-ink-subtle);
   --color-accent: var(--color-accent);
   --color-accent-hover: var(--color-accent-hover);
+  --color-on-accent: var(--color-on-accent);
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-text: var(--color-accent-text);
-  --color-accent-500: var(--color-accent-500);
-  --color-accent-600: var(--color-accent-600);
-  --color-accent-300: var(--color-accent-300);
   --color-accent-solid: var(--color-accent-solid);
   --color-accent-solid-hover: var(--color-accent-solid-hover);
-  --color-accent-soft-line: var(--color-accent-soft-line);
   --color-success: var(--color-success);
-  --color-success-soft: var(--color-success-soft);
   --color-warning: var(--color-warning);
   --color-warning-soft: var(--color-warning-soft);
   --color-danger: var(--color-danger);
   --color-danger-soft: var(--color-danger-soft);
   --color-info: var(--color-info);
-  --color-info-soft: var(--color-info-soft);
 
   --radius-control: var(--radius-control);
-  --radius-card: var(--radius-card);
   --radius-panel: var(--radius-panel);
-  --radius-pill: var(--radius-pill);
 
-  --shadow-card: var(--shadow-card);
   --shadow-popover: var(--shadow-popover);
   --shadow-accent: var(--shadow-accent);
   --shadow-focus: var(--shadow-focus);
 
-  --text-body: var(--text-body);
-  --text-title: var(--text-title);
   --text-heading: var(--text-heading);
-  --text-display: var(--text-display);
 }
 
-/* Light / Utility */
+/* Light: a white answer sheet. */
 :root,
 :root[data-theme="light"] {
-  --color-canvas: #F6F7FB;
+  --color-canvas: #E7ECEA;
   --color-surface: #FFFFFF;
-  --color-surface-2: #F1F3F9;
-  --color-surface-3: #E8EBF4;
-  --color-border: #E2E6F0;
-  --color-border-strong: #CDD3E3;
-  --color-text: #0F1424;
-  --color-text-muted: #475467;
-  --color-text-subtle: #667085;
-  --color-accent: #4F46E5;
-  --color-accent-hover: #4338CA;
-  --color-accent-soft: #EEF0FF;
-  --color-success: #166534;
-  --color-warning: #B45309;
-  --color-error: #B91C1C;
-  --color-info: #1D4ED8;
-  --color-focus-ring: rgb(79 70 229 / 0.5);
+  --color-surface-2: #F2F7F4;
+  --color-surface-3: #E2EBE6;
+  --color-border: #C6DACF;
+  --color-border-strong: #6B8B7E;
+  --color-text: #1A2342;
+  --color-text-muted: #465069;
+  --color-text-subtle: #5B647B;
 
-  --brand-gradient: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+  --color-accent: #1F3FA8;
+  --color-accent-soft: #E4EAFB;
+  --color-accent-solid: #1F3FA8;
+  --color-accent-solid-hover: #18328A;
+  --color-on-accent: #FFFFFF;
 
-  --ch1: #4F46E5;
-  --ch2: #0284C7;
-  --ch3: #059669;
-  --ch4: #D97706;
-  --ch5: #E11D48;
-  --ch6: #7C3AED;
+  --color-success: #176739;
+  --color-warning: #814C00;
+  --color-error: #A72034;
+  --color-info: #1F5A9E;
 
-  --plot-font: #0F1424;
-  --plot-axis: #475467;
-  --plot-grid: #E2E6F0;
-  --plot-zero: #CDD3E3;
+
+  --sheet-grid: #E6EFEA;
+  --margin-line: #C8324A;
+  --error-bar: #B8650A;
+
+  /* Plotly needs real colours, so these repeat the values above. */
+  --plot-font: #1A2342;
+  --plot-axis: #465069;
+  --plot-grid: #C6DACF;
+  --plot-zero: #6B8B7E;
   --plot-hover: #FFFFFF;
-  --plot-modebar: #475467;
-  --grid-line: rgb(15 20 36 / 0.04);
+  --plot-modebar: #465069;
 
   color-scheme: light;
 }
 
-/* Academic Paper */
+/* Paper: a cream notebook. */
 :root[data-theme="paper"] {
-  --color-canvas: #FAF7F0;
-  --color-surface: #FFFDF8;
-  --color-surface-2: #F3EEE2;
-  --color-surface-3: #EAE3D3;
-  --color-border: #E0D8C6;
-  --color-border-strong: #CFC5AE;
-  --color-text: #1F1A14;
-  --color-text-muted: #5E5648;
-  --color-text-subtle: #7A705E;
-  --color-accent: #2B4C9B;
-  --color-accent-hover: #223D7E;
-  --color-accent-soft: #E8EDF9;
-  --color-success: #166534;
-  --color-warning: #92400E;
-  --color-error: #991B1B;
-  --color-info: #1E40AF;
-  --color-focus-ring: rgb(43 76 155 / 0.5);
+  --color-canvas: #D9D5C8;
+  --color-surface: #F5F2E7;
+  --color-surface-2: #ECE8D9;
+  --color-surface-3: #E0DBC8;
+  --color-border: #CFC8B0;
+  --color-border-strong: #7D755B;
+  --color-text: #1C2340;
+  --color-text-muted: #4A4C5A;
+  --color-text-subtle: #595A65;
 
-  --brand-gradient: linear-gradient(135deg, #2B4C9B 0%, #1E40AF 100%);
+  --color-accent: #223F94;
+  --color-accent-soft: #DFE3EE;
+  --color-accent-solid: #223F94;
+  --color-accent-solid-hover: #1A3278;
+  --color-on-accent: #FFFFFF;
 
-  --ch1: #2B4C9B;
-  --ch2: #0369A1;
-  --ch3: #047857;
-  --ch4: #B45309;
-  --ch5: #BE123C;
-  --ch6: #6D28D9;
+  --color-success: #1A5733;
+  --color-warning: #6D4000;
+  --color-error: #8E1F2B;
+  --color-info: #1F4D80;
 
-  --plot-font: #1F1A14;
-  --plot-axis: #5E5648;
-  --plot-grid: #E0D8C6;
-  --plot-zero: #CFC5AE;
-  --plot-hover: #FFFDF8;
-  --plot-modebar: #5E5648;
-  --grid-line: rgb(31 26 20 / 0.04);
+
+  --sheet-grid: #EAE5D3;
+  --margin-line: #A82A3E;
+  --error-bar: #9A5208;
+
+  /* Plotly needs real colours, so these repeat the values above. */
+  --plot-font: #1C2340;
+  --plot-axis: #4A4C5A;
+  --plot-grid: #CFC8B0;
+  --plot-zero: #7D755B;
+  --plot-hover: #F5F2E7;
+  --plot-modebar: #4A4C5A;
 
   color-scheme: light;
 }
 
-/* Developer Dark */
+/* Dark: for studying at night. */
 :root[data-theme="dark"] {
-  --color-canvas: #0A0C14;
-  --color-surface: #10131D;
-  --color-surface-2: #161A26;
-  --color-surface-3: #1D2230;
-  --color-border: #262C3B;
-  --color-border-strong: #343B4F;
-  --color-text: #E8EAF2;
-  --color-text-muted: #A0A8BC;
-  --color-text-subtle: #7C869D;
-  --color-accent: #8B8CF8;
-  --color-accent-hover: #A5A6FA;
-  --color-accent-soft: #1E2142;
-  /* Filled buttons carry white text, which needs a darker fill than accent text does. */
-  --color-accent-solid: #5B5CE2;
-  --color-accent-solid-hover: #4F46E5;
-  --color-success: #4ADE80;
-  --color-warning: #FBBF24;
-  --color-error: #F87171;
-  --color-info: #60A5FA;
-  --color-focus-ring: rgb(139 140 248 / 0.5);
+  --color-canvas: #111722;
+  --color-surface: #19212F;
+  --color-surface-2: #202A3A;
+  --color-surface-3: #2A3547;
+  --color-border: #2E3D50;
+  --color-border-strong: #647A93;
+  --color-text: #E9EDF7;
+  --color-text-muted: #AFB9CD;
+  --color-text-subtle: #939FB6;
 
-  --brand-gradient: linear-gradient(135deg, #8B8CF8 0%, #A855F7 100%);
+  --color-accent: #9FB6FF;
+  --color-accent-soft: #24304F;
+  --color-accent-solid: #3F5FCB;
+  --color-accent-solid-hover: #3553B8;
+  --color-on-accent: #FFFFFF;
 
-  --ch1: #8B8CF8;
-  --ch2: #38BDF8;
-  --ch3: #34D399;
-  --ch4: #FBBF24;
-  --ch5: #FB7185;
-  --ch6: #C084FC;
+  --color-success: #6FD29A;
+  --color-warning: #F0BC5E;
+  --color-error: #FF9099;
+  --color-info: #82BDF5;
 
-  --plot-font: #E8EAF2;
-  --plot-axis: #A0A8BC;
-  --plot-grid: #262C3B;
-  --plot-zero: #343B4F;
-  --plot-hover: #10131D;
-  --plot-modebar: #A0A8BC;
-  --grid-line: rgb(232 234 242 / 0.04);
+
+  --sheet-grid: #212C3D;
+  --margin-line: #E0687A;
+  --error-bar: #E8A04A;
+
+  /* Plotly needs real colours, so these repeat the values above. */
+  --plot-font: #E9EDF7;
+  --plot-axis: #AFB9CD;
+  --plot-grid: #2E3D50;
+  --plot-zero: #647A93;
+  --plot-hover: #19212F;
+  --plot-modebar: #AFB9CD;
 
   color-scheme: dark;
 }
@@ -259,37 +241,22 @@
   --color-line: var(--color-border);
   --color-line-strong: var(--color-border-strong);
   --color-surface-muted: var(--color-surface-2);
-  --color-surface-raised: var(--color-surface);
   --color-ink: var(--color-text);
   --color-ink-muted: var(--color-text-muted);
   --color-ink-subtle: var(--color-text-subtle);
-  --color-accent-500: var(--color-accent);
-  --color-accent-600: var(--color-accent-hover);
-  --color-accent-300: color-mix(in oklab, var(--color-accent) 55%, transparent);
+  --color-accent-hover: var(--color-accent-solid-hover);
   --color-accent-text: var(--color-accent);
-  --color-accent-solid: var(--color-accent);
-  --color-accent-solid-hover: var(--color-accent-hover);
   --color-danger: var(--color-error);
-  --color-success-soft: color-mix(in oklab, var(--color-success) 16%, transparent);
+  --color-focus-ring: var(--color-accent);
+  --digit-set: var(--color-accent);
+  --digit-open: var(--color-text-subtle);
   --color-warning-soft: color-mix(in oklab, var(--color-warning) 16%, transparent);
   --color-danger-soft: color-mix(in oklab, var(--color-error) 16%, transparent);
-  --color-info-soft: color-mix(in oklab, var(--color-info) 16%, transparent);
-  --color-accent-soft-line: color-mix(in oklab, var(--color-accent) 30%, transparent);
-  --shadow-card: var(--shadow-e1);
   --shadow-popover: var(--shadow-e3);
   --shadow-focus: 0 0 0 2px var(--color-focus-ring);
   --shadow-accent: none;
   --radius-control: var(--radius-1);
-  --radius-card: var(--radius-2);
   --radius-panel: var(--radius-3);
-  --duration-slow: 180ms;
-  --ease-emphasized: var(--ease-standard);
-  --text-body: var(--text-sm);
-  --text-body--line-height: var(--text-sm--line-height);
-  --text-title: var(--text-base);
-  --text-title--line-height: var(--text-base--line-height);
   --text-heading: var(--text-lg);
   --text-heading--line-height: var(--text-lg--line-height);
-  --text-display: var(--text-2xl);
-  --text-display--line-height: var(--text-2xl--line-height);
 }

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
+import { useExpressionLatex } from "../../hooks/useExpressionLatex";
 import type { InputField } from "../../types/api";
-import { normalizeMath } from "../../utils/mathNormalize";
 import { ui } from "../../utils/ui";
 import { LatexView } from "../LatexView";
 import { Icon } from "../ui/Icon";
@@ -35,60 +35,16 @@ export function FunctionField({ field, value, onChange, error, variables }: Func
   const inputRef = useRef<HTMLInputElement | null>(null);
   const keypad = useKeypadInput(inputRef, text, (next) => onChange(next));
 
-  const [renderState, setRenderState] = useState<{
-    text: string;
-    latex: string;
-    error: string | null;
-  }>({ text: "", latex: "", error: null });
-
-  useEffect(() => {
-    if (!text.trim()) return;
-    let active = true;
-    void import("mathjs")
-      .then(({ parse }) => {
-        if (!active) return;
-        try {
-          const node = parse(normalizeMath(text));
-          setRenderState({
-            text,
-            latex: node.toTex({ parenthesis: "keep", implicit: "hide" }),
-            error: null,
-          });
-        } catch (parseError) {
-          setRenderState({ text, latex: "", error: (parseError as Error).message });
-        }
-      })
-      .catch((loadError: unknown) => {
-        if (active) {
-          setRenderState({
-            text,
-            latex: "",
-            error:
-              loadError instanceof Error ? loadError.message : "Preview engine unavailable.",
-          });
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [text]);
-
-  const preview =
-    text.trim() && renderState.text === text
-      ? { latex: renderState.latex, error: renderState.error }
-      : { latex: "", error: null };
+  const preview = useExpressionLatex(text);
 
   return (
-    <FieldWrapper
+    <FieldWrapper action={<KeypadToggle open={keypad.show} onToggle={keypad.toggle} />}
       field={field}
       error={error}
       preview={
-        <div className="mt-2 min-h-[1.75rem]">
+        <div className="min-h-7">
           {preview.latex && (
-            <div className="flex items-start gap-2 overflow-x-auto rounded-control border border-line bg-surface-muted px-3 py-2">
-              <span className="mt-0.5 shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-                Preview
-              </span>
+            <div className="overflow-x-auto px-1 py-1 text-base">
               <LatexView latex={preview.latex} />
             </div>
           )}
@@ -116,9 +72,6 @@ export function FunctionField({ field, value, onChange, error, variables }: Func
         aria-describedby={field.help ? `${field.key}-help` : undefined}
         className={`${ui.input} font-mono ${error ? ui.inputError : ""}`}
       />
-      <div className="mt-1">
-        <KeypadToggle open={keypad.show} onToggle={keypad.toggle} />
-      </div>
       {keypad.show && (
         <MathKeypad variables={keypadVariables} onAction={keypad.handleAction} />
       )}

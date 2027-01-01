@@ -10,8 +10,8 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { ShortcutsSheet } from "./ShortcutsSheet";
 import { Sidebar } from "./Sidebar";
+import { useSidebarMode } from "../../hooks/useSidebarMode";
 import { useSidebarStore } from "../../store/sidebar";
-import { ui } from "../../utils/ui";
 
 /**
  * App shell: header + sidebar (desktop) / drawer (mobile) + routed content.
@@ -25,7 +25,7 @@ export function AppLayout() {
   useCatalog();
   const location = useLocation();
 
-  const cycle = useSidebarStore((state) => state.cycle);
+  const { toggle } = useSidebarMode();
   const focusMode = useSidebarStore((state) => state.focusMode);
   const setFocusMode = useSidebarStore((state) => state.setFocusMode);
 
@@ -44,14 +44,14 @@ export function AppLayout() {
 
   /**
    * Below `lg` the menu button opens the navigation drawer; from `lg` up it
-   * keeps its original behaviour of cycling the desktop sidebar state.
+   * opens and closes the desktop sidebar.
    */
   function handleToggleSidebar(): void {
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
       setDrawer(!drawerOpen);
       return;
     }
-    cycle();
+    toggle();
   }
 
   useEffect(() => {
@@ -154,7 +154,7 @@ export function AppLayout() {
     >
       <a
         href="#main-content"
-        className={`sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg ${
+        className={`sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-control focus:bg-accent-solid focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-on-accent ${
           focusMode ? "hidden" : ""
         }`}
       >
@@ -173,7 +173,7 @@ export function AppLayout() {
 
       {/* One tree for both modes: moving the Outlet would remount the page and
           throw away whatever the student has typed. */}
-      <div className={focusMode ? "w-full" : "mx-auto flex w-full max-w-[1680px]"}>
+      <div className={focusMode ? "w-full" : "flex w-full"}>
         {/* Desktop sidebar — three states (managed internally by Sidebar) */}
         {!focusMode && (
           <Sidebar className="hidden lg:block" onNavigate={() => setDrawer(false)} />
@@ -184,7 +184,7 @@ export function AppLayout() {
             <div
               role="presentation"
               onClick={() => setDrawer(false)}
-              className="no-print fixed inset-x-0 bottom-0 top-16 z-30 bg-slate-950/40 backdrop-blur-sm lg:hidden"
+              className="no-print fixed inset-x-0 bottom-0 top-16 z-30 bg-black/45 lg:hidden"
             />
             <div
               ref={drawerRef}
@@ -192,7 +192,7 @@ export function AppLayout() {
               role="dialog"
               aria-modal="true"
               aria-label="Navigation menu"
-              className="no-print fixed bottom-0 left-0 top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[86vw] flex-col overflow-hidden border-r border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-2xl animate-slide-in lg:hidden"
+              className="no-print fixed bottom-0 left-0 top-0 z-40 flex h-[100dvh] w-[19rem] max-w-[86vw] flex-col overflow-hidden border-r border-[color:var(--color-border)] bg-[color:var(--color-surface)] shadow-popover animate-slide-in lg:hidden"
               style={{
                 height: "100dvh",
                 paddingTop: "env(safe-area-inset-top)",
@@ -200,12 +200,9 @@ export function AppLayout() {
               }}
             >
               <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[color:var(--color-border)] px-4 py-3">
-                <div className="min-w-0">
-                  <p className={ui.sectionLabel}>Navigation</p>
-                  <p className="truncate text-sm font-semibold text-[color:var(--color-ink)]">
-                    Numerical Methods Solver
-                  </p>
-                </div>
+                <p className="min-w-0 truncate font-serif font-bold text-ink">
+                  Numerical Methods Solver
+                </p>
                 <button
                   ref={drawerCloseRef}
                   type="button"
@@ -229,7 +226,7 @@ export function AppLayout() {
         <main
           id="main-content"
           tabIndex={-1}
-          className={`px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:py-8 ${
+          className={`site-main focus:outline-none ${
             focusMode ? "min-h-dvh w-full" : "min-w-0 flex-1"
           }`}
         >
@@ -238,14 +235,14 @@ export function AppLayout() {
               type="button"
               onClick={() => setFocusMode(false)}
               aria-label="Exit focus mode"
-              className="fixed right-4 top-4 z-[100] rounded-lg bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-xl ring-2 ring-indigo-500 transition hover:bg-slate-50 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+              className="no-print fixed right-4 top-2 z-[100] rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink shadow-popover transition hover:bg-surface-2"
             >
               Exit focus (F or Esc)
             </button>
           )}
           <Suspense
             fallback={
-              <div className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-[1760px] space-y-5 px-6 py-2">
+              <div className="min-h-[calc(100dvh-4rem)] w-full space-y-5 py-2">
                 <LoadingSkeleton lines={2} />
                 <LoadingSkeleton lines={6} />
               </div>
