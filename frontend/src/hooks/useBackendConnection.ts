@@ -4,6 +4,7 @@ import {
   retryBackendConnection,
   startBackendWake,
   useBackendConnectionStore,
+  watchNetwork,
 } from "../store/connection";
 
 /**
@@ -17,6 +18,7 @@ export function useBackendConnection() {
 
   useEffect(() => {
     startBackendWake();
+    return watchNetwork();
   }, []);
 
   return {

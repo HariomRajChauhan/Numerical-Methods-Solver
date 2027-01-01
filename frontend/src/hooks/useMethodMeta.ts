@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api, ApiError } from "../api/client";
+import { readSavedMethod } from "../offline/offlineCopy";
 import { backendUnavailableError, waitForBackendReady } from "../store/connection";
 import type { MethodMeta } from "../types/api";
 
@@ -36,17 +37,26 @@ export function useMethodMeta(methodId: string | undefined): MethodState {
     let cancelled = false;
 
     async function loadMeta(): Promise<void> {
+      // The copy on this device opens at once, also while the server is asleep.
+      const saved = await readSavedMethod(methodId as string);
+      if (cancelled) return;
+      if (saved) setResolved({ key: requestKey, meta: saved });
+
       const ready = await waitForBackendReady(restartOnError);
       if (cancelled) return;
       if (!ready) {
+        if (saved) return;
         setResolved({ key: requestKey, error: backendUnavailableError() });
         return;
       }
       try {
         const meta = await api.getMethod(methodId as string);
-        if (!cancelled) setResolved({ key: requestKey, meta });
+        const unchanged = saved && JSON.stringify(saved) === JSON.stringify(meta);
+        if (!cancelled && !unchanged) setResolved({ key: requestKey, meta });
       } catch (error) {
         if (cancelled) return;
+        // Keep showing the copy, unless the server says that this method is gone.
+        if (saved && !(error instanceof ApiError && error.status === 404)) return;
         setResolved({
           key: requestKey,
           error: error instanceof ApiError ? error : new ApiError("Failed to load the method."),

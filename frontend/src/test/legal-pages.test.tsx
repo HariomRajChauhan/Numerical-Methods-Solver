@@ -51,7 +51,7 @@ describe("Phase B — legal pages", () => {
     renderPage(<PrivacyPage />);
     for (const key of site.storageKeys) expect(screen.getByText(key)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /clear my local data/i })).toBeInTheDocument();
-    expect(screen.getByText(/Only localStorage is used/)).toBeInTheDocument();
+    expect(screen.getByText(/Your choices are kept in localStorage/)).toBeInTheDocument();
     expect(screen.getByText(/No sessionStorage, IndexedDB or cookies are written/)).toBeInTheDocument();
   });
 

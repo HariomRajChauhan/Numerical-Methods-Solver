@@ -325,6 +325,15 @@ export function MethodSolverPage() {
     if (backendStatus !== "ready") {
       const starting = backendStatus === "checking" || backendStatus === "waking";
       if (!starting) void retryBackendConnection();
+      if (backendStatus === "offline") {
+        toast({
+          tone: "info",
+          title: "You are offline",
+          message: "Connect to the internet to solve. Your inputs are safe.",
+          duration: 5200,
+        });
+        return;
+      }
       toast({
         tone: starting ? "info" : "error",
         title: starting ? "Starting the solver" : "The solver cannot be reached",

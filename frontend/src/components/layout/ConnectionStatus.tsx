@@ -18,8 +18,13 @@ const COPY = {
     description: "Solver connected.",
     className: "border-transparent text-success",
   },
-  error: {
+  offline: {
     label: "Offline",
+    description: "You are offline. Saved pages still open. Connect to the internet to solve.",
+    className: "border-line-strong text-ink-muted",
+  },
+  error: {
+    label: "Solver offline",
     description: "Unable to connect to the solver. Please try again.",
     className: "border-danger text-danger",
   },

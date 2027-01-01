@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { LegalBackLink, LegalPage, LegalSections } from "../components/legal/LegalPage";
 import { site } from "../content/site";
+import { removeOfflineCopy } from "../offline/offlineCopy";
 import { ui } from "../utils/ui";
 
 export function PrivacyPage() {
@@ -26,6 +27,9 @@ export function PrivacyPage() {
         ? "No stored preferences were found for this site."
         : `Removed ${removed.length} stored preference${removed.length === 1 ? "" : "s"}: ${removed.join(", ")}. Reload to reset the UI to defaults.`,
     );
+    void removeOfflineCopy().then((found) => {
+      if (found) setStatus((text) => `${text} The offline copy of the site was removed too.`);
+    });
   }
 
   return (
@@ -40,7 +44,8 @@ export function PrivacyPage() {
           Clear my local data
         </h2>
         <p className="reading mt-3">
-          Removes only the keys this site writes in this browser&apos;s localStorage:
+          Removes the offline copy of the site and only the keys this site writes in this
+          browser&apos;s localStorage:
         </p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {site.storageKeys.map((key) => (
