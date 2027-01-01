@@ -11,6 +11,13 @@ export function ConnectionNotice() {
       </p>
     );
   }
+  if (status === "offline") {
+    return (
+      <p role="status" className="mb-3 font-semibold text-warning">
+        You are offline. Connect to the internet to solve. Your inputs are safe.
+      </p>
+    );
+  }
   if (status !== "error") return null;
   return (
     <div role="status" className="mb-3 space-y-2">

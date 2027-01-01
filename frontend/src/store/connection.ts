@@ -10,7 +10,7 @@ import { api, ApiError } from "../api/client";
  * 502/503/504 while it boots), so readiness is tracked centrally and every
  * backend consumer waits on the same single-flight wake-up cycle.
  */
-export type BackendConnectionStatus = "checking" | "waking" | "ready" | "error";
+export type BackendConnectionStatus = "checking" | "waking" | "ready" | "error" | "offline";
 
 export interface BackendConnectionState {
   status: BackendConnectionStatus;
@@ -121,10 +121,31 @@ async function pauseWhileHidden(): Promise<void> {
   deadline += Date.now() - hiddenAt;
 }
 
+let endSleep: (() => void) | undefined;
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => {
+    endSleep = resolve;
     retryTimer = setTimeout(resolve, ms);
   });
+}
+
+/** True only when the device itself says that it has no network. */
+function deviceOffline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
+function markOffline(): false {
+  clearTimers();
+  abortController = null;
+  setState({
+    status: "offline",
+    error: new ApiError("You are offline.", {
+      code: "offline",
+      hint: "Connect to the internet to solve. Theory, formulas, pseudocode and flowcharts still open.",
+    }),
+  });
+  return false;
 }
 
 async function checkHealthOnce(): Promise<void> {
@@ -176,6 +197,8 @@ async function runWakeCycle(): Promise<boolean> {
         error instanceof ApiError
           ? error
           : new ApiError("Cannot reach the solver server.", { code: "network_error" });
+      // Asked after the attempt, because a solver on this computer works without internet.
+      if (deviceOffline()) return markOffline();
       if (!isTransient(lastError)) return markFailed(lastError);
     }
 
@@ -215,7 +238,7 @@ function beginWakeCycle(): Promise<boolean> {
  */
 export function startBackendWake(): void {
   const { status } = useBackendConnectionStore.getState();
-  if (status === "ready" || status === "error") return;
+  if (status === "ready" || status === "error" || status === "offline") return;
   if (!wakePromise) void beginWakeCycle();
 }
 
@@ -228,10 +251,24 @@ export function startBackendWake(): void {
 export function waitForBackendReady(restartOnError = false): Promise<boolean> {
   const { status } = useBackendConnectionStore.getState();
   if (status === "ready") return Promise.resolve(true);
-  if (status === "error") {
+  if (status === "error" || status === "offline") {
     return restartOnError ? beginWakeCycle() : Promise.resolve(false);
   }
   return wakePromise ?? beginWakeCycle();
+}
+
+/** Follows the device going offline and coming back. Returns a function that stops it. */
+export function watchNetwork(): () => void {
+  function check(): void {
+    if (wakePromise) endSleep?.();
+    else void beginWakeCycle();
+  }
+  window.addEventListener("offline", check);
+  window.addEventListener("online", check);
+  return () => {
+    window.removeEventListener("offline", check);
+    window.removeEventListener("online", check);
+  };
 }
 
 /** Manual retry after the automatic retry window has expired. */

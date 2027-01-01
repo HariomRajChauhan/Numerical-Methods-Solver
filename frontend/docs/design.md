@@ -86,31 +86,47 @@ The ids `answer`, `steps`, `table`, `graph`, `flowchart`, `theory`, `pseudocode`
 
 Before a problem is solved, only Answer, Flowchart, Theory and Pseudocode are on the page and in the index.
 
-Every state has a design: empty, loading, solved, stopped at the limit, diverged, failed, request error, server waking and server offline. An error says what went wrong and what to do next.
+Every state has a design: empty, loading, solved, stopped at the limit, diverged, failed, request error, server waking, server unreachable and device offline. An error says what went wrong and what to do next.
 
 ### Adding a flowchart
 
 A new method needs an entry in `src/content/flowcharts.ts`, with the method's id. Write it from the method's pseudocode. Texts have at most 60 characters and a chart at most 16 symbols without Start and End. `src/utils/flowLayout.ts` places the symbols, and `src/test/flowcharts.test.tsx` fails if a method has no chart or if a chart breaks these rules.
 
-## 6. Keyboard
+## 6. Without internet
+
+After one visit with internet, every page opens offline with its theory, formulas, pseudocode and flowchart. Solving, graphs and downloads need the server.
+
+| What is kept | Where | Code |
+|---|---|---|
+| The page, scripts, styles and fonts | `nms-app-<version>` | `src/offline/worker.js`, written to `dist/sw.js` by `vite.config.ts` |
+| Chapters and methods | `nms-data-v1` | `src/offline/offlineCopy.ts` |
+
+- A page always comes from the network when there is one, so a new release shows at the next visit. The copy is for when the network fails, takes over 5 seconds or the host is down.
+- The copy of the methods also shows while the solver wakes up. The server's answer then replaces it.
+- If the shape of the method data changes, raise the number in `nms-data-v1`.
+- The worker exists only in the built site. Test it with `npm run build` and `npm run preview`.
+- To switch it off, do not just delete it: browsers that have it would keep it. Publish a `sw.js` that calls `self.registration.unregister()`.
+- Never save problems, answers or addresses with a query. The privacy page promises this.
+
+## 7. Keyboard
 
 `Ctrl/⌘ K` or `/` search, `?` shortcuts, `Ctrl/⌘ Enter` solve, `Alt 1–8` sections, `F` focus mode, `Esc` close. A menu takes the focus when it opens, follows the arrow keys and gives the focus back.
 
-## 7. Print
+## 8. Print
 
 "Print" offers "Solution" and "Everything". The browser's own print command gives the solution.
 
 `src/utils/print.ts` prepares the page: it opens what is folded, draws the graph at paper size, fits wide content and restores the page afterwards. The styles are under `data-printing` in `src/design/notebook.css`, and the black-on-white colours are in `src/index.css`. Mark a part that makes no sense on paper with `no-print`, or with `screen-only` if it repeats something printed elsewhere.
 
-## 8. Motion
+## 9. Motion
 
 After a solve, the steps appear from top to bottom within 400 ms in total. Everything else answers an action and takes 200 ms or less. With `prefers-reduced-motion`, the final state shows at once.
 
-## 9. Words
+## 10. Words
 
 Use the words of the course: iteration, tolerance, error, root, interval, node, step size. Use sentence case and plain verbs. A button says what it does and keeps that name everywhere. Read names and counts of chapters and methods from the catalogue store, and never type them into a component. Do not praise the site: write what it does, not that it is good.
 
-## 10. Before you commit
+## 11. Before you commit
 
 1. `npm run lint`, `npm run typecheck`, `npm run test` and `npm run build`.
 2. `npm run test:style`, with the frontend on port 5173 and the backend running. It overwrites the pictures in `docs/screenshots/`.

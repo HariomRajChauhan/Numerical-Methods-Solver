@@ -36,6 +36,14 @@ export function ExportButtons({ methodId, inputs, compact = false }: ExportButto
         });
         return;
       }
+      if (connection === "offline") {
+        toast({
+          tone: "info",
+          title: "You are offline",
+          message: "Connect to the internet to download the report.",
+        });
+        return;
+      }
       const message = "Reconnecting to the solver. Please try again shortly.";
       setError(message);
       void retryBackendConnection();

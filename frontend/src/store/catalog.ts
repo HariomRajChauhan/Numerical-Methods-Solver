@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { api, ApiError } from "../api/client";
 import { backendUnavailableError, waitForBackendReady } from "./connection";
 import { coursePlace } from "../content/methodOrder";
+import { readSavedCatalog, saveCatalog } from "../offline/offlineCopy";
 import type { ChapterInfo, MethodCatalog, MethodMeta } from "../types/api";
 
 interface CatalogState {
@@ -10,42 +11,61 @@ interface CatalogState {
   methods: MethodMeta[];
   status: "idle" | "loading" | "ready" | "error";
   error?: ApiError;
+  /** True while the methods come from the copy on this device, until the server has answered. */
+  fromCopy: boolean;
   /** Fetch the catalogue once (cached afterwards unless force=true). */
   load: (force?: boolean) => Promise<void>;
 }
+
+/** Two parts of the page may ask at the same moment. One request is enough. */
+let running = false;
 
 export const useCatalogStore = create<CatalogState>()((set, get) => ({
   chapters: [],
   methods: [],
   status: "idle",
   error: undefined,
+  fromCopy: false,
   load: async (force = false) => {
-    const { status } = get();
-    if (!force && (status === "loading" || status === "ready")) return;
-    set({ status: "loading", error: undefined });
+    const { status, fromCopy } = get();
+    if (!force && (running || status === "loading" || (status === "ready" && !fromCopy))) return;
+    running = true;
+    if (status !== "ready") {
+      set({ status: "loading", error: undefined });
+      // The copy on this device fills the page at once. The server's answer replaces it.
+      void readSavedCatalog().then((saved) => {
+        if (saved && get().status !== "ready") {
+          set({ ...saved, status: "ready", error: undefined, fromCopy: true });
+        }
+      });
+    }
 
     // A cold Render instance needs to wake before the catalogue can load.
     // A forced reload is an explicit user action, so it may restart a failed
     // connection cycle.
-    const ready = await waitForBackendReady(force);
-    if (!ready) {
-      set({ status: "error", error: backendUnavailableError() });
-      return;
-    }
-
     try {
+      const ready = await waitForBackendReady(force);
+      if (!ready) {
+        if (!get().fromCopy) set({ status: "error", error: backendUnavailableError() });
+        return;
+      }
       const catalog: MethodCatalog = await api.getCatalog();
       set({
         chapters: catalog.chapters,
         methods: catalog.methods,
         status: "ready",
         error: undefined,
+        fromCopy: false,
       });
+      void saveCatalog({ chapters: catalog.chapters, methods: catalog.methods });
     } catch (error) {
+      if (get().fromCopy) return;
       set({
         status: "error",
         error: error instanceof ApiError ? error : new ApiError("Failed to load methods."),
       });
+    } finally {
+      running = false;
     }
   },
 }));

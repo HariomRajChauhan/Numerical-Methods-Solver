@@ -60,7 +60,7 @@ export function WorkspaceToolbar({
       ? "Solving…"
       : backendStatus === "error"
         ? "Retry"
-        : backendStatus === "ready"
+        : backendStatus === "ready" || backendStatus === "offline"
           ? "Solve"
           : backendStatus === "checking"
             ? "Connecting…"
@@ -69,11 +69,13 @@ export function WorkspaceToolbar({
     ? "This method is coming soon"
     : backendStatus === "ready"
       ? "Solve (Ctrl/⌘ + Enter)"
-      : backendStatus === "error"
-        ? "Reconnect to the solver"
-        : backendStatus === "checking"
-          ? "Connecting to the solver"
-          : "The solver is waking up";
+      : backendStatus === "offline"
+        ? "You are offline. Connect to the internet to solve."
+        : backendStatus === "error"
+          ? "Reconnect to the solver"
+          : backendStatus === "checking"
+            ? "Connecting to the solver"
+            : "The solver is waking up";
 
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);

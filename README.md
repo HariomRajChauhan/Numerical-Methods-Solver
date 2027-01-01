@@ -26,6 +26,8 @@ one test file — no router or UI changes.
   themes, chapter progress, tabbed results (answer, steps, table, graph, theory,
   pseudocode, code) and a command palette on <kbd>⌘K</kbd> / <kbd>Ctrl-K</kbd> or
   <kbd>/</kbd> that searches every method.
+- **Opens without internet** — after one visit, every page with its theory, formulas,
+  pseudocode and flowchart opens offline. Solving still needs the API.
 - **Accessibility checked** — keyboard navigation, visible focus, accessible names,
   focusable scroll regions and zero axe WCAG A/AA violations across desktop, mobile
   and both themes.

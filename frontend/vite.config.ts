@@ -1,3 +1,7 @@
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import type { Plugin } from "vite";
@@ -36,8 +40,52 @@ function bundleInventory(): Plugin {
   };
 }
 
+/**
+ * Writes dist/sw.js from src/offline/worker.js with the files of this build. Graphs need a solve,
+ * so Plotly is not saved in advance. Of each KaTeX font only the WOFF2 file is ever used.
+ */
+function offlineWorker(): Plugin {
+  return {
+    name: "nms-offline-worker",
+    apply: "build",
+    writeBundle(options, bundle) {
+      const dist = options.dir ?? "dist";
+      const main = Object.values(bundle).find((item) => item.type === "chunk" && item.isEntry);
+      if (!main) this.error("The offline worker found no main script.");
+      const names = (folder: string) =>
+        fs
+          .readdirSync(path.join(dist, folder))
+          .map((name) => `/${folder}/${name}`)
+          .sort();
+      const assets = names("assets").filter((name) => /\.(js|css|woff2)$/.test(name));
+      const large = assets.filter((name) => name.includes("plotly"));
+      const mainScript = `/${main.fileName}`;
+      const files = [
+        "/",
+        mainScript,
+        ...assets.filter((name) => name !== mainScript && !large.includes(name)),
+        ...names("fonts").filter((name) => name.endsWith(".woff2")),
+        "/favicon.svg",
+        "/icon-192.png",
+        "/site.webmanifest",
+        "/third-party-notices.json",
+      ];
+      const hash = createHash("sha256");
+      for (const file of files) {
+        hash.update(file).update(fs.readFileSync(path.join(dist, file === "/" ? "index.html" : file)));
+      }
+      const worker = fs
+        .readFileSync(new URL("./src/offline/worker.js", import.meta.url), "utf8")
+        .replace("__VERSION__", hash.digest("hex").slice(0, 12))
+        .replace("__FILES__", () => JSON.stringify(files))
+        .replace("__LARGE_FILES__", () => JSON.stringify(large));
+      fs.writeFileSync(path.join(dist, "sw.js"), worker);
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), bundleInventory()],
+  plugins: [react(), tailwindcss(), bundleInventory(), offlineWorker()],
   server: {
     host: true,
     port: 5173,

@@ -138,8 +138,9 @@ export const site = {
         {
           heading: "What is stored in your browser",
           paragraphs: [
-            "Only localStorage is used. The keys are: nms.keypad.open and nms.keypad.numeric.open (keypad visibility), nms.workspace.input-width (divider position), nms-sidebar (sidebar layout, recent and favourite methods), nms-theme (theme choice) and nms-display-size (text size). No sessionStorage, IndexedDB or cookies are written by the application code.",
-            "You can remove every one of those keys with the button below. This does not delete server or proxy logs outside this browser.",
+            "Your choices are kept in localStorage. The keys are: nms.keypad.open and nms.keypad.numeric.open (keypad visibility), nms.workspace.input-width (divider position), nms-sidebar (sidebar layout, recent and favourite methods), nms-theme (theme choice) and nms-display-size (text size). No sessionStorage, IndexedDB or cookies are written by the application code.",
+            "A copy of the site is kept in the browser's cache storage, so that pages open without internet: the page, its scripts, styles and fonts, and the chapters and methods with their theory. Its names begin with nms-app- and nms-data-. It never contains your problems, your answers or the address of a page you opened.",
+            "You can remove all of this with the button below. This does not delete server or proxy logs outside this browser.",
           ],
         },
         {
